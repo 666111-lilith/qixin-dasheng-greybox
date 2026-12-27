@@ -1,0 +1,27 @@
+# Keep the Unity project and its local package together. Other workspace
+# directories, including project copies and design handoffs, stay local.
+/*
+!/.gitignore
+!/GreyboxLab/
+!/UnityGreyboxKit/
+
+/GreyboxLab/*
+!/GreyboxLab/Assets/
+!/GreyboxLab/Packages/
+!/GreyboxLab/ProjectSettings/
+/UnityGreyboxKit/*
+!/UnityGreyboxKit/com.codex.greybox-workbench/
+
+# Editor backups and local secrets
+*.bak
+*.tmp
+*.orig
+*.user
+*.keystore
+*.jks
+*.pfx
+*.pem
+.env
+.env.*
+.DS_Store
+Thumbs.db

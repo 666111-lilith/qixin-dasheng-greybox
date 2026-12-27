@@ -1,0 +1,13 @@
+{
+  "name": "com.codex.greybox-workbench",
+  "version": "0.1.0",
+  "displayName": "Greybox Workbench",
+  "description": "Scene markers and quick primitive placement for collaborative level greyboxing.",
+  "unity": "2021.3",
+  "dependencies": {
+    "com.unity.modules.imgui": "1.0.0"
+  },
+  "author": {
+    "name": "Codex"
+  }
+}

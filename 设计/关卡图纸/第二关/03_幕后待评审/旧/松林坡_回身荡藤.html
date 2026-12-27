@@ -1,0 +1,91 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>松林坡 · 回身荡藤</title>
+<style>body{margin:4vh auto;width:min(96%,1060px);background:#f8f5eb;color:#213f40;font:16px/1.65 Microsoft YaHei,sans-serif;user-select:none}header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}b{font: bold 26px SimSun,serif}canvas{width:100%;display:block;margin:16px 0;border-radius:12px}button{background:#204949;color:white;border:none;font:inherit;padding:10px 17px;border-radius:7px;touch-action:none;cursor:pointer}button:active,#jump{background:#aa4726}small{color:#56716d}#hint{font-weight:bold;margin:10px 0}label{cursor:pointer}@media(max-width:600px){button{padding:8px}body{font-size:14px}}</style>
+<header><b>松林坡 · 回身荡藤</b><button id="flip">换面观察</button><label><input id="tips" type="checkbox" checked> 操作提示</label><button id="reset">重来 R</button></header>
+<div id="facing"></div><canvas width="1200" height="600" id="screen"></canvas>
+<div id="hint"></div><footer><button id="left">← A</button><button id="right">D →</button><button id="open">拨藤 E</button><button id="jump">跳跃 Space</button></footer>
+<p><small>白虎岭　/　02a　侧视动作试验　　按住方向移动，跳起靠近藤结自动抓住。抓住后再按跳跃松手。</small></p>
+<details open><summary>俯视检查 · 为什么不能绕过景片？</summary>
+<svg viewBox="0 0 1200 300" style="width:100%;background:#eee8d4;border-radius:10px;font-size:19px;text-anchor:middle">
+<g id="layout">
+<rect x="0" y="12" width="1200" height="60" fill="#344e4b"/>
+<rect x="0" y="230" width="1200" height="60" fill="#344e4b"/>
+<path d="M0 72H1200M0 230H1200" stroke="#a9814a" stroke-width="8"/>
+<rect x="590" y="60" width="45" height="182" fill="#23616b"/>
+<path d="M390 74V228" stroke="#739850" stroke-width="15" stroke-dasharray="12 6"/>
+<path d="M150 151H570" stroke="#74847e" stroke-width="3" stroke-dasharray="7 7"/>
+<path d="M390 150H880L860 135M880 150L860 165" fill="none" stroke="#bc5428" stroke-width="6"/>
+<circle id="loc" cy="151" r="13" stroke="white" stroke-width="3" fill="#a7361d"/>
+</g>
+<g fill="white"><text id="far" x="600" y="49"></text><text id="near" x="600" y="269"></text></g>
+<g fill="#263f40"><text id="vine" y="108">藤结</text><text id="wall" y="210">景片两端嵌入支座</text><text id="land" y="108">落地区</text></g></svg>
+<small>橙线为荡越方向，红点跟随角色。俯视图用于说明纵深封边，当前试玩仅模拟横向和高度。</small></details>
+<script>
+const $=s=>document.getElementById(s),g=$('screen').getContext('2d'),X=x=>390+x*86,Y=y=>515-y*86
+let x,y,v,u,held,angle,omega,part,opened,blocked,done,air,keys={},clock=0
+let mirror=true
+function sync(){
+ $('layout').setAttribute('transform',mirror?'translate(1200 0) scale(-1 1)':'')
+ for(let [k,n] of [['vine',390],['wall',612],['land',880]])$(k).setAttribute('x',mirror?1200-n:n)
+ $('far').textContent=$( 'near').textContent=''
+ $(mirror?'far':'near').textContent='幕布侧 · 连续木底座与高景框'
+ $(mirror?'near':'far').textContent='幕后深处 · 封闭式配重箱背墙'
+ $('facing').textContent=mirror?'幕后朝台前看　　老妇 ← 松林坡 ← 少女':'台前朝幕后看　　少女 → 松林坡 → 老妇'
+ $('flip').textContent=mirror?'切到台前对照':'切回幕后'
+}
+$('flip').onclick=()=>{mirror=!mirror;keys={};sync()};sync()
+function reset(){x=-2.55;y=v=u=part=angle=omega=0;held=opened=blocked=done=air=false;keys={}}
+reset()
+function press(k){
+ if(k==='KeyR')return reset()
+ keys[k]=true
+ if(k==='KeyE'&&Math.abs(x)<1.65)opened=true
+ if(k==='Space'){
+ if(held){held=false;u=3*omega*Math.cos(angle);v=3*omega*Math.sin(angle)+1.6;air=true}
+ else if(y===0){v=5.9;air=false}
+ }}
+onkeydown=e=>{if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(!e.repeat)press(e.code)}
+onkeyup=e=>keys[e.code]=false;onblur=()=>keys={}
+for(let [id,k] of Object.entries({left:'KeyA',right:'KeyD',open:'KeyE',jump:'Space',reset:'KeyR'})){let b=$(id);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k)};b.onlostpointercapture=()=>keys[k]=false;b.oncontextmenu=e=>e.preventDefault()}
+function tick(dt){
+ clock+=dt;part=Math.min(1,part+(opened?dt*2:0))
+ let dir=+(keys.KeyD||keys.ArrowRight||false)- +(keys.KeyA||keys.ArrowLeft||false)
+ if(held){
+ omega-=4.8*Math.sin(angle)*dt;angle+=omega*dt
+ x=3*Math.sin(angle);y=4.12-3*Math.cos(angle);return}
+ if(!air)u=(mirror?-1:1)*dir*3.7
+ x=Math.max(-3.9,Math.min(8.6,x+u*dt));v-=15*dt;y+=v*dt
+ if(y<=0){v=y=0;air=false}
+ if(part<.8)x=Math.min(x,-.64)
+ if(opened&&part>.8&&!air&&Math.abs(x)<.65&&y>=.98){held=true;angle=0;omega=2.25;x=0;y=1.12;return}
+ if(x>=2.28&&x<=2.91&&y<1.83){x=2.279;blocked=true;u=0}
+ if(x>2.91&&!y)done=true
+ if(done)x=Math.max(2.92,x)
+}
+function line(a,b,c,d,col,w){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
+function dot(a,b,r,c){g.fillStyle=c;g.beginPath();g.arc(a,b,r,0,7);g.fill()}
+function txt(t,a,b,c='#294948'){g.fillStyle=c;g.font='bold 21px Microsoft YaHei';g.textAlign='center';g.save();if(mirror){g.translate(2*a,0);g.scale(-1,1)}g.fillText(t,a,b);g.restore()}
+function draw(){g.save();if(mirror){g.translate(1200,0);g.scale(-1,1)}
+ g.fillStyle='#eee8d4';g.fillRect(0,0,1200,600)
+ for(let i=0;i<13;i++){let a=i*110-40,h=100+70*Math.sin(i*5);line(a,h+90,a,515,'#cbd0bc',18);for(let j=2;j>=0;j--){g.fillStyle='#cbd0bc';g.beginPath();g.moveTo(a,h+j*55);g.lineTo(a-86,h+140+j*55);g.lineTo(a+86,h+140+j*55);g.fill()}}
+ g.fillStyle='#334e4b';g.fillRect(0,515,1200,90);line(115,57,683,57,'#5e4937',23)
+ txt(mirror?'少女 · 饭篮 →':'← 少女 · 饭篮',140,565,'white');txt(mirror?'← 老妇 · 山石踏台':'山石踏台 · 老妇 →',1040,565,'white')
+ for(let s of [-1,1])for(let i=0;i<3;i++){
+ let a=390+s*(14+i*13),b=a+s*part*(60+i*15)
+ line(a,65,b,490,'#607845',7)
+ for(let j=1;j<11;j++){let q=j/11;dot(a+(b-a)*q+5*Math.sin(j*4),65+425*q,8,'#8c9a50')}}
+ let t=held?angle:opened?.05*Math.sin(clock*3):0,A=X(3*Math.sin(t)),B=Y(5.22-3*Math.cos(t))
+ line(390,Y(5.22),A,B,'#38552f',12);dot(390,Y(5.22),12,'#aa7127');dot(A,B,14,'#b04a1e');dot(A,B,7,'#ffda7c')
+ if(blocked&&!held&&!done){g.strokeStyle='#b14d26';g.lineWidth=3;g.beginPath();g.arc(A,B,21+5*Math.sin(clock*6),0,7);g.stroke()}
+ let a=X(2.58);g.fillStyle='#29636b';g.fillRect(a-7,Y(1.83),18,158);g.fillStyle='#57979a';g.fillRect(a+11,Y(1.83),54,158);txt('景片',a+25,Y(1.83)-16)
+ for(let j=0;j<2;j++){g.fillStyle='#fbfbf6';g.fillRect(952+105*j,465-j*50,103,50+j*50)}
+ let px=X(x),py=Y(y),m=held?.46:!y&&u?.13*Math.sin(clock*13):0
+ dot(px,py-72,14,'#283d40');line(px,py-54,px,py-27,'#b64320',24)
+ for(let s of [-1,1]){line(px,py-30,px+s*(8+m*58),py-4,'#283d40',9);line(px,py-54,held?A:px+s*18,held?B:py-33,'#87311d',7)}
+ if(done)txt('已越过景片',875,105)
+ g.restore();$('loc').setAttribute('cx',X(x))
+ $('jump').textContent=held?'松手 Space':'跳跃 Space'
+ let help=done?'落地成功 · 接下来是山石踏台。':!$('tips').checked?'穿过松林，抵达右侧。':held?'向右荡到景片上方时，按空格松手。':blocked?'景片太高了。回到发亮的藤结下方，按空格跳起。':!opened?'向右走近垂藤，按 E 拨开。':'向右走，看看藤幕后面。'
+ $('hint').textContent=mirror?help.replaceAll('右','左'):help
+}
+let last=0;function loop(t){let d=Math.min(.06,(t-last)/1000);last=t;while(d>0){let dt=Math.min(.006,d);tick(dt);d-=dt}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop)
+</script>

@@ -1,0 +1,127 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>白虎岭 · 少女的饭篮</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#30231c;background:#f6eac9;font:15px "Microsoft YaHei",sans-serif;overflow:hidden;user-select:none}
+canvas{display:block;touch-action:none;cursor:grab}header,footer,nav,section,button{display:flex;align-items:center;justify-content:center;gap:8px}
+header,footer{position:absolute;left:0;right:0;justify-content:space-between;padding:0 4%;height:90px}header{top:0}footer{bottom:0;height:100px}strong{font: bold 26px SimSun,serif}small{font-size:13px;color:#6c5039}
+i{font:18px SimSun;background:#992e1d;padding:7px;color:white;border-radius:3px}
+button{cursor:pointer;background:#fff9e88c;border:1px solid #68422640;color:inherit;height:42px;padding:0 14px;border-radius:6px;font:inherit;touch-action:none}button:hover{background:#fffbec}button.on{background:#303d35;color:white}button svg{width:18px;height:18px}
+#act{position:absolute;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#662113 var(--p,0%),#a13520 0);color:#fff9de;font-size:17px;min-width:178px;height:50px;box-shadow:0 4px 12px #68231024}
+#status{color:#823624;font-weight:bold}button:disabled{opacity:.45;cursor:default}
+@media(max-width:760px){header{height:72px}strong{font-size:20px}header small,nav svg{display:none}button{padding:0 9px}footer{align-items:end;padding-bottom:18px;height:130px}#act{top:0}i{font-size:15px}}
+</style>
+<body><header><section><i>叁</i><strong>少女的饭篮</strong><small>白虎岭　·　少女区</small></section><nav><button id="back">[box]幕后</button><button id="front">[panels-top-left]台前</button></nav></header>
+<footer><span id="status"></span><button id="act"></button><section><button title="侧看" id="side">[rotate-3d]</button><button title="正视" id="home">[scan]</button><button title="重置机关" id="reset">[rotate-ccw]</button></section></footer>
+<script>LIBRARY</script><script>
+const T=THREE,pi=Math.PI,scene=new T.Scene(),cam=new T.OrthographicCamera(-3,3,3,-3,.01,100),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),el=renderer.domElement
+document.body.prepend(el)
+function paint(w,h,fn){let cv=document.createElement('canvas');cv.width=w;cv.height=h;let g=cv.getContext('2d');fn(g,w,h);let tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;return tex}
+const ink='#321811',red='#a32414',jade='#126052',gold='#f4ac35',dark='#531a10'
+function oval(g,x,y,w,h,color,line=0,stroke=ink){g.beginPath();g.ellipse(x,y,w,h,0,0,pi*2);g.fillStyle=color;g.fill();if(line){g.strokeStyle=stroke;g.lineWidth=line;g.stroke()}}
+function grain(g,w,h){let d=g.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4){let n=Math.random()*21-11;for(let j=0;j<3;j++)d.data[i+j]+=n}g.putImageData(d,0,0)}
+scene.background=paint(1500,1000,(g,w,h)=>{
+let grad=g.createRadialGradient(750,440,120,750,440,970);grad.addColorStop(0,'#fffce3');grad.addColorStop(.65,'#f5e5bb');grad.addColorStop(1,'#cfaf7d');g.fillStyle=grad;g.fillRect(0,0,w,h)
+for(let j=0;j<3;j++){g.fillStyle=['#98783c11','#64493311','#42533818'][j];g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=5)g.lineTo(x,910+j*50-375*Math.pow(Math.abs(x-750)/750,2)+Math.sin(x*.027+j*2)*39+Math.sin(x*.09)*7+Math.random()*9);g.lineTo(w,h);g.fill()}
+grain(g,w,h)})
+// Carved apertures are transparent in the actual surface.
+function cut(g,x,y,w,h){g.save();g.globalCompositeOperation='destination-out';oval(g,x,y,w,h,'black');g.restore()}
+function flower(g,x,y,r){g.save();g.translate(x,y);g.scale(r/100,r/100)
+oval(g,0,0,98,98,red,5);oval(g,0,0,87,87,gold,4)
+for(let k=0;k<12;k++){g.rotate(pi/6);oval(g,0,53,15,32,k%2?red:jade,3);cut(g,0,56,5,18)}
+oval(g,0,0,32,32,jade,4);oval(g,0,0,19,19,gold,4);cut(g,0,0,9,9);g.restore()}
+const hide=paint(3072,512,(g,w,h)=>{
+g.fillStyle=red;g.fillRect(0,0,w,h)
+for(let y of [0,65,421,487]){g.fillStyle=ink;g.fillRect(0,y,w,25);g.fillStyle=gold;g.fillRect(0,y+7,w,10)}
+for(let k=0;k<96;k++){let x=k*32+16;for(let y of [45,466])cut(g,x,y,10,10)}
+for(let i=0;i<12;i++){let x=i*256+128;flower(g,x,256,120)
+for(let m of [1,-1]){g.save();g.translate(x,256);g.scale(1,m)
+for(let j of [-1,1]){g.save();g.scale(j,1);g.beginPath();g.moveTo(8,124);g.bezierCurveTo(66,95,96,42,121,17);g.bezierCurveTo(129,116,86,157,8,124);g.fillStyle=jade;g.fill();g.strokeStyle=ink;g.lineWidth=4;g.stroke();g.translate(82,97);g.rotate(-.72);cut(g,0,0,37,6);g.restore()}
+cut(g,0,149,38,6);g.restore()}}
+grain(g,w,h)})
+const handleTex=paint(256,2048,(g,w,h)=>{g.fillStyle=ink;g.fillRect(0,0,w,h);for(let [x,c0] of [[18,gold],[36,red]]){g.fillStyle=c0;g.fillRect(x,0,w-2*x,h)}
+for(let i=0;i<16;i++){oval(g,128,i*128+64,62,54,jade,6);cut(g,128,i*128+64,31,30)}grain(g,w,h)})
+const topTex=paint(1024,1024,(g,w,h)=>{g.fillStyle=red;g.fillRect(0,0,w,h);flower(g,512,512,275);g.translate(512,512);for(let i=0;i<24;i++){g.rotate(pi/12);oval(g,0,368,40,89,jade,7);oval(g,0,368,14,66,gold);oval(g,0,480,16,16,ink)}})
+function group(parent){let m=new T.Group;parent.add(m);return m}
+const basket=group(scene),lid=group(basket),stuff=group(basket),handle=group(basket)
+function mesh(p,geo,color,x=0,y=0,z=0){let opts=color.isTexture?{map:color,alphaTest:.48}:{color};let m=new T.Mesh(geo,new T.MeshBasicMaterial({...opts,side:T.DoubleSide}));m.position.set(x,y,z);p.add(m);return m}
+function band(p,rt,rb,h,y,color,open=true){return mesh(p,new T.CylinderGeometry(rt,rb,h,128,1,open),color,0,y)}
+function ball(p,x,y,z,w,h,d,col){let b=mesh(p,new T.SphereGeometry(1,32,20),col,x,y,z);b.scale.set(w,h,d);return b}
+band(basket,1.52,1.23,1.32,.71,hide)
+band(basket,1.25,1.23,.09,.06,ink,false)
+band(basket,1.55,1.55,.085,1.37,ink)
+band(basket,1.558,1.558,.032,1.37,gold)
+band(lid,1.6,1.6,.17,0,ink,false);band(lid,1.61,1.61,.112,0,red);band(lid,1.615,1.615,.031,0,gold)
+band(lid,1.28,1.57,.13,.14,red,false);band(lid,1.31,1.31,.035,.21,ink,false)
+mesh(lid,new T.CircleGeometry(1.29,96),topTex,0,.231).rotation.x=-pi/2
+ball(lid,0,.295,0,.235,.12,.235,ink);ball(lid,0,.33,0,.195,.096,.195,gold)
+handle.position.y=1.19
+const arch=mesh(handle,new T.RingGeometry(1.43,1.64,128,1,0,pi),handleTex)
+let uv=arch.geometry.attributes.uv,ps=arch.geometry.attributes.position
+for(let i=0;i<uv.count;i++){let x=ps.getX(i),y=ps.getY(i);uv.setXY(i,(Math.hypot(x,y)-1.43)/.21,Math.atan2(y,x)/pi*3)}
+handleTex.wrapT=T.RepeatWrapping;arch.scale.y=1.37
+for(let s of [-1,1]){for(let [r,col,z] of [[.164,ink,.015],[.13,gold,.04],[.08,red,.065],[.038,ink,.09]])ball(handle,s*1.53,0,z,r,r,.023,col)}
+for(let i=0;i<5;i++){let rock=mesh(stuff,new T.DodecahedronGeometry(.39),0x615958,-.63+.18*(i%2),1.18+i*.054,(i-2)*.33);rock.rotation.y=i;rock.material=new T.MeshStandardMaterial({color:0x847c76,flatShading:true})}
+scene.add(new T.HemisphereLight(0xfff4d9,0x877071,2));let light=new T.DirectionalLight(0xffffff,2);light.position.set(2,5,4);scene.add(light)
+band(stuff,1.34,1.29,.23,.74,'#703521',false)
+const frog=group(stuff);frog.position.set(.49,1.30,.22)
+ball(frog,0,0,0,.46,.34,.44,'#245041');ball(frog,0,.19,.1,.43,.255,.37,'#699139')
+for(let s of [-1,1]){ball(frog,s*.35,-.09,.2,.18,.15,.25,jade);for(let [r,col,z] of [[.157,ink,.24],[.128,gold,.29],[.076,ink,.36],[.022,'#fff6cc',.43]])ball(frog,s*.226,.38,z,r,r,r,col)}
+ball(frog,0,.165,.462,.19,.016,.022,ink)
+const shadow=mesh(scene,new T.PlaneGeometry(4.8,3.9),paint(256,256,g=>{let a=g.createRadialGradient(128,128,20,128,128,128);a.addColorStop(0,'#5424087a');a.addColorStop(1,'#54240800');g.fillStyle=a;g.fillRect(0,0,256,256)}))
+shadow.material.alphaTest=0;shadow.material.transparent=true;shadow.rotation.x=-pi/2
+
+const $=id=>document.getElementById(id),act=$('act')
+let p=0,o=0,target=0,holding=false,stage=false,yaw=0,pitch=0,drag=null,last=0,zoom=1
+function mode(f){stage=f;if(!f&&p<1){yaw=pitch=0;zoom=1}holding=false;drag=null;ui()}
+function ui(){
+ $('front').classList.toggle('on',stage);$('back').classList.toggle('on',!stage)
+ $('home').disabled=$('side').disabled=stage
+ $('status').textContent=stage?(o>.8?'影幕 · 已开盖':'影幕 · 未开盖'):p<1?(p?'展开 '+Math.round(100*p)+'%':'01　皮影薄片'):o>.8?'03　石头与青蛙':'02　立体饭篮'
+ act.textContent=stage?'回到幕后':p<1?'按住篮身向后推':target?'合上篮盖':'掀开篮盖'
+ act.style.setProperty('--p',p<1?p*100+'%':'0%')
+}
+$('front').onclick=()=>mode(true);$('back').onclick=()=>mode(false)
+$('home').onclick=()=>{pitch=yaw=0;zoom=1}
+$('side').onclick=()=>{yaw=pi/2;pitch=.1;zoom=1}
+$('reset').onclick=()=>{p=o=target=0;pitch=yaw=0;zoom=1;mode(false)}
+function begin(){
+ if(stage){mode(false);return}
+ if(p<1){holding=true;yaw=pitch=.32;drag=null}
+ else {target=1-target;yaw=target?-.23:.55;pitch=target?.52:.3}
+ zoom=1;ui()
+}
+act.onpointerdown=e=>{act.setPointerCapture(e.pointerId);begin()}
+act.oncontextmenu=e=>e.preventDefault()
+window.onpointerup=window.onpointercancel=window.onblur=()=>{holding=false;drag=null}
+window.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)begin()}if(e.code==='KeyR')$('reset').click()}
+window.onkeyup=e=>{if(e.code==='Space')holding=false}
+el.onpointerdown=e=>{if(!stage){el.setPointerCapture(e.pointerId)
+ const ray=new T.Raycaster()
+ ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),cam)
+ if(p<1&&ray.intersectObject(basket,true).some(hit=>hit.object.parent!==stuff&&hit.object.parent!==frog)){begin();return}
+ drag=[e.clientX,e.clientY,yaw,pitch]}}
+el.onpointermove=e=>{if(drag){yaw=drag[2]-(e.clientX-drag[0])*.009;pitch=Math.max(-.05,Math.min(1.5,drag[3]+(e.clientY-drag[1])*.008))}}
+el.onwheel=e=>{if(!stage)zoom=Math.min(1.8,Math.max(.65,zoom-e.deltaY*.001))}
+function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight)}
+window.onresize=resize;resize()
+let smooth=x=>T.MathUtils.smoothstep(x,0,1)
+function frame(time){
+ let dt=Math.min(.2,(time-last)*.001);last=time
+ if(p<1){let old=p;p=Math.max(0,Math.min(1,p+dt*(holding?.74:-1.45)));if(p!==old)ui()}
+ if(o!==target){o+=Math.sign(target-o)*Math.min(Math.abs(target-o),dt*.88);ui()}
+ let d=stage?0:smooth(p),lift=smooth((o-.24)/.37),slide=smooth((o-.53)/.47)
+ basket.scale.z=.012+.988*d
+ basket.position.z=-1.72*d;shadow.position.z=basket.position.z
+ shadow.scale.y=.18+.82*d;shadow.visible=d>0
+ handle.rotation.x=smooth(o/.26)*1.55
+ lid.position.set(-2.7*slide,1.5+1.2*lift-1.48*slide,-.5*slide)
+ lid.rotation.z=1.1*slide
+ stuff.visible=o>.38
+ stuff.position.y=-.75*(1-lift)+(stage?.1:-.18)*lift
+ let ratio=innerWidth/innerHeight,h=Math.max(5.35,4.15/ratio,innerHeight<530?7:0),size=Math.max(h,6.7*slide/ratio)/(stage?1:zoom)
+ cam.top=size/2;cam.bottom=-size/2;cam.right=size*ratio/2;cam.left=-cam.right;cam.updateProjectionMatrix()
+ let a=stage?0:yaw,b=stage?0:(p<1&&pitch===.32?.32*d:pitch),x=-.83*slide,y=1.64-.32*slide
+ cam.position.set(x+10*Math.sin(a)*Math.cos(b),y+10*Math.sin(b),10*Math.cos(a)*Math.cos(b)-1.72*d);cam.lookAt(x,y,-1.72*d)
+ renderer.render(scene,cam);requestAnimationFrame(frame)
+}
+ui();requestAnimationFrame(frame)
+</script></body></html>

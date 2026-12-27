@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白虎岭 · 松林坡白模示意</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6f0;color:#192e36;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:1180px;margin:auto;padding:clamp(15px,4vw,48px)}
+header,nav,footer,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,nav{justify-content:space-between}
+small{font:600 13px/1.5 Consolas,monospace;letter-spacing:1px;color:#49666b}
+h1{font-size:clamp(24px,3vw,34px);letter-spacing:1px;margin:4px 0 12px}
+nav{margin-bottom:14px}
+button{font:inherit;font-weight:600;padding:8px 17px;border-radius:7px;border:1px solid #aebbb9;background:transparent;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#193640;border-color:#193640;color:white}
+button:hover{box-shadow:0 0 0 2px #7eaaa7}
+label{cursor:pointer;font-size:14px}input{accent-color:#193640}
+svg{display:block;border-radius:12px;width:100%;background:#dce6e7}
+text{font-size:17px;fill:#223e48;font-weight:bold}
+.id{font:600 15px Consolas,monospace;fill:#e5f4f4;letter-spacing:1px}
+.guide{stroke:#406069;stroke-width:1.6;fill:none}
+.clean .notes,[hidden]{display:none}
+.legend{gap:8px 24px;margin:16px 0 22px;font-size:14px}
+i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px}
+footer{border-top:1px solid #c5cfcc;padding:18px 0;align-items:baseline}
+strong{font-size:18px}p{margin:0}
+kbd{border:1px solid #97a9aa;border-bottom:3px solid #97a9aa;border-radius:5px;padding:2px 7px;background:white;font:bold 15px monospace}
+@media(max-width:600px){button{font-size:14px;padding:7px 12px}.legend{font-size:12px;gap:6px 12px}}
+</style>
+<main>
+<header><small>齐心大圣　/　L02–30　松林坡</small><small>白模外观示意　·　非 Unity 实机画面</small></header>
+<h1>松林坡 · 两层藤蔓之间的通道</h1>
+<nav>
+ <div><button aria-pressed="true" id="plan">俯视布局</button>
+ <button aria-pressed="false" id="front">2D 正面</button>
+ <button aria-pressed="false" id="side">3D 侧面</button></div>
+ <label><input id="notes" type="checkbox" checked> 显示调试标注</label>
+</nav>
+<svg viewBox="0 0 1100 430" role="img" aria-label="松林坡藤蔓俯视、正面和侧面示意">
+ <defs>
+  <pattern id="grid" width="55" height="55" patternUnits="userSpaceOnUse">
+   <path d="M55 0H0V55" stroke="#ccdadd" fill="none"/>
+  </pattern>
+  <g id="hero">
+   <ellipse rx="28" ry="6" fill="#243d49" opacity=".17"/>
+   <g transform="rotate(33 0 -41)">
+    <rect x="-3.8" y="-101" width="7.6" height="120" rx="3" fill="#913d2c"/>
+    <path d="M0 -100V-88M0 6V18" stroke="#d89229" stroke-width="8"/>
+   </g>
+   <rect x="-17" y="-79" width="34" height="78" rx="17" fill="#d7502a"/>
+   <rect x="-16" y="-78" width="26" height="74" rx="13" fill="#f5763e"/>
+   <path d="M-16 -54H16" stroke="#873d2c" stroke-width="6"/>
+  </g>
+  <g id="vine">
+   <path d="M0 0H210V217H195V159H182V204L165 217V140H149V191L133 202V164H118V217H96V132H81V193L64 210V159H49V198H30V143H16V217H0Z" fill="#37877f"/>
+   <path d="M0 0H16V217H0ZM64 20H81V193L64 210ZM133 0H149V191L133 202ZM195 0H210V217H195Z" fill="#286e67"/>
+   <path d="M0 0H210V15H0Z" fill="#286e67"/>
+  </g>
+ </defs>
+ <rect width="1100" height="430" fill="url(#grid)"/>
+ <g id="overhead">
+  <rect x="130" y="337" width="420" height="30" rx="3" fill="#37877f" stroke="#225e5b" stroke-width="2"/>
+  <rect x="550" y="63" width="420" height="30" rx="3" fill="#37877f" stroke="#225e5b" stroke-width="2"/>
+  <g class="notes" text-anchor="middle">
+   <text class="id" x="340" y="357">V01</text>
+   <text class="id" x="760" y="83">V02</text>
+   <path class="guide" d="M550 96V330" stroke-dasharray="5 7"/>
+   <text x="340" y="399">靠前的一层 · 左段</text>
+   <text x="760" y="43">靠后的一层 · 右段</text>
+   <text x="371" y="193">从两层之间向右走</text>
+   <text x="965" y="223">往山脚</text>
+  </g>
+  <path d="M222 215H866M847 196L866 215L847 234" fill="none" stroke="#d7502a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+ <g id="v2" hidden>
+  <path d="M425 341L440 253L464 219L472 165L538 103L569 119L615 94L650 108L711 70L735 75L792 26L823 62L858 43L918 103L1007 113L1058 192L1075 341Z" fill="#bbcbd0"/>
+  <path d="M0 348H1100V430H0Z" fill="#8497a1"/>
+  <path d="M0 344H1100" stroke="#fbfcf7" stroke-width="8"/>
+  <path d="M500 340V190H680V130H850V70H1030V340Z" fill="#a5b5bd"/>
+  <path d="M500 190H680V130H850V70H1030" stroke="#fdfef8" stroke-width="9" fill="none"/>
+  <path d="M680 190V340M850 130V340" stroke="#899fa9" stroke-width="2"/>
+  <path d="M919 65L925 45L945 40L963 50L967 65Z" fill="#e5b142" stroke="#aa781a" stroke-width="2"/>
+  <use href="#hero" transform="translate(159 340)"/>
+  <use href="#vine" transform="translate(222 123) scale(.6 1)"/>
+  <use href="#vine" transform="translate(348 123) scale(.6 1)"/>
+  <g class="notes">
+   <path class="guide" d="M90 241H159V252M253 83H348V118"/>
+   <text x="88" y="229">悟空</text><text x="253" y="70">两层投影在这里相接</text>
+   <text x="524" y="221">1</text><text x="704" y="161">2</text><text x="874" y="101">3</text>
+   <text x="513" y="52">0 号矮台只在 3D 出现</text>
+   <text class="id" x="269" y="387">V01</text><text class="id" x="395" y="387">V02</text>
+   <text class="id" x="864" y="387">X →</text>
+  </g>
+ </g>
+ <g id="v3" hidden>
+  <path d="M294 134L363 73L388 77L419 34L452 46L475 16L506 38L605 39L641 12L657 36L689 27L733 73L785 134Z" fill="#bbcbd0"/>
+  <path d="M-60 430L256 131H844L1160 430Z" fill="#b6c5cc"/>
+  <path d="M550 131V430M403 131L245 430M697 131L855 430M200 183H900M130 253H970M30 347H1070" fill="none" stroke="#e1ebed" stroke-width="2"/>
+  <path d="M427 176V77H526V176Z" fill="#889ea9"/>
+  <path d="M427 77L446 43H529L526 77Z" fill="#fafcf9"/>
+  <path d="M526 77L529 43V103L526 123Z" fill="#708994"/>
+  <path d="M526 176V123H673V176Z" fill="#98acb6"/>
+  <path d="M526 123L529 83H647L673 123Z" fill="#fafcf9"/>
+  <!-- Looking in the direction of travel: V01 is on the right, V02 on the left. -->
+  <path d="M281 267L389 177H434L327 267ZM758 261H821L1003 393H921Z" fill="#769497" opacity=".45"/>
+  <path d="M275 80L380 42H414L320 80Z" fill="#76b5ab"/>
+  <path d="M320 80L414 42V179L405 187V146L398 149V193L389 201V161L380 165V208L368 219V171L359 178V227L348 237V184L338 190V245L320 261Z" fill="#37877f"/>
+  <path d="M320 80L414 42V54L320 94ZM338 73L348 69V184L338 190ZM380 56L389 52V161L380 165Z" fill="#286e67"/>
+  <path d="M275 80H320V261H275Z" fill="#225e5b"/>
+  <path d="M780 80H825L1003 132H948Z" fill="#76b5ab"/>
+  <path d="M780 80L948 132V388L928 373V292L913 282V362L893 346V267L880 260V337L860 322V235L846 229V311L828 297V225L817 219V289L802 278V207L792 203V270L780 261Z" fill="#37877f"/>
+  <path d="M780 80L948 132V150L780 93ZM802 87L817 91V219L802 207ZM860 105L880 111V260L860 235ZM913 121L928 126V292L913 282Z" fill="#286e67"/>
+  <path d="M948 132H1003V388H948Z" fill="#225e5b"/>
+  <use href="#hero" transform="translate(550 388) scale(1.13)"/>
+  <g class="notes">
+   <text x="471" y="131">1</text><text x="594" y="157">0</text>
+   <text class="id" x="282" y="149">V02</text><text class="id" x="960" y="230">V01</text>
+   <path class="guide" d="M264 157H156M996 119V89H886"/>
+   <text x="156" y="145">后半程 · 左侧</text><text x="886" y="77">前半程 · 右侧</text>
+   <path d="M550 269V208M535 223L550 208L565 223" fill="none" stroke="#d7502a" stroke-width="4"/>
+   <text x="580" y="247">往山脚</text>
+  </g>
+ </g>
+</svg>
+<div class="legend">
+ <span><i style="background:#f5763e"></i>悟空</span>
+ <span><i style="background:#37877f"></i>固定藤蔓</span>
+ <span><i style="background:#a5b5bd"></i>地形与平台</span>
+ <span><i style="background:white;border:1px solid #a5b5bd"></i>可站立顶面</span>
+ <span><i style="background:#e5b142"></i>可击碎的石头</span>
+</div>
+<footer><strong id="title"></strong><p id="desc" aria-live="polite"></p></footer>
+<small>按 <kbd>E</kbd> 对照正面与侧面。俯视图仅用于核对布局，红箭头表示行进方向。各图取景范围不同，尺寸和角度待试。仅供看图，不能移动或跳跃。</small>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const views={
+ plan:['overhead','3D 俯视 · 布局检查','左下的 V01 到中线结束，右上的 V02 从中线开始。两层沿纵深分开，中间可以直行。'],
+ front:['v2','幕上 2D','从正面看，左段和右段的投影首尾相接，悟空向右走会被挡住。'],
+  side:['v3','幕上 3D','沿中间直走，跳上右侧 0 号矮台，向左跳上 1 号台。两台并排，掉到另一端也能借 0 号台返回。']
+};
+let current='plan';
+function show(next){
+ current=next;
+ for(const [key,[id]] of Object.entries(views)){
+  el(id).toggleAttribute('hidden',key!==current);
+  el(key).setAttribute('aria-pressed',String(key===current));
+ }
+ el('title').textContent=views[current][1];
+ el('desc').textContent=views[current][2];
+}
+for(const key of Object.keys(views))el(key).onclick=()=>show(key);
+el('notes').onchange=e=>document.querySelector('svg').classList.toggle('clean',!e.target.checked);
+document.addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)show(current==='front'?'side':'front')});
+show('plan');
+</script>
+</html>

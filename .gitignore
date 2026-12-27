@@ -1,18 +1,33 @@
-# Keep the Unity project and its local package together. Other workspace
-# directories, including project copies and design handoffs, stay local.
-/*
-!/.gitignore
-!/GreyboxLab/
-!/UnityGreyboxKit/
+# 齐心大圣 · 仓库忽略规则
+# 仓库只收「设计」和「Unity」两块内容，其余留在本机。
 
-/GreyboxLab/*
-!/GreyboxLab/Assets/
-!/GreyboxLab/Packages/
-!/GreyboxLab/ProjectSettings/
-/UnityGreyboxKit/*
-!/UnityGreyboxKit/com.codex.greybox-workbench/
+# ── 只留在这台电脑上的目录 ──
+/历史归档/
+/Figma-L02/
+/_本机/
 
-# Editor backups and local secrets
+# ── Unity 本机缓存与生成物（Unity 会自动重建）──
+/Unity/GreyboxLab/Library/
+/Unity/GreyboxLab/Temp/
+/Unity/GreyboxLab/Logs/
+/Unity/GreyboxLab/UserSettings/
+/Unity/GreyboxLab/obj/
+/Unity/GreyboxLab/Build/
+/Unity/GreyboxLab/Builds/
+/Unity/GreyboxLab/MemoryCaptures/
+/Unity/GreyboxLab/*.csproj
+/Unity/GreyboxLab/*.sln
+
+# ── 个人工具与给 Codex 的流程说明 ──
+/opencode.json
+/启动OpenCode.bat
+/.opencode
+/create_d_ppt.py
+/00_从这里开始.md
+/AGENTS.md
+
+# ── 编辑器与系统杂物 ──
+~$*
 *.bak
 *.tmp
 *.orig

@@ -1,0 +1,71 @@
+<!doctype html><html lang=zh><meta charset=utf-8><title>白虎岭 · 幕后推演</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f1ea;color:#25383b;font:14px/1.7 "Microsoft YaHei",sans-serif}header,nav,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 3%}header{background:#20383a;color:white}strong{font: bold 23px serif;margin-right:auto}button,select,input{font:inherit;color:inherit;border:1px solid #bccac6;background:white;border-radius:6px;padding:5px 10px;cursor:pointer}button:hover,0.on{background:#17685f;color:white}main{display:grid;grid-template-columns:1fr 286px;margin:0 3%;background:#fffdf7;border:1px solid #dadbd1;border-radius:12px;overflow:hidden}aside{padding:18px;background:#e9ede7}h3{margin:0 0 9px}section{display:grid;grid-template-columns:1fr 1fr;gap:7px}input,select{width:100%;min-width:0}svg{touch-action:none;user-select:none;width:100%;display:block}p{margin:10px 0}small{color:#647578}article{padding:12px 20px}b{color:#aa512b}details{margin:0 3% 25px}summary{cursor:pointer}@media(max-width:850px){main{grid-template-columns:1fr}}
+</style>
+<header><strong>白虎岭　/　幕后一折</strong>第二关　　三打白骨精　　·　　空间草案　01</header>
+<nav><button onclick="view(0)">俯视编辑</button><button onclick="view(1)">3D 白模</button><button onclick="view(2)">台前正视</button><button onclick="view(3)">纵深侧视</button>　<button onclick="step(-1)">上一步</button><select id=phase style="width:auto" onchange="step(0)"><option>00　时停 · 试路</option><option>01　左返 · 看戏</option><option selected>02　推山 · 入幕</option><option>03　绕片 · 登台</option><option>04　推开戏箱</option><option>05　拔销 · 落桥</option><option>06　返场 · 老巢</option></select><button onclick="step(1)">下一步</button></nav>
+<main><div><svg id=map xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 575"></svg>
+<article><b id=hint></b><br><small id=help></small></article></div>
+<aside><h3>布景编辑　<small>单位为身高 H</small></h3><select id=pick onchange="sel=+this.value;panel();draw()"></select><section id=fields></section>
+<p><button onclick="add()">复制物件</button> <button onclick="undo()">撤销</button></p>
+<hr><b>本轮待确认 · 中峰</b><p>台前只露一道透光的双边线。靠近按住交互，中峰沿轨道后退 2 H。松手未到位则滑回。到位后镜头斜转，悟空从右侧绕入。</p>
+<small>山片始终薄，推到位才切换。后续戏箱与落桥均为占位方案。</small></aside></main>
+<footer><button onclick="save()">另存可编辑 HTML</button><button onclick="download('白虎岭.svg',map.outerHTML,'image/svg+xml')">导出当前 SVG</button><button onclick="routes=!routes;draw()">路线开关</button><button onclick="labels=!labels;draw()">标注开关</button><button onclick="view(mode)">恢复视角</button></footer>
+<details><summary>设计依据与待测项　／　展开阅读</summary>
+<p>依据《皮影游戏核心玩法基准》D-003、006、007，《非遗皮影游戏_机制档案》及《第二关-三打白骨精》。按本轮路线保留断路，跨越处在幕后。台前正视是轮廓示意，未模拟光源。</p>
+<p>建议让少女、老妇、老翁三段各承担一个作用。认出山缝、发现景片背后的共同牵线、沿线拆开戏箱。M-009 用于入口，M-007 先推成立体箱再开箱拔销。可选 M-011 让遮片随销落下，幕背露出三副皮相共用的操杆。唐僧能看见什么留待讨论，暂不计信任分。</p>
+<p>暂定角色宽 0.6 H，可登 0.6 H，平跳 1.5 H。白台分两级，幕后沟宽 4 H，落桥后通行。试玩时检查 T01 断口无法跳过，T02 左返能否发现中峰，T03 半推复位与推满转镜，T04 能否绕过箱子提前到出口，T05 出口继承开箱状态且断路仍在。均待实机验证。编辑器只演示状态，路线与机关联动点需手动校对。</p></details>
+<script id=data type=application/json>
+{"o":[["左峰",2,4,4,0.16,2.5,0,1],["少女 · 中峰",5.5,4,3,0.16,3.4,0,2],["右峰",8.5,4,3,0.16,2.4,0,1],["前景树片",11,7,4,0.18,2.4,0,1],["老妇 · 岭片",13,10,6,0.18,3,0,1],["木箱",16,8,2,2,0.5,0,0],["踏台",18,8,2,2,1,0,0],["老翁 · 戏箱",18,9.6,2,0.16,1.6,1,2],["轴桥",19.1,8,0.2,2,4,1,2],["对岸台",24,8,2,2,1,0,0],["下阶",24,6,2,2,0.5,0,0],["老巢出口",24,4,2,0.2,2,0,3],["支架",14,5,1,2,3,0,0],["后挡板",17,13,4,1,2,0,0]],"r":[[17,2.7],[18.6,2.7],[18.6,1.6],[5.5,1.6],[5.5,5],[8,5],[8,8.4],[14.5,8.4],[16,8,0.5],[18,8,1],[24,8,1],[24,6,0.5],[24,2]]}
+</script>
+<script>
+let d=JSON.parse(data.textContent),sel=1,mode=0,a=0,t=0,z=1,drag,historyList=[],routes=true,labels=true
+const colors=['#ffffff','#94b7c0','#f3af66','#68baa0'],esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+function snapshot(){historyList.push(JSON.stringify(d))}
+function undo(){if(historyList.length){d=JSON.parse(historyList.pop());sel=1;panel();draw()}}
+function add(){snapshot();let q=d.o[sel].slice();q[0]+=' 副本';q[1]++;sel=d.o.push(q)-1;panel();draw()}
+function panel(){pick.innerHTML=d.o.map((q,i)=>'<option value="'+i+'">'+(i+1)+'　'+esc(q[0])+'</option>').join('');pick.value=sel
+fields.innerHTML=['名称','横向 X','纵深 Z','宽','厚','高','底面高度','类别'].map((k,i)=>'<label>'+k+(i==7?'<select><option>实体</option><option>薄片</option><option>机关</option><option>出口</option></select>':'<input '+(i?'type=number step=.1':'')+'>')+'</label>').join('')
+Array.from(fields.children).forEach((l,i)=>{let e=l.lastChild;if(i==7)e.selectedIndex=d.o[sel][i];else e.value=d.o[sel][i];e.onchange=()=>{snapshot();d.o[sel][i]=i==7?e.selectedIndex:i?Math.max(i>=3&&i<=5?.05:0,+e.value):e.value;panel();draw()}})}
+function view(m){mode=m;a=m==1?-.32:m==3?Math.PI/2:0;t=m==0?Math.PI/2:m==1?.77:0;z=1;draw()}
+function step(n){phase.selectedIndex=Math.min(6,Math.max(0,phase.selectedIndex+n));draw()}
+function P(x,y,h=0){x-=13;y-=7;let s=z*(mode==3?53:mode==1?30:35);return [500+s*(x*Math.cos(a)-y*Math.sin(a)),300-s*((y*Math.cos(a)+x*Math.sin(a))*Math.sin(t)+(h-1)*Math.cos(t))]}
+function draw(){
+let f=phase.selectedIndex,S='<rect width="100%" height="100%" fill="#fffdf7"/>',tags=''
+document.querySelectorAll('nav button').forEach((e,i)=>e.classList.toggle('on',i==mode))
+function poly(ps,c,line='#7c8c89',w=1){S+='<polygon points="'+ps.map(p=>P(...p).join(',')).join(' ')+'" fill="'+c+'" stroke="'+line+'" stroke-width="'+w+'"/>'}
+function label(p,str,c='#25383b',dy=0){let [x,y]=P(...p);return '<text x="'+x+'" y="'+(y+dy)+'" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="15" font-weight="bold" fill="'+c+'" stroke="#fffdf7" stroke-width="4" paint-order="stroke">'+esc(str)+'</text>'}
+function rect(x,y,w,l,h){return [[x-w/2,y-l/2,h],[x+w/2,y-l/2,h],[x+w/2,y+l/2,h],[x-w/2,y+l/2,h]]}
+function line(p,q,c,w=1){let [x,y]=P(...p),[u,v]=P(...q);S+='<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+c+'" stroke-width="'+w+'"/>'}
+for(let [x,w] of [[9.5,19],[24.5,3]]){
+poly(rect(x,8.8,w,10,0),'#edece3');poly(rect(x,1.9,w,3.8,0),'#f6e4c9')
+for(let i=4;i<14;i++)line([x-w/2,i],[x+w/2,i],'#dcded6')
+for(let i=x-w/2;i<=x+w/2;i++)line([i,4],[i,13.8],'#dcded6')}
+line([0,3.8],[26,3.8],'#485f60',3)
+let O=d.o.map((q,i)=>{q=q.slice();if(i==1&&f>=2)q[2]+=2;if(i==7&&f>=4){q[4]+=1.4;q[2]+=.7;if(f>=5)q[5]*=.45}if(i==8&&f>=5){q[1]+=q[5]/2-.1;[q[3],q[5]]=[q[5],q[3]];q[6]-=q[5]}return [...q,i]})
+let k=[1,3,4,9,9,10,12][f],pos=d.r[k];O.push(['悟空',pos[0],pos[1],0.55,0.55,1,pos[2]||0,4,-1])
+let depth=q=>q[2]*Math.cos(a)+q[1]*Math.sin(a)
+for(let [n,x,y,w,l,h,b,c,i] of O.sort((p,q)=>depth(q)-depth(p))){
+if(mode==2&&[5,6,8,9,10,12,13].includes(i))continue
+let B=rect(x,y,w,l,b),T=rect(x,y,w,l,b+h),C=colors[c]||'#bb4431',edge=i==sel?'#cc5427':'#526568'
+S+='<g data-id="'+i+'">'
+if(mode!=0){for(let j=0;j<4;j++){let u=(j+1)%4;if((j==0&&Math.cos(a)>0)||(j==2&&Math.cos(a)<0)||(j==1&&Math.sin(a)<0)||(j==3&&Math.sin(a)>0))poly([B[j],B[u],T[u],T[j]],c?C:j%2?'#adbfbe':'#d6dfdc',edge)}}
+poly(T,C,edge,i==sel?2.5:1);S+='</g>'
+if(labels&&(mode==0||i==sel||[1,7,11,-1].includes(i)))tags+=label([x,y,b+h],n,i==sel?'#ad481d':'#25383b',mode==0?(i==7?-12:i==8?32:i==6?6:-9):-10)
+}
+if(routes&&mode!=3) d.r.forEach((p,i)=>{if(i&&!(mode==2&&i>3)){let q=d.r[i-1],c=i<4?'#bb512e':'#087f77';S+='<g opacity="'+(i<=k?1:.32)+'">';line(q,p,c,4);let [x,y]=P(...p),[u,v]=P(...q);S+='<path transform="translate('+x+' '+y+') rotate('+Math.atan2(y-v,x-u)*180/Math.PI+')" d="M0 0L-12 -6V6Z" fill="'+c+'"/></g>'}
+if(!mode){let [x,y]=P(...p);S+='<circle data-r="'+i+'" cx="'+x+'" cy="'+y+'" r="5" stroke="#244" fill="white"/>'}})
+if(!mode&&labels){for(let [x,s] of [[5.5,'少女'],[12,'老妇'],[17,'老翁 · 时停'],[21,'断路'],[24,'白骨精老巢']])tags+=label([x,0.45],s,'#914b31');tags+=label([4,12],'幕后 ↑　景架区')+label([21,11],'沟宽 4 H')}
+map.innerHTML=S+'<g pointer-events="none">'+tags+'</g><text x="30" y="30" fill="#426463" font-size="15">白虎岭　/　'+['俯视　每格 1 H','轴测　拖动旋转','台前　轮廓示意','侧视　左为台前'][mode]+'</text><text x="30" y="555" fill="#426463" font-size="15">橙线 左返　　绿线 幕后　　蓝灰 薄片　　白 实体　　橙 机关　　绿 出口</text>'
+hint.textContent=['由老翁向右试路。隔着断口看见巢门。','自由左返，经过老妇，再看少女身后的山缝。','中峰退后，右侧出现一条横向夹道。','从树片左端转入两片之间，跳上木箱与踏台。','沿牵线找到戏箱，推成有厚度的箱体，箱盖仍闭合。','开盖拔销，竖起的桥板放平。幕背可预览影子变化。','下阶穿过出口，回到断口右岸。接唐僧反应与战斗。'][f]
+help.textContent=mode==0?'拖动物件或路线白点，右栏改尺寸。参数为初态，阶段变化叠加显示。':'滚轮缩放。3D 可拖动旋转。切回俯视调整布局。'}
+map.onpointerdown=e=>{let g=e.target.closest('[data-id],[data-r]');drag=[e.clientX,e.clientY,a,t];map.setPointerCapture(e.pointerId)
+if(!mode&&g){let {id,r}=g.dataset;if(id==-1)return;snapshot();if(id!=null){sel=+id;panel()}let q=r!=null?d.r[r]:d.o[sel],i=r!=null?0:1;drag.push(q,i,q[i],q[i+1])}}
+map.onpointermove=e=>{if(!drag)return;let [x,y,A,T,q,i,X,Y]=drag,dx=e.clientX-x,dy=e.clientY-y;if(mode==1){a=A-dx*.008;t=Math.max(.1,Math.min(1.56,T+dy*.006))}if(q){let s=map.clientWidth*.035*z;q[i]=Math.round((X+dx/s)*10)/10;q[i+1]=Math.round((Y-dy/s)*10)/10;panel()}draw()}
+map.onlostpointercapture=()=>drag=null
+map.onwheel=e=>{e.preventDefault();z=Math.max(.5,Math.min(3,z*Math.exp(-e.deltaY*.001)));draw()}
+function download(n,s,m){let el=document.createElement('a');el.href=URL.createObjectURL(new Blob([s],{type:m}));el.download=n;el.click()}
+function save(){data.textContent=JSON.stringify(d).replaceAll('<','\\u003c');download('白虎岭-修订.html','<!doctype html>'+document.documentElement.outerHTML,'text/html')}
+panel();draw()
+</script></html>
+

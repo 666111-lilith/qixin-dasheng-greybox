@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>少女饭篮 · 二维布局编辑器</title>
+<style>
+  *{box-sizing:border-box}
+  :root{color-scheme:light;--ink:#203b40;--line:#cbd5d1;--paper:#f6f5ef;--panel:#fff;--accent:#087268}
+  body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 "Microsoft YaHei",sans-serif;user-select:none}
+  header{min-height:62px;padding:8px 18px;background:#203b40;color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  header strong{font-size:20px;margin-right:auto}
+  button,select,input{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;height:34px;padding:0 10px}
+  button{cursor:pointer}button:hover{border-color:var(--accent)}button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  main{height:calc(100vh - 96px);display:grid;grid-template-columns:minmax(0,1fr) 300px}
+  #stage{position:relative;overflow:hidden;background:#e7ebe8}
+  #board{display:block;width:100%;height:100%;touch-action:none}
+  aside{background:var(--panel);border-left:1px solid var(--line);padding:16px;overflow:auto}
+  h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:18px 0 8px}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tools button{height:38px;text-align:left}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  .fields{display:grid;grid-template-columns:35px 1fr 35px 1fr;gap:7px;align-items:center}
+  .fields input{width:100%;min-width:0}.wide{grid-column:2/5}
+  #empty{padding:16px;color:#70807d;background:#f5f7f5;border-radius:7px}
+  #props[hidden],#empty[hidden]{display:none}
+  .actions{display:flex;gap:7px;margin-top:10px}.actions button{flex:1}
+  .danger{color:#a33526}.hint{color:#667975;font-size:12px;margin:9px 0}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:12px}
+  .legend div{padding:6px;background:#f5f7f5;border-radius:5px}
+  footer{height:34px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-top:1px solid var(--line);font-size:12px;color:#62736f}
+  .item{cursor:move}.item:hover .shape{filter:brightness(1.05)}
+  .selected .shape{stroke:#111!important;stroke-width:4!important}
+  .handle{cursor:nwse-resize;fill:#fff;stroke:#111;stroke-width:2}
+  .route-line{fill:none;stroke:#a23db8;stroke-width:6;stroke-dasharray:12 9;pointer-events:none}
+  .gridline{stroke:#7d918c;stroke-width:1;opacity:.12;pointer-events:none}
+  @media(max-width:850px){header{height:auto;min-height:62px;padding:10px}main{height:auto;display:block}#stage{height:62vh}aside{border:0;border-top:1px solid var(--line)}footer{display:none}}
+</style>
+<body>
+<header>
+  <strong>少女饭篮 · 二维布局编辑器</strong>
+  <select id="view" title="镜头">
+    <option value="all">完整篮子</option>
+    <option value="1">第 1 屏 · 米饭区</option>
+    <option value="2">第 2 屏 · 竹篾区</option>
+    <option value="3">第 3 屏 · 底部区</option>
+  </select>
+  <button id="grid" class="on">网格吸附</button>
+  <button id="undo">撤销</button>
+  <button id="redo">重做</button>
+  <button id="complex">载入进阶布局</button><button id="reset">恢复初稿</button>
+  <button id="export">导出 JSON</button>
+  <button id="importBtn">导入 JSON</button>
+  <input id="importFile" type="file" accept=".json,application/json" hidden>
+</header>
+<main>
+  <section id="stage">
+    <svg id="board" viewBox="0 0 1000 920" aria-label="饭篮二维布局">
+      <defs>
+        <clipPath id="basketClip"><path d="M80 40H920L800 850Q500 920 200 850Z"/></clipPath>
+        <marker id="routeArrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#a23db8"/></marker>
+      </defs>
+      <rect width="1000" height="920" fill="#eef1ef"/>
+      <g id="gridLayer"></g>
+      <path d="M80 40H920L800 850Q500 920 200 850Z" fill="#f9faf7" stroke="#344f52" stroke-width="14"/>
+      <g clip-path="url(#basketClip)">
+        <rect x="70" y="40" width="860" height="270" fill="#f2df9a"/>
+        <rect x="70" y="310" width="860" height="280" fill="#b9d1c8"/>
+        <rect x="70" y="590" width="860" height="310" fill="#aeb8bd"/>
+        <path d="M70 310H930M70 590H930" stroke="#fff" stroke-width="5" stroke-dasharray="14 10"/>
+      </g>
+      <g font-size="18" font-weight="bold" fill="#29474b" pointer-events="none">
+        <text x="104" y="78">第 1 屏 · 米饭区</text>
+        <text x="142" y="348">第 2 屏 · 竹篾区</text>
+        <text x="184" y="628">第 3 屏 · 底部区</text>
+      </g>
+      <g id="routeLayer" clip-path="url(#basketClip)"></g>
+      <g id="itemLayer"></g>
+    </svg>
+  </section>
+  <aside>
+    <button id="test" class="on">开始试玩</button> <button id="retry">重开</button>
+    <p id="hp">A/D 移动 · 空格跳 · J 挥棒 · Esc 返回编辑</p>
+    <details><summary>滚石参数</summary>
+    滚速 <input id="velocity" type="number" min="50" max="800" value="235" style="width:80px">
+    距离 <input id="distance" type="number" min="30" max="2000" value="410" style="width:80px">
+    <p>撞墙反弹，出平台下落。每块石头对悟空最多造成 1 点伤害。试玩不改存档。</p></details>
+    <h2>动态试摆 · 03</h2>
+    <button id="motion">载入动态布局</button> <button id="play">播放</button>
+    <input id="time" type="range" min="0" max="12" step=".01" value="0" style="width:100%">
+    <output id="clock">0.0 s</output>　<label><input id="tracks" type="checkbox" checked>运动范围</label>
+    <p>① 短墙分隔巡逻区，越过低墙上台。<br>② 右侧升降台接下层，左侧横移台接高台。<br>③ 下槽清敌，借横移台登阶至出口。</p>
+    <small>蛤蟆原位跳跃，垂直行程控制跳高，速度控制起跳频率。地面挥棒只能打落地的蛤蟆。旧存档需点「载入动态布局」。</small>
+    <details><summary>旧进阶版说明</summary>
+    <b>进阶试摆 · 破壳留石</b>
+    <p>① 向右：击破低台饭团，留下垫脚石，登上高台。</p>
+    <p>② 向左：中央分路。先上高台清蛤蟆，或先下凹槽打饭团，借石折返。两路都要清。</p>
+    <p>③ 向右：先看见出口，沿低路深入，再借石回到上层清守敌，落回出口。</p>
+    </details>
+    <label><input type="checkbox" id="lines">显示路线</label>
+    <label><input type="checkbox" id="preview">预览留石</label>
+    <h2>添加色块</h2>
+    <div class="tools">
+      <button data-add="wall">深灰 · 墙体</button><button data-add="lift">青绿 · 移动台</button>
+      <button data-add="platform"><i class="dot" style="background:#516d86"></i>平台</button>
+      <button data-add="rice"><i class="dot" style="background:#e99532"></i>小饭团</button>
+      <button data-add="frog"><i class="dot" style="background:#4f9a57"></i>蛤蟆</button>
+      <button data-add="player"><i class="dot" style="background:#c84435"></i>悟空</button>
+      <button data-add="gate"><i class="dot" style="background:#e2be3d"></i>层间门</button>
+      <button data-add="entry"><i class="dot" style="background:#2a9fb0"></i>入口</button>
+      <button data-add="exit"><i class="dot" style="background:#7651b5"></i>出口</button>
+      <button data-add="route"><i class="dot" style="background:#a23db8"></i>路线节点</button>
+    </div>
+    <h3>选中对象</h3>
+    <div id="empty">点击色块后，可拖动、改尺寸或删除。右下白点用于缩放。</div>
+    <div id="props" hidden>
+      <div id="motionProps">运动方向
+        <select id="axis"><option value="x">水平</option><option value="y">垂直</option></select>
+        <p>行程 <input id="span" type="number" style="width:80px">　速度 <input id="speed" type="number" min="1" style="width:68px"></p>
+        <small>负值向左或向上，速度为单位/秒。行程 0 静止。</small>
+      </div>
+      <div class="fields">
+        <label>名称</label><input id="label" class="wide">
+        <label>X</label><input id="x" type="number"><label>Y</label><input id="y" type="number">
+        <label>宽</label><input id="w" type="number" min="10"><label>高</label><input id="h" type="number" min="10">
+        <label>层</label><select id="layer" class="wide"><option value="1">第 1 屏</option><option value="2">第 2 屏</option><option value="3">第 3 屏</option></select>
+      </div>
+      <div class="actions"><button id="duplicate">复制</button><button id="delete" class="danger">删除</button></div>
+      <p class="hint">方向键微调 1；Shift + 方向键移动 10。Delete 删除。</p>
+    </div>
+    <h3>图例</h3>
+    <div class="legend">
+      <div><i class="dot" style="background:#516d86"></i>平台</div>
+      <div><i class="dot" style="background:#e99532"></i>小饭团</div>
+      <div><i class="dot" style="background:#4f9a57"></i>蛤蟆</div>
+      <div><i class="dot" style="background:#c84435"></i>悟空</div>
+      <div><i class="dot" style="background:#e2be3d"></i>层间门</div>
+      <div><i class="dot" style="background:#2a9fb0"></i>入口</div>
+      <div><i class="dot" style="background:#7651b5"></i>出口</div>
+      <div><i class="dot" style="background:#a23db8"></i>路线节点</div>
+    </div>
+    <p class="hint">修改会自动保存在当前浏览器。导出 JSON 可传回布局数据。</p>
+  </aside>
+</main>
+<footer><span>白模编辑器：仅验证二维位置、路线与密度，不代表美术和实际碰撞。</span><span id="status">初始布局</span></footer>
+<script>
+const SVG='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+const colors={platform:'#516d86',rice:'#e99532',frog:'#4f9a57',player:'#c84435',gate:'#e2be3d',entry:'#2a9fb0',exit:'#7651b5',route:'#a23db8'};
+const names={platform:'平台',rice:'小饭团',frog:'蛤蟆',player:'悟空',gate:'层间门',entry:'入口',exit:'出口',route:'路线'};
+const initial=[
+  {id:'entry-1',type:'entry',label:'篮口入口',x:145,y:105,w:76,h:42,layer:1},
+  {id:'player-1',type:'player',label:'悟空起点',x:180,y:226,w:48,h:68,layer:1},
+  {id:'p-101',type:'platform',label:'米台 A',x:135,y:284,w:220,h:28,layer:1},
+  {id:'p-102',type:'platform',label:'米台 B',x:420,y:222,w:165,h:28,layer:1},
+  {id:'p-103',type:'platform',label:'米台 C',x:655,y:274,w:205,h:28,layer:1},
+  {id:'rice-101',type:'rice',label:'饭团 1',x:285,y:238,w:42,h:42,layer:1},
+  {id:'rice-102',type:'rice',label:'饭团 2',x:490,y:176,w:42,h:42,layer:1},
+  {id:'rice-103',type:'rice',label:'饭团 3',x:740,y:228,w:42,h:42,layer:1},
+  {id:'gate-1',type:'gate',label:'清敌门 1',x:838,y:190,w:30,h:108,layer:1},
+  {id:'p-201',type:'platform',label:'竹台 A',x:695,y:384,w:185,h:25,layer:2},
+  {id:'p-202',type:'platform',label:'竹台 B',x:480,y:450,w:150,h:25,layer:2},
+  {id:'p-203',type:'platform',label:'竹台 C',x:255,y:520,w:175,h:25,layer:2},
+  {id:'frog-201',type:'frog',label:'蛤蟆 1',x:760,y:338,w:48,h:48,layer:2},
+  {id:'rice-201',type:'rice',label:'饭团 4',x:535,y:404,w:42,h:42,layer:2},
+  {id:'frog-202',type:'frog',label:'蛤蟆 2',x:320,y:472,w:48,h:48,layer:2},
+  {id:'gate-2',type:'gate',label:'清敌门 2',x:228,y:476,w:28,h:105,layer:2},
+  {id:'p-301',type:'platform',label:'石台 A',x:255,y:705,w:170,h:28,layer:3},
+  {id:'p-302',type:'platform',label:'石台 B',x:470,y:775,w:130,h:28,layer:3},
+  {id:'p-303',type:'platform',label:'石台 C',x:650,y:840,w:180,h:28,layer:3},
+  {id:'rice-301',type:'rice',label:'饭团 5',x:330,y:658,w:42,h:42,layer:3},
+  {id:'frog-301',type:'frog',label:'蛤蟆 3',x:505,y:727,w:48,h:48,layer:3},
+  {id:'rice-302',type:'rice',label:'饭团 6',x:675,y:793,w:42,h:42,layer:3},
+  {id:'frog-302',type:'frog',label:'蛤蟆 4',x:750,y:792,w:48,h:48,layer:3},
+  {id:'exit-1',type:'exit',label:'篮底出口',x:828,y:796,w:72,h:72,layer:3},
+  {id:'route-1',type:'route',label:'路线 1',x:205,y:190,w:24,h:24,layer:1,order:1},
+  {id:'route-2',type:'route',label:'路线 2',x:820,y:250,w:24,h:24,layer:1,order:2},
+  {id:'route-3',type:'route',label:'路线 3',x:760,y:360,w:24,h:24,layer:2,order:3},
+  {id:'route-4',type:'route',label:'路线 4',x:285,y:540,w:24,h:24,layer:2,order:4},
+  {id:'route-5',type:'route',label:'路线 5',x:320,y:670,w:24,h:24,layer:3,order:5},
+  {id:'route-6',type:'route',label:'路线 6',x:845,y:820,w:24,h:24,layer:3,order:6}
+];
+function advanced(){
+ const a=[];
+ function put(type,n,x,y,w,h,label){
+   a.push({type,id:type+'-B'+n,x,y,w,h,label,layer:y<310?1:y<590?2:3,...(type==='route'?{order:n}:{})})
+ }
+ const pads=[
+ [130,260,150],[330,260,110],[475,175,120],[640,220,90],[755,275,95],
+ [725,395,115],[570,445,105],[410,380,110],[405,545,125],[295,475,85],[180,555,85],
+ [210,710,95],[335,805,110],[480,830,100],[620,790,75],[710,835,80],[505,690,103],[365,675,95]];
+ pads.forEach(([x,y,w],i)=>put('platform',i+1,x,y,w,20,'台'+(i+1)));
+ function stand(type,n,p,dx=24){
+   const [x,y]=pads[p-1];put(type,n,x+dx,y-38,38,38,(type==='rice'?'饭':'蛙')+n)
+ }
+ stand('rice',1,2,65);stand('rice',2,3);stand('rice',3,4);
+ stand('frog',1,7);stand('frog',2,8);stand('rice',4,9,12);stand('rice',5,10);
+ stand('rice',6,13);stand('rice',7,15,4);stand('frog',3,17);stand('frog',4,18);
+ put('entry',1,145,106,68,34,'入口');put('player',1,160,204,45,56,'悟空');
+ put('gate',1,800,205,44,70,'门1');put('gate',2,185,500,44,55,'门2');put('exit',1,718,775,68,60,'出口');
+ [[230,175],[370,143],[505,85],[690,115],[775,180],[785,320],[605,360],[445,315],[330,405],[475,460],[260,500],[240,640],[400,740],[530,770],[665,720],[545,610],[395,600],[475,715],[730,745]].forEach(([x,y],i)=>put('route',i+1,x,y,22,22,''+(i+1)));
+ return a
+}
+colors.wall='#35404d';colors.lift='#007b79';names.wall='墙';names.lift='移动台';
+function dynamicLayout(){
+ const a=[],counts={};
+ function add(type,x,y,w,h,span=0,speed=40,axis='x'){
+   const n=counts[type]=(counts[type]||0)+1;
+   a.push({id:`C-${type}-${n}`,type,x,y,w,h,span,speed,axis,layer:y<310?1:y<590?2:3,label:type==='route'?String(n):names[type]+n,order:n})
+ }
+ const floor=(x,y,w)=>add('platform',x,y,w,20);
+ const wall=(x,y,w,h)=>add('wall',x,y,w,h);
+ const rice=(x,y,r)=>add('rice',x,y-34,34,34,r,45);
+ const frog=(x,y)=>add('frog',x,y-36,36,36,-52,52,'y');
+ add('entry',136,110,68,32);add('player',150,214,38,56);
+ floor(130,270,330);wall(270,237,21,33);wall(438,238,22,32);
+ rice(300,270,93);floor(475,210,135);rice(490,210,68);
+ floor(648,265,205);rice(663,265,88);add('gate',799,201,46,64);
+ floor(729,376,105);add('lift',622,376,84,18,167,55,'y');
+ floor(372,400,219);wall(570,420,21,58);frog(485,400);
+ floor(357,544,250);rice(425,544,120);
+ add('lift',263,471,76,18,110,55);floor(178,551,121);add('gate',188,493,49,58);
+ floor(206,687,103);wall(288,707,21,123);floor(309,810,228);
+ rice(325,810,143);add('lift',327,720,83,18,123,41);
+ floor(529,675,110);frog(570,675);wall(529,695,21,135);
+ floor(639,728,66);floor(705,781,90);add('exit',730,721,60,60);
+ [[211,179],[398,182],[509,119],[765,183],[787,324],[657,492],[379,492],[290,422],[412,331],[212,439],[238,636],[347,756],[490,654],[596,607],[742,691]].forEach(([x,y])=>add('route',x,y,22,22));
+ return a
+}
+let playing=false,t=0,last=0;
+function pause(reset=true){
+ playing=false;$('play').textContent='播放';
+ if(reset)t=0;
+ animateItems()
+}
+function frogJump(o,time){
+ const vertical=o.axis==='y'&&o.span;
+ const height=vertical?Math.abs(o.span):52;
+ const flight=Math.max(.55,Math.min(1.5,height/(vertical?o.speed||52:52)));
+ const phase=(time%(flight+.9)-.9)/flight;
+ return phase>0?4*height*phase*(1-phase):0
+}
+function animateItems(){
+ $('time').value=t;$('clock').textContent=t.toFixed(1)+' s';
+ for(const g of $('itemLayer').children){
+   const o=items.find(i=>i.id===g.dataset.id);
+   if(o?.type==='frog'){
+     const r=o.axis==='x'?Math.abs(o.span||0):0;
+     const dx=r?Math.sign(o.span)*(r-Math.abs(t*(o.speed||40)%(2*r)-r)):0;
+     g.setAttribute('transform',`translate(${dx} ${-frogJump(o,t)})`);continue
+   }
+   if(!o?.span||($('preview').checked&&o.type==='rice'))continue;
+   const r=Math.abs(o.span),s=Math.sign(o.span)*(r-Math.abs((t*o.speed)%(2*r)-r));
+   g.setAttribute('transform',`translate(${o.axis==='y'?0:s} ${o.axis==='y'?s:0})`)
+ }
+}
+function tick(now){
+ if(!playing)return;
+ t+=(now-last)/1000;last=now;
+ if(t>=12){t=12;pause(false);return}
+ animateItems();requestAnimationFrame(tick)
+}
+$('play').onclick=()=>{
+ if(playing)return pause(false);
+ if(t>=12)t=0;
+ playing=true;last=performance.now();$('play').textContent='暂停';requestAnimationFrame(tick)
+};
+$('time').oninput=()=>{t=+$('time').value;pause(false)};
+$('tracks').onchange=render;
+$('motion').onclick=()=>{
+ if(!confirm('载入动态布局将替换本地布局。建议先导出，当前页面可撤销。'))return;
+ checkpoint();items=dynamicLayout();selected=null;save();render()
+};
+let items=[],selected=null,snap=true,history=[],future=[],drag=null;
+const clone=v=>JSON.parse(JSON.stringify(v));
+function load(){
+  try{items=JSON.parse(localStorage.getItem('basket2d-layout'))||dynamicLayout()}catch{items=dynamicLayout()}
+  checkpoint(false);render();
+}
+function save(){localStorage.setItem('basket2d-layout',JSON.stringify(items));$('status').textContent='已自动保存 · '+new Date().toLocaleTimeString()}
+function checkpoint(store=true){
+  if(store){history.push(JSON.stringify(items));if(history.length>80)history.shift();future=[]}
+  else history=[];
+}
+function make(tag,attrs,parent){
+  const el=document.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs||{}))el.setAttribute(k,v);if(parent)parent.appendChild(el);return el;
+}
+function renderGrid(){
+  const g=$('gridLayer');g.replaceChildren();
+  for(let x=0;x<=1000;x+=20)make('path',{d:`M${x} 0V920`,class:'gridline'},g);
+  for(let y=0;y<=920;y+=20)make('path',{d:`M0 ${y}H1000`,class:'gridline'},g);
+  g.style.display=snap?'':'none';$('grid').classList.toggle('on',snap);
+}
+function renderRoutes(){
+  const g=$('routeLayer');g.replaceChildren();const pts=items.filter(i=>i.type==='route').sort((a,b)=>(a.order||0)-(b.order||0));
+  if(pts.length>1){const d=pts.map((p,n)=>`${n?'L':'M'}${p.x+p.w/2} ${p.y+p.h/2}`).join(' ');make('path',{d,class:'route-line','marker-end':'url(#routeArrow)'},g)}
+}
+function render(){
+  pause();
+  renderGrid();renderRoutes();$('routeLayer').style.display=$('lines').checked?'':'none';const layer=$('itemLayer');layer.replaceChildren();
+  if($('tracks').checked)for(const o of items.filter(i=>i.span&&!($('preview').checked&&i.type==='rice'))){
+    const dx=o.axis==='y'?0:o.span,dy=o.axis==='y'?o.span:0;
+    make('rect',{x:o.x+Math.min(0,dx),y:o.y+Math.min(0,dy),width:o.w+Math.abs(dx),height:o.h+Math.abs(dy),fill:colors[o.type],'fill-opacity':.12,stroke:colors[o.type],'stroke-width':2,'stroke-dasharray':'5 4','pointer-events':'none'},layer)
+  }
+  for(const item of items){
+    if(item.type==='route'&&!$('lines').checked)continue;
+    const g=make('g',{class:'item'+(item.id===selected?' selected':''),'data-id':item.id},layer);
+    const shape=make('rect',{x:item.x,y:item.y,width:item.w,height:item.h,rx:item.type==='platform'?4:8,fill:colors[item.type],stroke:'#fff','stroke-width':2,class:'shape'},g);
+    if(item.type==='route'){shape.setAttribute('rx',20);shape.setAttribute('opacity','.88')}
+    const font=Math.max(10,Math.min(16,item.w/5));
+    const text=make('text',{x:item.x+item.w/2,y:item.y+item.h/2+font*.34,'text-anchor':'middle','font-size':font,'font-weight':'bold',fill:'#fff','pointer-events':'none'},g);
+    text.textContent=item.w<30?item.label.slice(-1):item.label;
+    if($('preview').checked&&item.type==='rice'){shape.setAttribute('fill','#48515c');text.textContent='石'}
+    if(item.id===selected)make('rect',{x:item.x+item.w-7,y:item.y+item.h-7,width:14,height:14,rx:2,class:'handle','data-handle':item.id},g);
+  }
+  updateProps();
+}
+function updateProps(){
+  const item=items.find(i=>i.id===selected),has=!!item;$('empty').hidden=has;$('props').hidden=!has;
+  if(!item)return;
+  $('motionProps').hidden=!['rice','frog','lift','platform'].includes(item.type);
+  $('axis').value=item.axis||'x';$('span').value=item.span||0;$('speed').value=item.speed||40;
+  for(const key of ['label','x','y','w','h','layer'])$(key).value=item[key];
+}
+function point(e){
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('board').getScreenCTM().inverse());return{x:p.x,y:p.y};
+}
+function q(v){return snap?Math.round(v/10)*10:Math.round(v)}
+function selectedItem(){return items.find(i=>i.id===selected)}
+$('board').addEventListener('pointerdown',e=>{
+  const target=e.target.closest('[data-id]'),handle=e.target.dataset.handle;
+  if(!target){selected=null;render();return}
+  selected=target.dataset.id;const item=selectedItem(),p=point(e);
+  if(t||playing){render();return}
+  drag={mode:handle?'resize':'move',sx:p.x,sy:p.y,x:item.x,y:item.y,w:item.w,h:item.h};
+  $('board').setPointerCapture(e.pointerId);render();
+});
+$('board').addEventListener('pointermove',e=>{
+  if(!drag)return;const item=selectedItem(),p=point(e),dx=p.x-drag.sx,dy=p.y-drag.sy;
+  if(!drag.changed){if(Math.hypot(dx,dy)<2)return;checkpoint();drag.changed=true}
+  if(drag.mode==='move'){item.x=drag.x+q(dx);item.y=drag.y+q(dy);item.layer=item.y<310?1:item.y<590?2:3}
+  else{item.w=Math.max(20,q(drag.w+dx));item.h=Math.max(20,q(drag.h+dy))}
+  render();
+});
+function endDrag(){if(drag){drag=null;save()}}
+$('board').addEventListener('pointerup',endDrag);$('board').addEventListener('pointercancel',endDrag);
+document.querySelectorAll('[data-add]').forEach(btn=>btn.onclick=()=>{
+  const type=btn.dataset.add,view=$('view').value,layer=view==='all'?1:+view;
+  const baseY=[0,120,390,665][layer],count=items.filter(i=>i.type===type).length+1;
+  checkpoint();const size=type==='lift'?[86,20]:type==='wall'?[24,95]:type==='platform'?[150,28]:type==='gate'?[30,100]:type==='exit'?[70,70]:type==='player'?[48,68]:type==='route'?[24,24]:[46,46];
+  const item={id:`${type}-${Date.now()}`,type,label:names[type]+' '+count,x:430,y:baseY,w:size[0],h:size[1],layer};
+  if(type==='route')item.order=Math.max(0,...items.filter(i=>i.type==='route').map(i=>i.order||0))+1;
+  if(type==='lift')Object.assign(item,{axis:'x',span:100,speed:50});
+  items.push(item);selected=item.id;save();render();
+});
+for(const key of ['axis','span','speed'])$(key).onchange=()=>{
+ const item=selectedItem();if(!item)return;checkpoint();
+ Object.assign(item,{axis:$('axis').value,span:+$('span').value,speed:Math.max(1,+$('speed').value)});save();render()
+};
+for(const key of ['label','x','y','w','h','layer'])$(key).addEventListener('change',()=>{
+  const item=selectedItem();if(!item)return;checkpoint();item[key]=key==='label'?$(key).value:+$(key).value;
+  if(['w','h'].includes(key))item[key]=Math.max(10,item[key]);save();render();
+});
+$('delete').onclick=()=>{if(!selected)return;checkpoint();items=items.filter(i=>i.id!==selected);selected=null;save();render()};
+$('duplicate').onclick=()=>{const item=selectedItem();if(!item)return;checkpoint();const copy={...clone(item),id:item.type+'-'+Date.now(),label:item.label+' 副本',x:item.x+20,y:item.y+20};items.push(copy);selected=copy.id;save();render()};
+$('lines').onchange=$('preview').onchange=render;
+$('complex').onclick=()=>{if(confirm('切换到进阶试摆并自动保存？可撤销，建议先导出当前布局。')){checkpoint();items=advanced();selected=null;save();render()}};
+$('grid').onclick=()=>{snap=!snap;render()};
+$('undo').onclick=()=>{if(!history.length)return;future.push(JSON.stringify(items));items=JSON.parse(history.pop());selected=null;save();render()};
+$('redo').onclick=()=>{if(!future.length)return;history.push(JSON.stringify(items));items=JSON.parse(future.pop());selected=null;save();render()};
+$('reset').onclick=()=>{if(!confirm('恢复初始布局？当前浏览器中的调整将被覆盖。'))return;checkpoint();items=clone(initial);selected=null;save();render()};
+$('view').onchange=()=>{
+  const boxes={all:'0 0 1000 920',1:'55 25 890 320',2:'105 285 790 330',3:'150 565 700 340'};
+  $('board').setAttribute('viewBox',boxes[$('view').value]);
+};
+$('export').onclick=()=>{
+  const blob=new Blob([JSON.stringify({version:1,title:'少女饭篮二维布局',items},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='少女饭篮_二维布局.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{const data=JSON.parse(await file.text()),next=Array.isArray(data)?data:data.items;if(!Array.isArray(next))throw Error();checkpoint();items=next;selected=null;save();render()}
+  catch{alert('无法读取这个布局 JSON。')}e.target.value='';
+};
+window.addEventListener('keydown',e=>{
+  const tag=document.activeElement.tagName;if(['INPUT','SELECT'].includes(tag))return;
+  const item=selectedItem();if(!item)return;
+  if(e.key==='Delete'){e.preventDefault();$('delete').click();return}
+  const delta=e.shiftKey?10:1,moves={ArrowLeft:[-delta,0],ArrowRight:[delta,0],ArrowUp:[0,-delta],ArrowDown:[0,delta]};
+  if(moves[e.key]){e.preventDefault();checkpoint();item.x+=moves[e.key][0];item.y+=moves[e.key][1];save();render()}
+});
+load();
+const board=$('board'),sim=make('g',{},board),keys=new Set();
+let game=null,frameId;
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const middle=a=>a.x+a.w/2;
+const zone=a=>a.y+a.h/2<310?1:a.y+a.h/2<590?2:3;
+function finish(){
+ cancelAnimationFrame(frameId);game=null;keys.clear();sim.replaceChildren();
+ document.querySelectorAll('[data-testlock]').forEach(el=>{el.disabled=false;delete el.dataset.testlock});
+ for(const id of ['itemLayer','routeLayer'])$(id).style.visibility='';
+ $('test').textContent='开始试玩';$('hp').textContent='A/D 移动 · 空格跳 · J 挥棒 · Esc 返回编辑';
+ $('view').onchange();render()
+}
+function start(){
+ if(game)finish();
+ const list=clone(items),p=list.find(o=>o.type==='player');
+ if(!p)return alert('请先添加悟空起点');
+ selected=null;drag=null;render();keys.clear();
+ document.querySelectorAll('button,input,select').forEach(el=>{
+   if(!['test','retry','velocity','distance'].includes(el.id)&&!el.disabled){el.dataset.testlock='1';el.disabled=true}
+ });
+ for(const id of ['itemLayer','routeLayer'])$(id).style.visibility='hidden';
+ $('test').textContent='返回编辑';$('test').blur();$('retry').blur();
+ for(const o of list)Object.assign(o,{ox:o.x,oy:o.y,z:zone(o)});
+ Object.assign(p,{vy:0,face:1,hp:3,immune:0,swing:0,ground:false});
+ game={p,list,rocks:[],fx:[],time:0,last:performance.now(),z:p.z,respawn:[p.x,p.y],end:'',msg:'J 挥棒破壳',until:2};
+ frameId=requestAnimationFrame(run)
+}
+$('test').onclick=()=>game?finish():start();$('retry').onclick=start;
+board.addEventListener('pointerdown',e=>{if(game)e.stopImmediatePropagation()},true);
+window.addEventListener('keydown',e=>{
+ if(!game)return;
+ if(e.code==='Escape'){finish();return}
+ if(document.activeElement.tagName==='INPUT')return;
+ if(!['KeyA','KeyD','ArrowLeft','ArrowRight','Space','KeyJ','KeyR'].includes(e.code))return;
+ e.preventDefault();e.stopImmediatePropagation();keys.add(e.code);
+ if(e.repeat)return;
+ if(e.code==='KeyR')start();
+ if(e.code==='Space')game.jump=.14;
+ if(e.code==='KeyJ')game.attack=true
+},true);
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>keys.clear());
+function say(s){game.msg=s;game.until=game.time+1.25}
+function damage(reason){
+ const p=game.p;if(p.immune>0)return;
+ p.hp--;p.immune=1;say(reason+' −1');
+ if(p.hp<=0)game.end='体力耗尽 · R 重开'
+}
+function strike(o,dir,chain){
+ if(o.dead)return;
+ o.dead=true;
+ if(o.type==='rice'){
+   const speed=Math.min(800,Math.max(50,+$('velocity').value||235));
+   game.rocks.push({x:middle(o)-14,y:o.y+o.h-28,w:28,h:28,vx:dir*speed,vy:0,
+    remaining:Math.min(2000,Math.max(30,+$('distance').value||410)),age:0,z:o.z});
+   for(let i=0;i<6;i++)game.fx.push({x:middle(o),y:o.y+8,vx:(i-2.5)*51,vy:-110-i%3*55,life:.5});
+ }
+ say((chain?'滚石连击 · ':'挥棒 · ')+(o.type==='rice'?'饭团破壳':'击退蛤蟆'))
+}
+function stick(p){return {x:p.face>0? p.x+p.w-6:p.x-79,y:p.y+p.h*.36,w:85,h:18}}
+function step(dt){
+ const g=game,{p,list,z}=g;g.time+=dt;
+ const active=list.filter(o=>o.z===z&&!o.dead);
+ const mobs=active.filter(o=>['rice','frog'].includes(o.type));
+ const solids=active.filter(o=>['platform','lift','wall'].includes(o.type));
+ const gates=active.filter(o=>o.type==='gate'||o.type==='exit');
+ const top=[0,40,310,590][z],bottom=[0,310,590,886][z];
+ for(const o of [...solids,...mobs]){
+   if(o.type==='frog'){
+     const lift=frogJump(o,g.time);
+     o.airborne=lift>0;o.y=o.oy-lift;
+     if(o.axis!=='x')continue
+   }
+   if(!o.span)continue;
+   const k=o.axis==='y'?'y':'x',old=o[k],r=Math.abs(o.span);
+   o[k]=(k==='x'?o.ox:o.oy)+Math.sign(o.span)*(r-Math.abs(g.time*(o.speed||40)%(2*r)-r));
+   for(const a of [p,...g.rocks])if(a.floor===o)a[k]+=o[k]-old
+ }
+ function move(a,dx){
+   const stone=a!==p;const old=a.x;a.x+=dx;
+   const edge=82+Math.min(810,a.y+a.h-40)*.148;
+   a.x=Math.max(edge,Math.min(1000-edge-a.w,a.x));
+   for(const o of solids)if((stone||o.type==='wall')&&hit(a,o)){
+     if(old+a.w<=o.x+.1&&dx>0)a.x=o.x-a.w;
+     if(old>=o.x+o.w-.1&&dx<0)a.x=o.x+o.w
+   }
+   if(stone&&Math.abs(a.x-old-dx)>.01)a.vx*=-1;
+   const feet=a.y+a.h;a.vy+=1100*dt;a.y+=a.vy*dt;
+   a.ground=false;a.floor=null;
+   if(a.vy>=0)for(const o of solids){
+     if(a.x<o.x+o.w&&a.x+a.w>o.x&&feet<=o.y+.5&&a.y+a.h>=o.y){
+       a.y=o.y-a.h;a.vy=0;a.ground=true;a.floor=o
+     }
+   }
+ }
+ const dx=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
+ p.immune-=dt;p.swing-=dt;
+ if(dx&&p.swing<=0)p.face=dx;
+ if(g.jump>0&&p.ground){p.vy=-550;g.jump=0}
+ g.jump=(g.jump||0)-dt;
+ move(p,dx*245*dt);
+ if(p.y<top){p.y=top;p.vy=Math.max(0,p.vy)}
+ if(g.attack&&p.swing<=0)p.swing=.32;
+ g.attack=false;
+ if(p.swing>.15)for(const o of mobs){
+   if(o.type==='frog'){
+     if(o.airborne&&p.ground)continue;
+     if(hit(stick(p),o))strike(o,p.face,false)
+   }else if(hit(stick(p),o)||hit(p,o))strike(o,p.face,false)
+ }
+ for(const o of mobs)if(!o.dead&&hit(p,o))damage(o.type==='rice'?'碰到饭团':'碰到青蛙');
+ for(const r of [...g.rocks]){
+   r.age+=dt;
+   move(r,r.vx*dt);r.remaining-=Math.abs(r.vx)*dt;
+   for(const o of mobs)if(!o.dead&&hit(r,o))strike(o,Math.sign(r.vx),true);
+   if(!hit(r,p))r.armed=true;
+   if(r.armed&&!r.used&&hit(r,p)&&p.immune<=0){damage('滚石撞击');r.used=true}
+   if(r.remaining<=0||r.age>10){r.drop=true}
+ }
+ g.rocks=g.rocks.filter(r=>{if(r.drop){g.fx.push({x:r.x,y:r.y,vx:0,vy:150,life:.33,stone:true});return false}return r.y<bottom});
+ for(const f of g.fx){f.life-=dt;f.x+=f.vx*dt;f.vy+=780*dt;f.y+=f.vy*dt}
+ g.fx=g.fx.filter(f=>f.life>0);
+ if(p.y>bottom){[p.x,p.y]=g.respawn;p.vy=0;p.floor=null;say('落空 · 回到本层')}
+ if(g.end)return;
+ if(!mobs.some(o=>!o.dead)&&gates.some(o=>hit(o,p))){
+   if(z===3){g.end='整篮现形 · 已清完三层';return}
+   const next=list.filter(o=>o.z===z+1&&o.type==='platform').sort((a,b)=>z===1?b.x-a.x:a.x-b.x)[0];
+   if(!next){say('下一层缺少平台');return}
+   g.z++;g.rocks=[];g.fx=[];p.x=middle(next)-p.w/2;p.y=next.y-p.h;p.vy=0;p.floor=null;p.face=z===1?-1:1;
+   g.respawn=[p.x,p.y];say('进入第 '+g.z+' 层')
+ }
+}
+function run(now){
+ const g=game;if(!g)return;
+ let dt=Math.min(.06,(now-g.last)/1000);g.last=now;
+ while(dt>0&&!g.end){const d=Math.min(dt,1/120);step(d);dt-=d}
+ const {p,z}=g;sim.replaceChildren();
+ board.setAttribute('viewBox',['','55 20 890 315','100 290 800 320','145 570 710 340'][z]);
+ const visible=g.list.filter(o=>o.z===z&&!o.dead&&o.type!=='route'&&o.type!=='player');
+ const left=visible.filter(o=>['rice','frog'].includes(o.type)).length;
+ function box(o,fill,label='',opacity=1){
+   make('rect',{x:o.x,y:o.y,width:o.w,height:o.h,fill,opacity,stroke:'white','stroke-width':1},sim);
+   if(label)make('text',{x:middle(o),y:o.y+o.h/2+5,'text-anchor':'middle',fill:'white','font-size':13},sim).textContent=label
+ }
+ for(const o of visible){
+   const gate=['gate','exit'].includes(o.type);
+   box(o,gate?(left?'#8c7661':'#007c59'):colors[o.type],gate?(left?'锁':'开'):({rice:'饭',frog:'蛙',entry:'入口',lift:'移动台'}[o.type]||''))
+ }
+ for(const r of g.rocks)box(r,'#38414c','石');
+ for(const f of g.fx)box({...f,w:f.stone?28:9,h:f.stone?28:7},f.stone?'#38414c':'#ffa12d','',Math.min(1,f.life*3));
+ box(p,colors.player,p.face>0?'悟→':'←悟',p.immune>0?.55:1);
+ if(p.swing>.15)box(stick(p),'#b12232');
+ $('hp').textContent=`体力 ${p.hp}/3 · 本层剩 ${left} · ${g.end||(g.time<g.until?g.msg:left?'清敌开门':'门已开')}  ｜ A/D 移动 · 空格跳 · J 挥棒 · R 重开`;
+ if(!g.end)frameId=requestAnimationFrame(run)
+}
+</script>
+</body>
+</html>

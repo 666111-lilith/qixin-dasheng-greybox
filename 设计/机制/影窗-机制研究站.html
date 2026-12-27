@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>影窗 · 2D/3D 机制研究站</title>
+<style>
+:root{
+  --bg:#0c0d17; --bg2:#11121f; --panel:#181a2d; --panel2:#1e2038;
+  --line:#2b2e4c; --line2:#3a3e63;
+  --lamplight:#f2b24a; --lampsoft:#ffd98f; --leather:#c35a34; --leather2:#8e3a1d;
+  --gauze:#efe2c4; --jade:#4fb3a2; --text:#d8d2c4; --muted:#9a94ab; --dim:#6f6a85;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.72;
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(242,178,74,.20), transparent 62%),
+    radial-gradient(760px 460px at 98% 2%, rgba(79,179,162,.09), transparent 60%),
+    var(--bg);
+  min-height:100vh;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.014) 0 1px, transparent 1px 3px);
+}
+.stick{position:sticky;top:0;z-index:30;background:rgba(12,13,23,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 28px 6px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.seal{flex:none;width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-family:var(--serif);font-size:25px;color:#fbeccd;background:linear-gradient(155deg,#d2683c,#8c2f18);box-shadow:0 0 0 1px rgba(242,178,74,.5), 0 8px 22px rgba(195,90,52,.35)}
+.brand h1{font-family:var(--serif);font-size:21px;margin:0;letter-spacing:.18em;color:var(--gauze);font-weight:700}
+.brand p{margin:0;font-size:12px;color:var(--muted);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{display:flex;gap:18px;font-size:12px;color:var(--muted);white-space:nowrap}
+.stats b{display:block;font-family:var(--serif);font-size:18px;color:var(--lamplight);line-height:1.1;font-weight:700}
+nav{display:flex;gap:4px;padding:6px 24px 10px;overflow-x:auto}
+.tab{border:1px solid transparent;background:none;color:var(--muted);padding:7px 15px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--gauze)}
+.tab[aria-selected="true"]{color:#1a1206;background:linear-gradient(180deg,#f4c574,#d99a45);font-weight:600}
+.tab:focus-visible,.chip:focus-visible,.learn:focus-visible,.mx:focus-visible,.btn:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--lamplight);outline-offset:2px}
+main{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:26px 28px 90px}
+.view{display:none}
+.view.on{display:block}
+.lead{font-family:var(--serif);font-size:17px;color:#d6cdb9;max-width:880px;margin:0 0 20px;line-height:1.8}
+h2{font-family:var(--serif);font-size:20px;color:var(--gauze);letter-spacing:.08em;margin:34px 0 12px;font-weight:700}
+h2 .hint{font-family:var(--sans);font-size:12px;color:var(--muted);letter-spacing:0;font-weight:400;margin-left:10px}
+h3{font-family:var(--serif);font-size:16px;color:var(--lamplight);margin:0;font-weight:700}
+.panel{background:linear-gradient(180deg,#1c1e34,#15172a);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 14px;align-items:center}
+.chips .lbl{font-size:12px;color:var(--muted);margin-right:2px}
+.chip{border:1px solid var(--line2);background:#14162a;color:#b9b2c6;padding:4px 12px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+.chip:hover{border-color:#565a8a}
+.chip[aria-pressed="true"]{background:#2b2f55;color:var(--gauze);border-color:var(--lamplight)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.search{flex:1 1 260px;max-width:420px;padding:9px 14px;border-radius:10px;border:1px solid var(--line2);background:#101120;color:var(--gauze);font:inherit}
+.banner{display:none;margin:0 0 12px;padding:8px 14px;border-radius:10px;background:#2a2238;border:1px solid #5b4a36;color:#f0d9a8;font-size:13px;align-items:center;gap:10px}
+.banner.on{display:flex}
+.banner button{margin-left:auto}
+/* 机制卡：影窗外框 */
+.mgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(350px,1fr))}
+.mcard{position:relative;background:linear-gradient(180deg,#1d2036,#15172a);border:1px solid var(--line);border-radius:6px;padding:16px 18px 14px;display:flex;flex-direction:column;gap:8px}
+.mcard::before,.mcard::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--lamplight);opacity:.55;pointer-events:none}
+.mcard::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:6px}
+.mcard::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-bottom-right-radius:6px}
+.mcard.confirmed{background:linear-gradient(180deg,#1f2138,#17182b)}
+.mcard.flash{box-shadow:0 0 0 2px var(--lamplight), 0 0 26px rgba(242,178,74,.35)}
+.mhead{display:flex;align-items:center;gap:10px}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#1a1206;background:linear-gradient(180deg,#f0c070,#d99a45);padding:1px 8px;border-radius:4px;flex:none;font-weight:700}
+.mcard.cand .code{background:#20233c;color:#9fd8ce;border:1px solid #35615a}
+.mhead h3{flex:1;min-width:0;font-size:16px;line-height:1.35}
+.learn{flex:none;border:1px solid var(--line2);background:#121423;color:var(--muted);border-radius:999px;padding:3px 11px;font:inherit;font-size:12px;cursor:pointer}
+.learn[aria-pressed="true"]{background:#243a33;border-color:#3f7a6d;color:#a9e6da}
+.sentence{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--serif);font-size:14.5px;color:var(--gauze)}
+.sentence .chg{background:#2b2033;border:1px solid #5a3a2c;color:#ffc79a;padding:1px 8px;border-radius:4px}
+.sentence .rd{background:#1c2c33;border:1px solid #2f5a63;color:#a8e0e2;padding:1px 8px;border-radius:4px}
+.sentence .arrow{color:var(--lamplight)}
+.desc{margin:0;color:#c7c1b4;font-size:14px}
+.mcard dl{margin:2px 0 0;display:grid;gap:5px}
+.mcard dl div{display:grid;grid-template-columns:64px 1fr;gap:8px;font-size:12.5px;line-height:1.6}
+.mcard dt{color:var(--dim)}
+.mcard dd{margin:0;color:#b6b0c3}
+.mcard dd.warn{color:#d9a98a}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tag{font-size:11.5px;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:1px 9px}
+.tag.ok{color:#a9e6da;border-color:#35615a}
+.tag.mid{color:#f0d9a8;border-color:#6b5a36}
+.tag.hi{color:#ffb48f;border-color:#7a3d28}
+.mcard textarea{width:100%;min-height:52px;resize:vertical;background:#0f1020;border:1px solid var(--line);border-radius:8px;color:var(--gauze);font:inherit;font-size:13px;padding:7px 10px;margin-top:4px}
+.mcard textarea::placeholder{color:#5f5a76}
+/* 案例卡 */
+.ggrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+.gcard{background:linear-gradient(180deg,#1c1e34,#15172a);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.ghead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ghead h3{font-size:16.5px}
+.year{font-size:12px;color:var(--dim);white-space:nowrap}
+.kind{display:inline-block;font-size:12px;color:#ffc79a;background:#2b2033;border:1px solid #5a3a2c;border-radius:4px;padding:0 8px;align-self:flex-start}
+.gcard p{margin:0;font-size:13.5px;color:#c3bdae}
+.gcard p b{color:var(--lamplight);font-weight:600;font-family:var(--serif)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.link{font-size:12.5px;text-decoration:none;color:#9fd8ce;border:1px solid #35615a;border-radius:999px;padding:2px 12px}
+.link:hover{background:#1c2c33}
+/* 矩阵 */
+.mwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#121424}
+table.matrix{border-collapse:collapse;width:100%;min-width:760px;font-size:12.5px}
+table.matrix th,table.matrix td{border:1px solid #23264a;padding:6px 7px;text-align:left;vertical-align:top}
+table.matrix thead th{background:#1a1c33;color:var(--muted);font-weight:500;position:sticky;top:0}
+table.matrix tbody th{background:#171930;color:var(--gauze);font-family:var(--serif);font-size:13px;white-space:nowrap;width:92px}
+td.cell{min-width:88px;height:40px}
+.mx{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#a8e0e2;background:#1c2c33;border:1px solid #2f5a63;border-radius:4px;padding:1px 5px;margin:1px;cursor:pointer}
+.mx.conf{color:#1a1206;background:linear-gradient(180deg,#f0c070,#d99a45);border-color:#f0c070}
+/* 图 */
+.diag{background:#0f1120;border:1px solid var(--line);border-radius:12px;padding:12px}
+.diag svg{width:100%;height:auto;display:block}
+.diag figcaption{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+.diag figcaption b{color:var(--gauze);font-weight:600}
+svg .t-m{font:600 12px var(--sans);fill:#a7a1b8}
+svg .t-s{font:11px var(--sans);fill:#8a84a0}
+svg .t-g{font:600 12px var(--sans);fill:var(--lamplight)}
+/* 原理 */
+.pcard{background:linear-gradient(180deg,#1c1e34,#15172a);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.pcard .n{font-family:var(--serif);color:var(--lamplight);font-size:13px;letter-spacing:.1em;margin-bottom:2px}
+.pcard h3{margin-bottom:4px}
+.pcard p{margin:0;font-size:13.5px;color:#c3bdae}
+.pcard p b{color:var(--gauze)}
+.anti{background:linear-gradient(180deg,#211a28,#17131f);border:1px solid #4a2f2a;border-radius:14px;padding:16px 18px}
+.anti h3{color:#ffb48f}
+.anti li{color:#cdb9ae;font-size:13.5px;margin-bottom:4px}
+/* 皮影 */
+.plist{margin:6px 0 0;padding-left:18px}
+.plist li{margin:4px 0;color:#c6c0b1;font-size:14px}
+.plist li b{color:var(--gauze)}
+.ptable{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.ptable th,.ptable td{border:1px solid #23264a;padding:6px 9px;text-align:left;vertical-align:top}
+.ptable th{background:#1a1c33;color:var(--muted);font-weight:500}
+.todo{color:#f0d9a8;background:#2a2238;border:1px solid #5b4a36;border-radius:4px;padding:0 5px;font-size:12px}
+/* 笔记 */
+.btn{border:1px solid var(--line2);background:#191c31;color:var(--gauze);border-radius:10px;padding:8px 16px;font:inherit;font-size:13.5px;cursor:pointer}
+.btn:hover{border-color:var(--lamplight)}
+.btn.primary{background:linear-gradient(180deg,#f0c070,#d99a45);color:#1a1206;border-color:#f0c070;font-weight:600}
+.logbox{width:100%;min-height:160px;background:#0f1020;border:1px solid var(--line);border-radius:10px;color:var(--gauze);font:inherit;font-size:14px;padding:10px 12px}
+.notelist{display:grid;gap:8px;margin-top:10px}
+.noteitem{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#121424;font-size:13px}
+.noteitem b{color:var(--lamplight);font-family:var(--serif)}
+.noteitem p{margin:2px 0 0;white-space:pre-wrap;color:#c3bdae}
+footer{max-width:1200px;margin:0 auto;padding:0 28px 40px;color:var(--dim);font-size:12px}
+@media (max-width:640px){
+  header{padding:10px 16px 4px}.brand p{display:none}nav{padding:6px 12px 8px}
+  main{padding:18px 14px 70px}.mgrid,.ggrid{grid-template-columns:1fr}
+  .stats{gap:10px}.stats b{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="stick">
+  <header>
+    <div class="brand">
+      <div class="seal" aria-hidden="true">影</div>
+      <div>
+        <h1>影窗</h1>
+        <p>皮影 2D/3D 机制研究站 · 《齐心大圣》配套资料</p>
+      </div>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div><b id="stat-learned">0</b>已学机制</div>
+      <div><b id="stat-notes">0</b>条笔记</div>
+      <div><b id="stat-total">0</b>条机制</div>
+    </div>
+  </header>
+  <nav role="tablist" aria-label="栏目">
+    <button class="tab" role="tab" data-tab="mech" aria-selected="true">机制库</button>
+    <button class="tab" role="tab" data-tab="games" aria-selected="false">游戏案例</button>
+    <button class="tab" role="tab" data-tab="prin" aria-selected="false">原理与禁区</button>
+    <button class="tab" role="tab" data-tab="puppet" aria-selected="false">皮影底稿</button>
+    <button class="tab" role="tab" data-tab="notes" aria-selected="false">我的笔记</button>
+  </nav>
+</div>
+
+<main>
+  <!-- ============ 机制库 ============ -->
+  <section class="view on" id="view-mech" role="tabpanel">
+    <p class="lead">每一条机制都用同一句话验收：<b>改一个量，让台前一个读数从 A 变成 B。</b>金色编号是已入档的 M 卡，青色编号是待核的候选 N 卡。点「已学」标记进度，在卡片底部写笔记。</p>
+
+    <h2>五改 × 七读 矩阵<span class="hint">点格子里的编号，直接跳到对应机制卡</span></h2>
+    <div class="mwrap"><table class="matrix" id="matrix"></table></div>
+
+    <h2>机制卡<span class="hint" id="mech-count"></span></h2>
+    <div class="toolbar">
+      <input class="search" id="mech-search" type="search" placeholder="搜机制、读数、参考游戏…" aria-label="搜索机制">
+    </div>
+    <div class="chips" id="chg-chips"></div>
+    <div class="chips" id="space-chips"></div>
+    <div class="banner" id="banner"><span id="banner-text"></span><button class="btn" id="banner-clear">清除筛选</button></div>
+    <div class="mgrid" id="mgrid"></div>
+
+    <h2>七张图看懂<span class="hint">全部为内嵌矢量图，离线可看</span></h2>
+    <div class="grid g2" id="diagrams"></div>
+  </section>
+
+  <!-- ============ 游戏案例 ============ -->
+  <section class="view" id="view-games" role="tabpanel">
+    <p class="lead">按「切换的到底是什么」分类。每张卡写清原理、一个具体关卡切片、以及该学与该避开的点。视频只给检索入口（B 站 / YouTube），打开后按「看什么」去核对。</p>
+    <div class="chips" id="kind-chips"></div>
+    <div class="ggrid" id="ggrid"></div>
+  </section>
+
+  <!-- ============ 原理 ============ -->
+  <section class="view" id="view-prin" role="tabpanel">
+    <p class="lead">从上面这些作品里能反复验证的八条原理，加上一张「明确不要借」清单。你的档案里已定的 D-003（一层世界）、D-006（一次进出）、D-007（幕后可见影子）都应在这八条里找到位置。</p>
+    <div class="grid g2" id="prin-grid"></div>
+    <h2>明确不要借</h2>
+    <div class="anti">
+      <h3>六种会把「观察题」变味的做法</h3>
+      <ul class="plist">
+        <li><b>实时限时或掉血来惩罚观察</b>（超级纸片马力欧的翻转槽掉血、Crush 的限时）。观察需要停顿，压力会让人跳过「看」。</li>
+        <li><b>精确的影子跳跃</b>（Contrast）。投影判定一旦要跳得准，所有边缘毛病都会被放大。台前只该「看」，不该「跳」。</li>
+        <li><b>只在一个维度存在的隐藏物件</b>（超级纸片马力欧的部分砖）。玩家无法从画面预判，就只能靠试。</li>
+        <li><b>不可逆、不能重置的改写</b>（勇敢小骑士把词放错会卡死）。每关都要能回到台前那一刻。</li>
+        <li><b>把 3D 做成与 2D 无关的独立关卡</b>（Lost in Shadow 后期、Contrast 过长的戏中戏）。3D 的每一步都应指向幕上的一个读数。</li>
+        <li><b>只把 2D/3D 当美术皮</b>（纸片马力欧被诟病之处）。判据就是你自己的验收问句：这张剪影现在读成什么？我要它读成什么？</li>
+      </ul>
+    </div>
+    <h2>最小验证</h2>
+    <div class="panel">
+      <p style="margin:0 0 8px">三张卡片、一只手电、一面白墙就能验完再写卡：</p>
+      <ol class="plist">
+        <li>灯距 → 大小 / 虚实，是否一眼可读？</li>
+        <li>薄片侧身 90° 变成一条线，玩家会读成「能钻过去」，还是「没画完」？</li>
+        <li>两面幕或镜子造出第二个影子，要几秒才看懂？</li>
+      </ol>
+      <p style="margin:8px 0 0;color:#c3bdae;font-size:13.5px">三条都过再入档；任一条不过，就砍掉机制，不要加教程去救它。</p>
+    </div>
+  </section>
+
+  <!-- ============ 皮影 ============ -->
+  <section class="view" id="view-puppet" role="tabpanel">
+    <p class="lead">这里只留对玩法设计有用的结构事实。<span class="todo">待核</span> 表示具体数字、人名、分工或引文尚未复核，请勿直接写进设定。</p>
+    <div class="grid g2" id="puppet-grid"></div>
+    <h2>光学事实：皮影直接对应「五改七读」</h2>
+    <div class="panel">
+      <table class="ptable">
+        <thead><tr><th>幕后变量</th><th>台前读数</th><th>皮影依据</th></tr></thead>
+        <tbody>
+          <tr><td>影人离灯 / 离幕的纵深</td><td>大小、虚实</td><td>贴幕原大最清；近灯放大变糊（D-008）</td></tr>
+          <tr><td>影人的前后位置</td><td>遮挡、数量</td><td>叠影；前面的挡后面的</td></tr>
+          <tr><td>影人朝向</td><td>轮廓</td><td>薄片侧对幕只剩一条线；翻面失去彩与镂空</td></tr>
+          <tr><td>完整度：取下 / 分开 / 换件</td><td>缺口、数量</td><td>镂空成洞；头茬可换；部件可拆</td></tr>
+          <tr><td>光源数量与方向</td><td>数量、位置、方向</td><td>两灯两影；灯移影移（不在「五改」内，属场地量）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2>常见误解</h2>
+    <div class="grid g3" id="mis-grid"></div>
+  </section>
+
+  <!-- ============ 笔记 ============ -->
+  <section class="view" id="view-notes" role="tabpanel">
+    <p class="lead">学习进度与笔记只保存在本次打开的内存里，刷新页面会丢。写完请用下面的按钮导出 Markdown 或复制，存到你的项目文档里。</p>
+    <div class="panel">
+      <h3>研究日志</h3>
+      <p style="margin:4px 0 8px;font-size:13px;color:var(--muted)">记下今天的判断、待验证的想法、下次要试的关卡。</p>
+      <textarea class="logbox" id="log" placeholder="例：N-01 侧身成线放到第二关，先用手电+纸片验证 90° 是否读得出来…"></textarea>
+      <div class="toolbar" style="margin-top:10px">
+        <button class="btn primary" id="btn-export">导出 Markdown</button>
+        <button class="btn" id="btn-copy">复制到剪贴板</button>
+        <button class="btn" id="btn-reset">清空标记与笔记</button>
+        <span id="export-msg" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+    </div>
+    <h2>已写的机制笔记</h2>
+    <div class="notelist" id="notelist"></div>
+  </section>
+</main>
+<footer>影窗 · 内部研究资料。带「待核」的条目请按原始文献复核后再写入《齐心大圣》设定。</footer>
+
+<script>
+/* ======================= 数据 ======================= */
+const CHANGES = ["位置","纵深","朝向","完整度","形体","灯与场地","特例"];
+const READS   = ["大小","虚实","轮廓","遮挡","数量","缺口","状态","通行","其它"];
+
+const MECHS = [
+ {id:"M-001",code:"M-001",name:"道具容纳世界",chg:"例外 · 空间层级",rd:"—",ch:["特例"],rdk:["其它"],space:"切换本身",conf:true,
+  sentence:"不进投影量：一件道具里装着一整层可进入的空间",
+  pdy:"—", refs:"Cocoon（球中世界，可搬动、可带走）", feas:"概念", pit:"必须说清幕后道具与台前演出的关系，否则只是嵌套箱子。"},
+ {id:"M-002",code:"M-002",name:"同一道具的尺度与用途变化",chg:"纵深",rd:"大小、虚实",ch:["纵深"],rdk:["大小","虚实"],space:"3D 幕后 → 2D 台前",conf:true,
+  sentence:"离灯越近，影子越大越糊；贴幕接近原大、最清楚",
+  pdy:"油灯—影窗：贴幕原大清晰，离幕近灯放大变虚（D-008）", refs:"Maquette（递归尺度）", feas:"高", pit:"影子不会小于原大；「针状」只能来自物件自身可变形或换件。"},
+ {id:"M-003",code:"M-003",name:"毫毛变化与逐步解锁",chg:"例外 · 动词集合",rd:"—",ch:["特例"],rdk:["其它"],space:"待定",conf:true,
+  sentence:"每解锁一种形态，玩家就多一种能对场景执行的动作",
+  pdy:"—", refs:"星之卡比 探索发现（复制能力）", feas:"高", pit:"是能力清单，不是空间量；别用它替代「改量→读数」的写法。"},
+ {id:"M-004",code:"M-004",name:"从幕后取下二维平面",chg:"完整度",rd:"缺口",ch:["完整度"],rdk:["缺口"],space:"3D 幕后 → 2D 台前",conf:true,
+  sentence:"从幕布背面抽出一块薄片，台前原处空掉",
+  pdy:"部件、头茬可拆；镂空即负形", refs:"Gorogoa（面板重排）", feas:"高", pit:"能否放回、缺位是否改变通行，要先定。"},
+ {id:"M-005",code:"M-005",name:"障碍虚化后通行",chg:"纵深",rd:"通行（不改读数）",ch:["纵深"],rdk:["通行"],space:"3D 幕后 → 2D 台前",conf:true,
+  sentence:"把角色与障碍的远近调开，轮廓还在，但可以穿过",
+  pdy:"—", refs:"Lightmatter（明暗安全区）、FEZ", feas:"中", pit:"要给出「已满足通行」的可视条件；穿到一半能否恢复阻挡要定。"},
+ {id:"M-006",code:"M-006",name:"台前叠放、幕后嵌合",chg:"位置 + 纵深",rd:"遮挡",ch:["位置","纵深"],rdk:["遮挡"],space:"3D 幕后嵌合，2D 台前移动",conf:true,
+  sentence:"A 的一段送进 B 内，台前只看见外露一截，两件整体移动",
+  pdy:"—", refs:"—", feas:"高", pit:"台前用什么反馈提示「已嵌合」。"},
+ {id:"M-007",code:"M-007",name:"立体化操作与状态保留",chg:"形体",rd:"状态",ch:["形体"],rdk:["状态"],space:"3D 幕后 → 2D 台前",conf:true,
+  sentence:"推一下薄片，它成为可开合的立体物；改完状态再以薄片呈现",
+  pdy:"—", refs:"The Plucky Squire（2D↔3D 往返）", feas:"中高", pit:"推动方向、成形方式、适用对象要先列白名单。"},
+ {id:"M-008",code:"M-008",name:"从一片到多片",chg:"完整度",rd:"数量、轮廓",ch:["完整度"],rdk:["数量","轮廓"],space:"3D 幕后 → 2D 台前",conf:true,
+  sentence:"台前一片，幕后是几件；分开后台前变成几个轮廓",
+  pdy:"—", refs:"Gorogoa（图层分离）", feas:"高", pit:"分开后的各片在台前能否单独移动。"},
+ {id:"M-009",code:"M-009",name:"片墙错开，形成路径",chg:"纵深",rd:"缺口、通行",ch:["纵深"],rdk:["缺口","通行"],space:"2D 台前观察，3D 幕后推开",conf:true,
+  sentence:"共面的薄墙推开错位，让出可走的缝与架空步道",
+  pdy:"—", refs:"Paper Trail（折纸改路）", feas:"高", pit:"推移方向与标线在游戏里怎么显示。"},
+ {id:"M-010",code:"M-010",name:"朝向决定看不看得见",chg:"朝向",rd:"轮廓",ch:["朝向"],rdk:["轮廓"],space:"3D 幕后转，2D 台前读",conf:true,
+  sentence:"正面有细节；侧转收窄成线；翻面只剩实心黑块",
+  pdy:"薄片侧对幕成线；翻面无彩", refs:"Shadowmatic、FEZ", feas:"高", pit:"皮影透光：翻面丢的是彩与镂空，不是整块消失。"},
+ {id:"M-011",code:"M-011",name:"遮挡",chg:"位置 / 纵深",rd:"数量、遮挡",ch:["位置","纵深"],rdk:["数量","遮挡"],space:"3D 幕后挪，2D 台前读",conf:true,
+  sentence:"挪开前面那片，后面的才出现；数量从一变二",
+  pdy:"叠影", refs:"Gorogoa（平面内叠放）、Tearaway（层多为美术）", feas:"高", pit:"半遮挡、多层叠时读哪一层。"},
+
+ {id:"N-01",code:"N-01",name:"侧身成线",chg:"朝向",rd:"轮廓 → 通行",ch:["朝向"],rdk:["轮廓","通行"],space:"3D 幕后 → 2D 台前",conf:false,
+  sentence:"薄片转到近 90°，幕上从人形收成一条线；若碰撞按幕上轮廓判定，就能钻过窄缝",
+  pdy:"影人侧对幕只剩一线", refs:"Shadowmatic；纸客帝国、卡拉彼丘（纸片形态）", feas:"高", pit:"要写死「碰撞按幕上轮廓」；线宽不为零；90° 给停靠位。"},
+ {id:"N-02",code:"N-02",name:"镂空对位",chg:"朝向 / 位置",rd:"缺口",ch:["朝向","位置"],rdk:["缺口"],space:"3D 幕后 → 2D 台前",conf:false,
+  sentence:"把带洞的片转到洞与路对齐，影子开出一扇能过的门",
+  pdy:"阴刻阳刻的镂空在幕上是亮洞", refs:"M-004、Shadowmatic", feas:"高", pit:"本质是遮罩；别退化成「找洞」收集。"},
+ {id:"N-03",code:"N-03",name:"换头茬",chg:"部件（完整度）",rd:"轮廓、状态",ch:["完整度"],rdk:["轮廓","状态"],space:"3D 幕后 → 2D 台前",conf:false,
+  sentence:"身子不动，换一副头茬，台前轮廓就从村姑变成老妇、老翁",
+  pdy:"头茬可插拔、身子共用——戏班家常", refs:"无直接同类；近 M-003 的能力差异", feas:"高", pit:"绑骨要模块化；一次只换一件。"},
+ {id:"N-04",code:"N-04",name:"多灯多影",chg:"灯数 / 灯位（场地量）",rd:"数量",ch:["灯与场地"],rdk:["数量"],space:"3D 幕后 → 2D 台前",conf:false,
+  sentence:"多一盏灯，每个影子多一个分身；拿开灯，分身消失",
+  pdy:"两灯两影；照妖镜反光可作第二光源", refs:"Contrast、Lost in Shadow（灯位操作）", feas:"中高", pit:"只在盛年 / 兴年出现；需要灯光提示，否则玩家不知道哪盏灯在起作用。"},
+ {id:"N-05",code:"N-05",name:"叠影为一",chg:"位置 / 纵深",rd:"数量、轮廓",ch:["位置","纵深"],rdk:["数量","轮廓"],space:"3D 幕后 → 2D 台前",conf:false,
+  sentence:"台前只读成一个轮廓，幕后其实是两片前后重合",
+  pdy:"叠影", refs:"M-006、M-011", feas:"高", pit:"重合时是否算嵌合、能否整体移动。"},
+ {id:"N-06",code:"N-06",name:"反面失彩",chg:"朝向",rd:"虚实、轮廓",ch:["朝向"],rdk:["虚实","轮廓"],space:"3D 幕后 → 2D 台前",conf:false,
+  sentence:"翻到反面，彩与镂空都没了，只剩实心黑块，反而挡住后面的细节",
+  pdy:"皮料单面着色", refs:"M-010 的延伸", feas:"高", pit:"反面的黑块会新增一层遮挡，要预先想到。"},
+ {id:"N-07",code:"N-07",name:"破幕成缺",chg:"幕布完整度（场地量）",rd:"缺口",ch:["灯与场地"],rdk:["缺口"],space:"3D 幕后 → 2D 台前",conf:false,
+  sentence:"幕布破洞处影子消失，画面漏出背后",
+  pdy:"影窗是布、纱或纸；衰年的破幕", refs:"无直接同类", feas:"高", pit:"别做成「找破洞」；破幕应是年代约束，不是机制。"},
+ {id:"N-08",code:"N-08",name:"三签摆姿",chg:"姿态 / 部件",rd:"轮廓",ch:["形体"],rdk:["轮廓"],space:"2D 台前（也可在幕后）",conf:false,
+  sentence:"颈签定身，两根手签定手：手能单独伸出去够、推、挡",
+  pdy:"三根签子", refs:"三签传统", feas:"中", pit:"只做少数关的摆姿谜题，不要做成实时操偶。"},
+ {id:"N-09",code:"N-09",name:"两面幕 / 镜像",chg:"位置 / 灯位",rd:"左右、遮挡",ch:["位置","灯与场地"],rdk:["遮挡","轮廓"],space:"3D 幕后 → 2D 台前",conf:false,
+  sentence:"两面幕背靠背，或镜面反光成第二光源：同一影人在两边读出不同的左右与数量",
+  pdy:"兴年「两面幕布对看」", refs:"众神的三角力量2（表里世界）", feas:"中高", pit:"镜像会反转文字和朝向；先想好玩家怎么读「反」。"},
+ {id:"N-10",code:"N-10",name:"自动搬演",chg:"不改物 · 改时点",rd:"观察",ch:["特例"],rdk:["其它"],space:"2D 台前（可选结构）",conf:false,
+  sentence:"影人按戏路自己循环演，玩家只能看、推近，在幕后改布景",
+  pdy:"签手按戏路操偶，二心并不等于悟空", refs:"无限回廊（木偶自动走，玩家只转世界）", feas:"中", pit:"会改变「台前可走动」的现有设定；只建议作「看」这一拍的可选结构。"},
+ {id:"N-11",code:"N-11",name:"签影穿帮",chg:"幕后位置",rd:"线索",ch:["位置"],rdk:["其它"],space:"3D 幕后 → 2D 台前",conf:false,
+  sentence:"签子或手的影子露在幕上——不是 bug，而是「看得见幕后」的线索",
+  pdy:"签影、手影本就是真实皮影的一部分", refs:"无", feas:"高", pit:"要定它出现是失误还是有意；别让玩家误以为系统坏了。"},
+ {id:"N-12",code:"N-12",name:"灯位即「镜头」",chg:"灯位",rd:"位置、大小、虚实、方向",ch:["灯与场地"],rdk:["大小","虚实","其它"],space:"3D 幕后 → 2D 台前",conf:false,
+  sentence:"挪灯：影子跟着移、被拉长、转方向；一次改多个读数",
+  pdy:"油灯、汽灯是影窗的「镜头」", refs:"Contrast、Lost in Shadow", feas:"高，但复合", pit:"一次改多读数，只能放进阶关；不要拿来当教学。"}
+];
+
+const GAMES = [
+ {t:"超级纸片马力欧",y:"2007 · Wii",kind:"维度翻转",
+  p:"关卡沿纵深切成若干「层片」。2D 下只有与玩家同层的物体被挤出碰撞，镜头是正面平行投影；3D 下取消挤出与吸附，镜头转 90° 出现透视。翻转槽约每 2 秒掉一格，2D 下回充，耗尽扣 1 心并瞬间回满。",
+  lv:"1-1 Lineland Road 由 Bestovius 授「翻转」，只教一件事：翻过去多出一个纵深。之后 2D 里一字排开的问号砖，3D 里散在不同纵深；有的扁片物件只在某一维可交互；「外太空」关 3D 下无法上下移动，必须翻回 2D。",
+  lesson:"2D 是承诺，3D 是揭穿。翻转槽让切换有节奏——但别用掉血来惩罚观察。",
+  watch:"翻转瞬间镜头怎么转、同一条砖线在 3D 里怎么散开、翻转槽 UI。", q:"Super Paper Mario flip 3D 2D mechanic"},
+ {t:"压缩空间 Crush / Crush3D",y:"2007 · PSP ／ 2012 · 3DS",kind:"折叠几何",
+  p:"「压扁」改变的是世界几何，不是镜头：3D 压成 2D 后原本不相邻的平台在画面上相邻，敌人被压扁，新路出现；再「还原」回 3D。",
+  lv:"每关收弹珠开门；霓虹招牌只在 2D 下亮，部分奖杯只在 3D 下拿到——两态各有专属物。难点是「在哪压、朝哪压」；失败的代价是回关卡起点。",
+  lesson:"两态各有专属收集物很好用；难度陡、视觉单调、失败惩罚重是坑。",
+  watch:"压扁一瞬地形怎么对齐、2D 专属的霓虹提示、3D 下如何读图。", q:"Crush PSP 2D 3D crush mechanic gameplay"},
+ {t:"FEZ",y:"2012",kind:"视角投影",
+  p:"绕竖轴把世界转 90°，始终是 2D 投影。碰撞按屏幕空间判定：「画面相邻即脚下相邻」。",
+  lv:"关卡又高又窄——因为太宽一转跨度过大；无死亡；大量元谜题（字母表、数字系统）；灵感来自《平面国》。",
+  lesson:"换视角的代价是：每个朝向的剪影都必须读得清楚、没有歧义，所以它极简、无敌人。",
+  watch:"一转之后梯子恰好接上；隐藏门在侧面；像素剪影的边缘。", q:"FEZ game rotation perspective puzzle gameplay"},
+ {t:"无限回廊 Echochrome",y:"2008 · PSP/PS3",kind:"视角投影",
+  p:"木偶自动沿面行走，玩家不能直接控制，只能旋转场景与镜头；被遮住的缺口会被当成不存在。",
+  lv:"你停住，世界替你动：玩家只改观察。掉落到「看起来在下面」的地方。",
+  lesson:"「停住」也可以是一条规则；这是你「你停住时世界替你动」的现成先例。",
+  watch:"转镜头让断桥在画面上接上、木偶走到缺口前的停顿。", q:"Echochrome gameplay perspective puzzle"},
+ {t:"Contrast",y:"2013",kind:"影子平面",
+  p:"在有光的墙面处化入 2D 影子世界：2D 下踩影子走，3D 下踩实物走。",
+  lv:"拖聚光灯、挪物件来拉长、放大、扭曲影子；自行车轮的影子变成楼梯；影子戏中戏段落最像平台跳跃。问题是切形延迟、穿模、跳跃别扭、难度起伏。",
+  lesson:"影子是第二套地形，但别要求玩家在影子上精确跳。",
+  watch:"拖灯让影子变形、化入墙面的瞬间、戏中戏段落。", q:"Contrast game shadow walk gameplay"},
+ {t:"影之塔 Lost in Shadow / A Shadow's Tale",y:"2010 · Wii",kind:"影子平面",
+  p:"操控少年的影子在 2D 影子面攀塔；伙伴「光灵」能改变前景光源方向，影子地形随之重排。",
+  lv:"影子只存在于明暗交界；每层找 3 个影之监视器；后期 3D 段落是加上去的，媒体均分约 6.7。",
+  lesson:"灯的方向是很好的谜题旋钮；但第二个完整模式不要等到后期才出现。",
+  watch:"转灯后影子台阶怎么移位、影子与实物的对应。", q:"Lost in Shadow A Shadow's Tale Wii gameplay"},
+ {t:"塞尔达传说 众神的三角力量2",y:"2013 · 3DS",kind:"维度翻转",
+  p:"林克「贴墙」变成壁画上的 2D 图形：不受敌人与机关影响，能绕过拐角、铁栅；但除光之弓外不能用道具。能量槽计时，无处可出时槽冻结。",
+  lv:"用来穿裂缝、去表里世界；教学在东方神殿。能量槽「无出口时冻结」是很好的防挫败规则。",
+  lesson:"二维形态＝安全但无力，且不会因为找不到出口而惩罚你——几乎可以原样搬到「影子在幕上」。",
+  watch:"贴墙滑过拐角与铁栅、能量槽在无出口时暂停。", q:"A Link Between Worlds wall merge gameplay"},
+ {t:"Shadowmatic",y:"2012 起 · 移动",kind:"视角投影",
+  p:"不切换：旋转聚光灯下的抽象立体物，让投影成可辨形状；多物件可合成一个剪影。",
+  lv:"130+ 关、15 个环境；3D 视差看物体；官方宣传明确提到中国皮影戏；苹果设计奖。",
+  lesson:"证明「转物件让影子变成可辨认的形」本身就可玩，而且已被 130 多关验证。",
+  watch:"转动物件直到剪影突然「像了」的那一下。", q:"Shadowmatic gameplay shadow puzzle"},
+ {t:"Shadow Puppeteer",y:"2014",kind:"影子平面",
+  p:"男孩在 3D 世界、影子在 2D 平面，双人协作：通过在屏幕里挪光源给影子造路。",
+  lv:"本地双人；2D/3D 谜题混排；2015 独立奖。",
+  lesson:"「人在这边、影在那边」可以各司其职——正对应台前与幕后。",
+  watch:"光源移动时影子路的变化、两人如何互等。", q:"Shadow Puppeteer co-op gameplay"},
+ {t:"纪念碑谷 Monument Valley",y:"2014",kind:"视角投影",
+  p:"固定等轴视角下的不可能几何；只允许旋转、拖动机关。",
+  lv:"无失败；受埃舍尔《上升与下降》影响；开发者说几何约束下「不可能结构比线性结构更好接」。",
+  lesson:"固定机位是契约：能走过去的路，一定先在画面里读得通。",
+  watch:"旋转后路径接上的瞬间、角色走进视觉错觉的那一步。", q:"Monument Valley gameplay impossible geometry"},
+ {t:"纸片马力欧 折纸国王",y:"2020 · Switch",kind:"纸张书页",
+  p:"把「薄片」做成动词：贴、剪、卷、撕、折、剥。千折臂只能站在魔法圈上、需同伴在场。",
+  lv:"千折臂可撕开墙面、拧阀门；BOSS 有专属终结动画。批评：纸片常只停留在美术外观。",
+  lesson:"纸的动词库很值得借，但每个动词都必须改变台前读数，不能只是演出。",
+  watch:"千折臂撕墙、纸片化找隐藏、折纸变形的用法。", q:"Paper Mario Origami King 1000-Fold Arms paperization"},
+ {t:"超级马力欧 奥德赛",y:"2017 · Switch",kind:"插段门户",
+  p:"8-bit 水管进入 2D《超级马力欧兄弟》风格插段；出口水管单向，2D→3D 才会从地里升起。",
+  lv:"每国一个，可选；用经典规则做小挑战；与 3D 主玩法不耦合。",
+  lesson:"2D 插段适合在隔离环境里教一个动词再回来；单向出口本身就是结构隐喻。",
+  watch:"进水管前地图变方块、出来时水管升起。", q:"Super Mario Odyssey 8-bit pipe 2D section"},
+ {t:"小小大星球 LBP / LBP3",y:"2008 ／ 2014 · PlayStation",kind:"层级纵深",
+  p:"可玩深度层：初代 3 层，LBP3 扩到 16 层。深度离散成「层」，滑道与弹板把你从前层送到后层。",
+  lv:"3 层时代已能做前后遮挡谜题；滑墙让你跑到前层。",
+  lesson:"离散层比连续纵深好读、好做谜题——你的「纵深」建议先是槽位，槽内再细调。",
+  watch:"三层景深里角色跳层、滑道跨层。", q:"LittleBigPlanet layers depth gameplay LBP3"},
+ {t:"Mutant Mudds",y:"2012",kind:"层级纵深",
+  p:"喷气背包在前景层与背景层之间跳跃；只有两层深度，层间可切换。",
+  lv:"背景层藏收集品，强迫玩家「看后面」。",
+  lesson:"只有两层就足够形成玩法；层数越多，读图成本越高。",
+  watch:"前后层切换时角色位置与遮挡关系。", q:"Mutant Mudds jetpack background foreground gameplay"},
+ {t:"勇敢小骑士 The Plucky Squire",y:"2024",kind:"纸张书页",
+  p:"故事书 2D 页 ↔ 书外真实房间 3D。3D 房间里获得「元魔法」：倾斜书本移动重物、盖章定住物体、从房间拿道具回书里。",
+  lv:"2D 是家乡与锚点，3D 是「集中而少而精」的任务；章节各换玩法；换词解谜；缺点是可把词放错导致卡死、提示不稳定。",
+  lesson:"3D 的每个动作都应直接改写 2D 的规则（重力、文字、物件），而不是去 3D 里跑一段收集。",
+  watch:"倾斜书本让重物滚走、盖章定住敌人、从房间取物。", q:"The Plucky Squire 2D 3D transition gameplay"},
+ {t:"Superliminal / Viewfinder",y:"2019 ／ 2023",kind:"视角投影",
+  p:"强制透视缩放：物件朝镜头拉近就变大；照片直接变成 3D 场景。",
+  lv:"属于投影/透视类，不是碰撞切换，可作「读法即规则」的旁证。",
+  lesson:"「看见的大小就是真实大小」——与你的影子读数同源，但要注意它没有「另一侧」。",
+  watch:"把物件拉近放大当踏脚、拿着照片找角度对准实景。", q:"Superliminal forced perspective gameplay"},
+ {t:"纸客帝国",y:"2007 · 国产",kind:"中国厂商",
+  p:"角色本身是纸片人；靠近墙、准心对地、跳起时按 E「侧身」：只剩一只手枪，不能换弹不能射击。",
+  lv:"侧对敌人时子弹几乎打不中——2D 形态＝缩小受击面积＋机动，代价是失去攻击。",
+  lesson:"「2D＝安全/小目标＋失去攻击」这套取舍已经被验证；可直接借来给「影子形态」定价。",
+  watch:"按 E 侧身贴墙、贴地、飞天时角色怎么变薄。", q:"纸客帝国 纸片人 侧身 玩法"},
+ {t:"卡拉彼丘 Strinova",y:"国产 · 战术射击",kind:"中国厂商",
+  p:"Ctrl「纸片人」形态、E 贴墙爬墙、空中飘飞：受弹面积大减、约 33% 减伤（2025-03 由 40% 下调），不能攻击但可换弹换枪；配二段跳。",
+  lv:"同一套「2D＝小受击面＋高机动＋无火力」的取舍，已在竞技游戏里被验证成立。",
+  lesson:"把 2D 形态做成「有得有失」而不是「变身无敌」，是它没变成蠢机制的原因。",
+  watch:"弦化后贴墙、滑翔、躲子弹的瞬间。", q:"卡拉彼丘 弦化 纸片人 机制"},
+ {t:"Gorogoa",y:"2017",kind:"相邻参照",
+  p:"二维图板的重排、组合、分离——你档案里 M-004 / M-008 / M-011 的参照。",
+  lv:"玩家在平面内操作，没有纵深轴；靠「哪一块画面在动」的反馈保持清晰。",
+  lesson:"可借的是「让玩家看清在操作哪一块」，而不是它的故事。",
+  watch:"两块图板拼合后画中人物走进另一格。", q:"Gorogoa gameplay panel puzzle"},
+ {t:"Cocoon",y:"2023",kind:"相邻参照",
+  p:"世界装在可搬运的球体里，玩家可以进出，并在其他世界带走或重新摆放球体。",
+  lv:"M-001 的参照：小物件承载可进入空间。",
+  lesson:"可借「容器即层」；但必须回答「幕后道具与台前演出是什么关系」。",
+  watch:"从球里出来、带着球走进另一个世界。", q:"Cocoon game orb world gameplay"},
+ {t:"Maquette",y:"2021",kind:"相邻参照",
+  p:"递归场景传递尺度：在内层模型移动小钥匙，外层的大钥匙可以横跨缺口当桥。",
+  lv:"M-002 的参照。",
+  lesson:"同一物件随尺度改变用途；你的版本用「与灯、与幕的距离」替代递归。",
+  watch:"内层拿钥匙、外层桥出现。", q:"Maquette gameplay recursive scale puzzle"},
+ {t:"Paper Trail",y:"2023",kind:"相邻参照",
+  p:"通过折叠纸面，把原本分开的区域接到一起。",
+  lv:"M-009 的参照。",
+  lesson:"改变平面结构如何改变可通行路线——你的版本是沿纵深把片墙错开。",
+  watch:"折页之后路怎么接上。", q:"Paper Trail folding puzzle gameplay"},
+ {t:"Tearaway",y:"2013 · PS Vita",kind:"相邻参照",
+  p:"纸艺世界的分层与遮挡——层多为美术表现。",
+  lv:"你档案里 M-011 的参照。",
+  lesson:"把层当美术很有味道；要让层成为解谜变量，得能前后挪。",
+  watch:"纸片层层叠叠的景深。", q:"Tearaway papercraft layers gameplay"}
+];
+
+const PRINCIPLES = [
+ {n:"一",t:"一套数据，两种读法",d:"超级纸片的层片挤出、Crush 的折叠几何、FEZ 的屏幕空间碰撞、Contrast 的影子地形，全是同一世界换了读法。<b>幕后改的就是台前映的，不能有第二套隐藏状态</b>（D-003）。"},
+ {n:"二",t:"2D 是承诺，3D 是揭穿",d:"最好的「啊哈」来自「台前挨着的，幕后并不挨着」「台前一个的，幕后是两个」。问号砖、Crush 的对齐、你的 M-011 全是这个句式。"},
+ {n:"三",t:"切换要有代价，但代价是读法或能力",d:"翻转槽、贴墙能量槽、纸片形态不能攻击——这都是好的。<b>掉血与限时会把观察题变成压力题</b>，慎用。"},
+ {n:"四",t:"纵深要离散化",d:"层片、3 层到 16 层、前后两层：<b>离散槽位比连续纵深好读、好做谜题</b>。纵深先是槽位，槽内再允许细调（用于大小、虚实）。"},
+ {n:"五",t:"固定机位是契约",d:"纪念碑谷、无限回廊、FEZ 都靠固定相机建立稳定读法。你「台前只能推近拉远、不能转视角」是同一类契约——写成规则，而不是当成限制。"},
+ {n:"六",t:"教学三段：看现象 → 做操作 → 做反向",d:"Bestovius 只教「翻过去看纵深」；折纸国王每页只上一个新动词；纪念碑谷无失败。推到「看—找—拆—还」：台前先看见说不通，幕后只改一个量，回来只变一个读数。"},
+ {n:"七",t:"失败要能撤销，不可逆操作要有回退",d:"每关都能回到台前那一刻；任何取片、换头、挪灯都应可复位。<b>卡死比谜题难更伤玩家</b>。"},
+ {n:"八",t:"「停住」也是一条规则",d:"无限回廊里木偶自己走、玩家只改世界，正是「你停住时世界替你动」的先例；它把「动」的主动权全交给了环境——可借给「看」的那一拍。"}
+];
+
+const PUPPET = [
+ {t:"定义与地位",html:`<p>皮影戏又称影子戏、灯影戏、土影戏（四川称灯影戏）。<b>用兽皮（牛皮、驴皮、羊皮）雕镂着色、缀结成可动影人，艺人在影窗后借灯操纵、配唱腔锣鼓表演。</b></p><p>2006 年列入第一批国家级非物质文化遗产名录；<b>2011 年列入联合国教科文组织人类非物质文化遗产代表作名录「中国皮影戏」</b>。常被称「电影的祖先」，较稳妥是：最早的光影叙事表演之一。</p>`},
+ {t:"历史脉络",html:`<p>远源常引汉武帝思念李夫人、方士设帷帐点灯烛现影像（《史记·孝武本纪》）——那是方术故事，<b>不是起源定论</b>。</p><p>成熟于<b>宋代</b>：宋人笔记（《东京梦华录》《梦粱录》等）已把「影戏」列为市井伎艺；《梦粱录》大意说早期「以素纸雕簇」，后来「以羊皮雕形、彩色妆饰」——从纸到皮、从单色到彩色的一步 <span class="todo">原文待核</span>。</p><p>元代有随蒙古军西传波斯、阿拉伯之说；18 世纪经贸易与传教士进入欧洲，法国称 ombres chinoises <span class="todo">细节待核</span>。</p>`},
+ {t:"流派（常见说法）",html:`<p>陕西华县与华阴（碗碗腔、老腔）、山西孝义、甘肃环县道情、河北唐山（乐亭影 / 滦州影，多驴皮）、山东泰山、浙江海宁、广东陆丰、河南罗山、四川成都灯影、云南腾冲、辽宁盖州等。</p>`},
+ {t:"工序与部件",html:`<ul class="plist">
+   <li><b>工序：</b>选皮 → 制皮（浸泡、刮毛去脂、绷晾、刮薄至半透明）→ 画稿 → <b>镂刻</b>（斜口刀、平口刀、圆口刀、三角刀；华县称「推皮走刀」）→ 着色（红黄绿黑为主）→「发汗」熨平 → <b>缀结</b> → 装签。</li>
+   <li><b>部件：</b>常称影人由 <b>11 个部件</b>组成 <span class="todo">数字待核</span>；<b>头茬可插拔更换</b>——同一个身子换不同头，是戏班家常。</li>
+   <li><b>镂空：</b>阴刻、阳刻挖掉的洞在幕上是亮洞，有色半透明处是彩色影子。<b>雕刻是减法，光把它加回来。</b></li></ul>`},
+ {t:"表演：影窗、灯、三签、戏班",html:`<ul class="plist">
+   <li><b>影窗（亮子）：</b>白布或纱布幕；灯从油灯、汽灯到电灯。影人贴幕＝原大最清；离幕远、离灯近＝越大越虚（D-008 的光学依据）。</li>
+   <li><b>三根签子：</b>一根主签在颈、身，两根手签在双手；靠三签转身、弯腰、翻扑、对打。</li>
+   <li>影人可<b>从幕的上下边缘出入</b>（「上天入地」）——影窗自带上下场口。</li>
+   <li><b>华县「五人忙」：</b>前声（唱、念，兼乐器）、签手（操纵）、上档、下档（拉弦）、后槽（打击乐）<span class="todo">兼司待核</span>。<b>泰山皮影「十不闲」：</b>一人同时操纵、演唱、伴奏 <span class="todo">待核</span>。</li>
+   <li>口号：「一口道尽千古事，双手对舞百万兵」「一张牛皮道尽喜怒哀乐，半边人脸收尽忠奸贤恶」。</li></ul>`},
+ {t:"唱腔、剧目、行当、色彩",html:`<p><b>唱腔：</b>碗碗腔、老腔、阿宫腔、弦板腔、道情、滦州影调等。</p><p><b>剧目：</b>《封神演义》《西游记》《白蛇传》《杨家将》《说岳》《劈山救母》与大量西游折子（含「三打白骨精」「火焰山」）。</p><p><b>行当：</b>生、旦、净、丑；净角大花脸多「实脸」着色，旦角细眉细口；色彩有「红忠、黑猛、白奸」的借用。红黄绿为主，黑白为辅。</p>`}
+];
+const MIS = [
+ {t:"「皮影是纸剪的」",d:"主要是牛皮、驴皮，且<b>有透光彩色与镂空细节</b>，不是纯黑剪影。"},
+ {t:"「皮影是 2D 的」",d:"<b>表演是 2D 投影，制作与操纵是 3D</b>；签手在幕后的三维里工作，观众只看二维结果——这就是台前/幕后的原始模型。"},
+ {t:"「头茬和部件是死的」",d:"头茬可换、关节可动、签子可拆——全是现成的模块化。"}
+];
+const TODO_LIST = ["「五人忙」的具体兼司与乐器","影人 11 个部件的确切分法","《梦粱录》引文原文","2011 年入选的具体日期","2006 年国家级名录的皮影子项","歌德与欧洲传播的年份","华县、唐山、成都影人的常见尺寸","各游戏的具体关卡编号与名称"];
+
+/* ======================= 状态 ======================= */
+const state = { learned:new Set(), notes:{}, log:"", tab:"mech",
+  f:{ch:"all", space:"all", q:"", code:null, kind:"all"} };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ======================= SVG 图 ======================= */
+function human(fill, holes, op){
+  return `<g opacity="${op||1}">
+    <circle cx="0" cy="-56" r="12" fill="${fill}"/>
+    <path d="M-13,-40 Q0,-47 13,-40 L17,6 L-17,6 Z" fill="${fill}"/>
+    <path d="M-15,-34 L-38,-4 L-32,3 L-11,-20 Z" fill="${fill}"/>
+    <path d="M15,-34 L38,-4 L32,3 L11,-20 Z" fill="${fill}"/>
+    <path d="M-13,6 L-21,56 L-7,56 L-2,18 Z" fill="${fill}"/>
+    <path d="M13,6 L21,56 L7,56 L2,18 Z" fill="${fill}"/>
+    ${holes?`<circle cx="-4" cy="-56" r="2.4" fill="#ffd98f"/><circle cx="4.6" cy="-56" r="2.4" fill="#ffd98f"/>
+      <circle cx="0" cy="-22" r="4.6" fill="#ffd98f" opacity=".85"/><circle cx="-8" cy="28" r="2" fill="#ffd98f" opacity=".7"/><circle cx="8" cy="28" r="2" fill="#ffd98f" opacity=".7"/>`:''}
+  </g>`;
+}
+function svgStage(){
+  return `<svg viewBox="0 0 660 260" role="img" aria-label="台前幕后结构示意">
+  <defs><radialGradient id="lg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd98f" stop-opacity=".95"/><stop offset=".35" stop-color="#f0a83c" stop-opacity=".45"/><stop offset="1" stop-color="#f0a83c" stop-opacity="0"/></radialGradient></defs>
+  <rect x="8" y="12" width="330" height="232" rx="10" fill="#12142a" stroke="#2b2e4c"/>
+  <rect x="384" y="12" width="268" height="232" rx="10" fill="#0c0d18" stroke="#2b2e4c"/>
+  <text x="22" y="34" class="t-m">3D 幕后 · 实物</text>
+  <text x="396" y="34" class="t-m">2D 台前 · 只读影子</text>
+  <circle cx="72" cy="140" r="58" fill="url(#lg)"/><circle cx="72" cy="140" r="7" fill="#ffe1a6"/>
+  <text x="52" y="212" class="t-s">灯</text>
+  <line x1="72" y1="140" x2="380" y2="62" stroke="#e9b45a" stroke-width="1" stroke-dasharray="5 5" opacity=".5"/>
+  <line x1="72" y1="140" x2="380" y2="224" stroke="#e9b45a" stroke-width="1" stroke-dasharray="5 5" opacity=".5"/>
+  <g transform="translate(230 140) scale(.62)">${human('#e9b45a',false)}</g>
+  <text x="196" y="212" class="t-s">影人（可动）</text>
+  <g transform="translate(380 140) scale(1.2)">${human('#04050a',false)}</g>
+  <line x1="380" y1="12" x2="380" y2="246" stroke="#efe2c4" stroke-width="3"/>
+  <text x="352" y="256" class="t-s" fill="#efe2c4">影窗</text>
+  <ellipse cx="566" cy="140" rx="26" ry="14" fill="none" stroke="#8f88a3" stroke-width="2"/><circle cx="566" cy="140" r="6" fill="#8f88a3"/>
+  <text x="540" y="212" class="t-s">观众</text>
+  </svg>`;
+}
+function svgOccl(){
+  const panel=(y,label,mx,my,px,py,sy,show)=>`
+  <g transform="translate(0 ${y})">
+   <rect x="8" y="4" width="644" height="138" rx="10" fill="#12142a" stroke="#2b2e4c"/>
+   <text x="20" y="24" class="t-m">${label}</text>
+   <line x1="60" y1="20" x2="60" y2="132" stroke="#efe2c4" stroke-width="3"/>
+   <text x="34" y="130" class="t-s">影窗</text>
+   <circle cx="612" cy="74" r="30" fill="url(#lg)"/><circle cx="612" cy="74" r="6" fill="#ffe1a6"/>
+   <text x="600" y="122" class="t-s">灯</text>
+   <rect x="54" y="${my-17}" width="11" height="34" rx="4" fill="#04050a"/>
+   ${show?`<rect x="54" y="${sy-11}" width="11" height="22" rx="4" fill="#04050a"/>`:''}
+   <line x1="612" y1="74" x2="60" y2="${my}" stroke="#e9b45a" stroke-width="1" stroke-dasharray="5 5" opacity=".45"/>
+   ${show?`<line x1="612" y1="74" x2="60" y2="${sy}" stroke="#e9b45a" stroke-width="1" stroke-dasharray="5 5" opacity=".35"/>`:''}
+   <path d="M${mx-15} ${my+13} L${mx} ${my-15} L${mx+15} ${my+13} Z" fill="#6f5a3a" stroke="#e9b45a" stroke-width="1.5"/>
+   <text x="${mx-14}" y="${my+30}" class="t-s">山片</text>
+   <circle cx="${px}" cy="${py}" r="11" fill="#4fb3a2" opacity="${show?1:.4}" stroke="#9be0d4" stroke-width="1.2"/>
+   <text x="${px-10}" y="${py+26}" class="t-s">人影</text>
+   <text x="250" y="58" class="t-s">${show?'山片挪开后：两个影子分开（数量 1→2）':'山片挡在灯与人之间：台前只读到一个影子'}</text>
+  </g>`;
+  return `<svg viewBox="0 0 660 300" role="img" aria-label="遮挡与数量示意">${panel(0,'A · 前后重合',300,74,430,74,74,false)}${panel(154,'B · 挪开前面那片',300,74,440,58,23,true)}</svg>`;
+}
+function svgOrient(){
+  const panel=(x,label,inner)=>`<g transform="translate(${x} 0)">
+    <rect x="6" y="6" width="146" height="150" rx="8" fill="#12142a" stroke="#2b2e4c"/>
+    <line x1="6" y1="6" x2="6" y2="156" stroke="#efe2c4" stroke-width="3"/>${inner}
+    <text x="79" y="180" text-anchor="middle" class="t-s">${label}</text></g>`;
+  return `<svg viewBox="0 0 660 196" role="img" aria-label="朝向决定轮廓">
+  ${panel(0,'0° 正面：彩与镂空',`<g transform="translate(84 104) scale(.82)">${human('#c35a34',true)}</g>`)}
+  ${panel(166,'45° 收窄',`<g transform="translate(84 104) scale(.36 .82)">${human('#a34a2c',false)}</g>`)}
+  ${panel(332,'90° 一条线',`<line x1="84" y1="36" x2="84" y2="148" stroke="#efe2c4" stroke-width="3"/>`)}
+  ${panel(498,'180° 反面：实心黑',`<g transform="translate(84 104) scale(.82)">${human('#05060c',false)}</g>`)}
+  </svg>`;
+}
+function svgHeads(){
+  const head=(x,label,hat)=>`<g transform="translate(${x} 62)">
+    <circle cx="0" cy="0" r="16" fill="#c35a34" stroke="#ffd98f" stroke-width="1.2"/>${hat}
+    <text x="0" y="54" text-anchor="middle" class="t-s">${label}</text></g>`;
+  return `<svg viewBox="0 0 660 240" role="img" aria-label="换头茬">
+  <rect x="8" y="8" width="644" height="224" rx="10" fill="#12142a" stroke="#2b2e4c"/>
+  ${head(130,'村姑',`<circle cx="-12" cy="-16" r="7" fill="#8e3a1d"/><circle cx="14" cy="-12" r="3" fill="#ffd98f"/><circle cx="10" cy="-17" r="3" fill="#ffd98f"/><circle cx="19" cy="-16" r="3" fill="#ffd98f"/>`)}
+  ${head(250,'老妇',`<path d="M-18 -8 Q0 -26 18 -8 Q0 -16 -18 -8 Z" fill="#7a4a5a"/><path d="M-12 6 q4 3 8 0 M4 6 q4 3 8 0" stroke="#ffd98f" stroke-width="1" fill="none"/>`)}
+  ${head(370,'老翁',`<path d="M-14 10 L0 30 L14 10 Q0 18 -14 10 Z" fill="#e8e2d2" opacity=".85"/><path d="M-20 -10 L0 -24 L20 -10 Z" fill="#4b3a2a"/>`)}
+  <path d="M130 132 Q190 168 250 176" stroke="#e9b45a" stroke-width="1.5" fill="none" stroke-dasharray="5 4"/>
+  <path d="M250 132 L250 170" stroke="#e9b45a" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M370 132 Q310 168 250 176" stroke="#e9b45a" stroke-width="1.5" fill="none" stroke-dasharray="5 4"/>
+  <g transform="translate(250 168) scale(.95)">${human('#c35a34',true)}</g>
+  <text x="450" y="70" class="t-m">同一具身子</text>
+  <text x="450" y="92" class="t-s">三副头茬插在颈上</text>
+  <text x="450" y="116" class="t-s">身子、签子、姿态都不动</text>
+  <text x="450" y="140" class="t-s">台前轮廓随头茬改变</text>
+  <text x="450" y="164" class="t-s">→ 换部件 = 改轮廓 + 改身份</text>
+  </svg>`;
+}
+function svgTwoScreens(){
+  return `<svg viewBox="0 0 660 240" role="img" aria-label="两面幕与镜子">
+  <defs><radialGradient id="lg2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd98f" stop-opacity=".9"/><stop offset="1" stop-color="#f0a83c" stop-opacity="0"/></radialGradient></defs>
+  <rect x="8" y="8" width="644" height="224" rx="10" fill="#12142a" stroke="#2b2e4c"/>
+  <line x1="76" y1="30" x2="76" y2="210" stroke="#efe2c4" stroke-width="3"/>
+  <line x1="584" y1="30" x2="584" y2="210" stroke="#efe2c4" stroke-width="3"/>
+  <text x="50" y="26" class="t-s">幕 A（正面朝外）</text><text x="530" y="26" class="t-s">幕 B（背面朝外）</text>
+  <circle cx="330" cy="120" r="52" fill="url(#lg2)"/><circle cx="330" cy="120" r="6" fill="#ffe1a6"/><text x="318" y="150" class="t-s">灯</text>
+  <g transform="translate(218 120) scale(.5)">${human('#e9b45a',false)}</g>
+  <g transform="translate(442 120) scale(.5)">${human('#e9b45a',false)}</g>
+  <rect x="70" y="86" width="11" height="68" rx="4" fill="#04050a"/>
+  <rect x="578" y="86" width="11" height="68" rx="4" fill="#04050a"/>
+  <text x="180" y="222" class="t-s">影人甲 → 幕 A</text>
+  <text x="404" y="222" class="t-s">影人乙 → 幕 B</text>
+  <text x="240" y="60" class="t-s">同一盏灯 · 两面幕 · 两套一样的影人</text>
+  </svg>`;
+}
+function svgPanes(){
+  return `<svg viewBox="0 0 660 250" role="img" aria-label="2D 一条线，3D 多个纵深">
+  <rect x="8" y="8" width="280" height="234" rx="10" fill="#12142a" stroke="#2b2e4c"/>
+  <text x="20" y="30" class="t-m">2D 视图：一条直线</text>
+  <line x1="30" y1="128" x2="266" y2="128" stroke="#2b2e4c" stroke-width="2"/>
+  <rect x="48" y="106" width="42" height="42" rx="4" fill="#c35a34"/>
+  <rect x="118" y="106" width="42" height="42" rx="4" fill="#4fb3a2"/>
+  <rect x="188" y="106" width="42" height="42" rx="4" fill="#e9b45a"/>
+  <text x="60" y="176" class="t-s">三块看起来挨着，像一座桥</text>
+  <rect x="300" y="8" width="352" height="234" rx="10" fill="#12142a" stroke="#2b2e4c"/>
+  <text x="312" y="30" class="t-m">3D 视图：同一屏幕位置，不同纵深</text>
+  <line x1="330" y1="206" x2="600" y2="96" stroke="#6f6a85" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="560" y="86" class="t-s">纵深 z →</text>
+  <polygon points="330,190 364,190 384,106 350,106" fill="#c35a34" opacity=".9"/>
+  <polygon points="388,172 422,172 442,88 408,88" fill="#4fb3a2" opacity=".9"/>
+  <polygon points="446,154 480,154 500,70 466,70" fill="#e9b45a" opacity=".9"/>
+  <polygon points="504,136 538,136 558,52 524,52" fill="#c35a34" opacity=".55"/>
+  <text x="330" y="226" class="t-s">z=0</text><text x="392" y="226" class="t-s">z=1</text><text x="452" y="226" class="t-s">z=2</text><text x="512" y="226" class="t-s">z=3</text>
+  </svg>`;
+}
+
+/* ======================= 渲染 ======================= */
+function renderStats(){
+  $("#stat-learned").textContent = state.learned.size;
+  $("#stat-notes").textContent = Object.values(state.notes).filter(v=>v && v.trim()).length;
+  $("#stat-total").textContent = MECHS.length;
+}
+function renderMatrix(){
+  const t = $("#matrix");
+  let h = "<thead><tr><th>改 ＼ 读</th>" + READS.map(r=>`<th>${r}</th>`).join("") + "</tr></thead><tbody>";
+  CHANGES.forEach(ch=>{
+    h += `<tr><th>${ch}</th>`;
+    READS.forEach(rd=>{
+      const items = MECHS.filter(m=>m.ch.includes(ch)&&m.rdk.includes(rd));
+      h += `<td class="cell">${items.map(m=>`<button class="mx ${m.conf?'conf':''}" data-id="${m.id}" title="${esc(m.name)}">${m.code.replace(/^[MN]-/,'')}</button>`).join("")}</td>`;
+    });
+    h += "</tr>";
+  });
+  t.innerHTML = h + "</tbody>";
+  t.querySelectorAll(".mx").forEach(b=>b.addEventListener("click",()=>{
+    state.f.code=b.dataset.id; state.f.q=""; state.f.ch="all"; state.f.space="all";
+    $("#mech-search").value="";
+    go("mech"); renderMech(); renderChips();
+    const card=document.querySelector(`.mcard[data-id="${b.dataset.id}"]`);
+    if(card){card.scrollIntoView({block:"center"}); card.classList.add("flash"); setTimeout(()=>card.classList.remove("flash"),1600);}
+  }));
+}
+function renderChips(){
+  const ch = $("#chg-chips");
+  ch.innerHTML = `<span class="lbl">改量</span>` + ["all",...CHANGES].map(c=>`<button class="chip" data-ch="${c}" aria-pressed="${state.f.ch===c}">${c==='all'?'全部':c}</button>`).join("");
+  ch.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{state.f.ch=b.dataset.ch;renderMech();renderChips();}));
+  const sp = $("#space-chips");
+  const spaces=["all","2D 台前","3D 幕后","切换"];
+  sp.innerHTML = `<span class="lbl">空间</span>` + spaces.map(s=>`<button class="chip" data-sp="${s}" aria-pressed="${state.f.space===s}">${s==='all'?'全部':s}</button>`).join("");
+  sp.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{state.f.space=b.dataset.sp;renderMech();renderChips();}));
+}
+function mechMatches(m){
+  const f=state.f;
+  if(f.code) return m.id===f.code;
+  if(f.ch!=="all" && !m.ch.includes(f.ch)) return false;
+  if(f.space!=="all"){
+    if(f.space==="2D 台前" && !m.space.includes("2D 台前")) return false;
+    if(f.space==="3D 幕后" && !m.space.includes("3D 幕后")) return false;
+    if(f.space==="切换" && !m.space.includes("切换")) return false;
+  }
+  if(f.q){
+    const q=f.q.toLowerCase();
+    const hay=(m.code+m.name+m.sentence+m.chg+m.rd+m.pdy+m.refs+m.pit+m.space).toLowerCase();
+    if(!hay.includes(q)) return false;
+  }
+  return true;
+}
+function renderMech(){
+  const list=MECHS.filter(mechMatches);
+  $("#mech-count").textContent = `显示 ${list.length} / ${MECHS.length} 条`;
+  const b=$("#banner");
+  if(state.f.code){b.classList.add("on"); const m=MECHS.find(x=>x.id===state.f.code); $("#banner-text").textContent=`正在单独查看 ${m.code} ${m.name}`;}
+  else b.classList.remove("on");
+  $("#mgrid").innerHTML = list.map(m=>`
+   <article class="mcard ${m.conf?'confirmed':'cand'}" data-id="${m.id}">
+     <div class="mhead"><span class="code">${m.code}</span><h3>${esc(m.name)}</h3>
+       <button class="learn" aria-pressed="${state.learned.has(m.id)}" data-l="${m.id}">${state.learned.has(m.id)?'✓ 已学':'○ 已学'}</button></div>
+     <p class="sentence"><span class="chg">改 ${esc(m.chg)}</span><span class="arrow">→</span><span class="rd">读 ${esc(m.rd)}</span></p>
+     <p class="desc">${esc(m.sentence)}</p>
+     <dl>
+       <div><dt>皮影依据</dt><dd>${esc(m.pdy)}</dd></div>
+       <div><dt>参考</dt><dd>${esc(m.refs)}</dd></div>
+       <div><dt>坑</dt><dd class="warn">${esc(m.pit)}</dd></div>
+     </dl>
+     <div class="tags"><span class="tag">${esc(m.space)}</span><span class="tag ${m.feas.includes('高')?'ok':m.feas.includes('中')?'mid':'hi'}">可行：${esc(m.feas)}</span>${m.conf?'<span class="tag ok">已入档</span>':'<span class="tag">候选</span>'}</div>
+     <textarea data-n="${m.id}" placeholder="写一句：这条为什么成立 / 你打算用在哪一关">${esc(state.notes[m.id]||"")}</textarea>
+   </article>`).join("") || `<div class="panel">没有符合条件的机制，换个筛选试试。</div>`;
+  $("#mgrid").querySelectorAll(".learn").forEach(btn=>btn.addEventListener("click",()=>{
+    const id=btn.dataset.l; state.learned.has(id)?state.learned.delete(id):state.learned.add(id);
+    renderMech(); renderStats(); renderNotes();
+  }));
+  $("#mgrid").querySelectorAll("textarea").forEach(ta=>ta.addEventListener("input",()=>{state.notes[ta.dataset.n]=ta.value; renderStats(); }));
+}
+function renderGames(){
+  const kinds=["all",...new Set(GAMES.map(g=>g.kind))];
+  const kc=$("#kind-chips");
+  kc.innerHTML=`<span class="lbl">类型</span>`+kinds.map(k=>`<button class="chip" data-k="${k}" aria-pressed="${state.f.kind===k}">${k==='all'?'全部':k}</button>`).join("");
+  kc.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{state.f.kind=b.dataset.k;renderGames();}));
+  const list=GAMES.filter(g=>state.f.kind==="all"||g.kind===state.f.kind);
+  $("#ggrid").innerHTML=list.map(g=>{
+    const q=encodeURIComponent(g.q);
+    return `<article class="gcard">
+      <div class="ghead"><h3>${esc(g.t)}</h3><span class="year">${esc(g.y)}</span></div>
+      <span class="kind">${esc(g.kind)}</span>
+      <p><b>原理　</b>${esc(g.p)}</p>
+      <p><b>关卡切片　</b>${esc(g.lv)}</p>
+      <p><b>教训　</b>${esc(g.lesson)}</p>
+      <p><b>看视频时盯住　</b>${esc(g.watch)}</p>
+      <div class="links">
+        <a class="link" target="_blank" rel="noopener" href="https://search.bilibili.com/all?keyword=${q}">B 站检索</a>
+        <a class="link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${q}">YouTube 检索</a>
+      </div>
+    </article>`}).join("");
+}
+function renderPrin(){
+  $("#prin-grid").innerHTML=PRINCIPLES.map(p=>`<article class="pcard"><div class="n">第${p.n}条</div><h3>${p.t}</h3><p>${p.d}</p></article>`).join("");
+}
+function renderPuppet(){
+  const pg=$("#puppet-grid");
+  pg.innerHTML=PUPPET.map(p=>`<article class="panel"><h3>${p.t}</h3>${p.html}</article>`).join("")
+    + `<article class="panel"><h3>待核清单</h3><ul class="plist">${TODO_LIST.map(t=>`<li>${t}</li>`).join("")}</ul></article>`;
+  $("#mis-grid").innerHTML=MIS.map(m=>`<article class="pcard"><h3>${m.t}</h3><p>${m.d}</p></article>`).join("");
+}
+function renderDiagrams(){
+  const ds=[
+   {svg:svgStage(),cap:`<b>台前 / 幕后。</b>灯、影人、物是 3D 的；观众只读幕上影子。离灯越近，影子越大（图中影人放大到约 1.9 倍）。`},
+   {svg:svgOccl(),cap:`<b>遮挡 → 数量（M-011 / N-05）。</b>俯视图：灯在右，影窗在左。A 里山片与人影在灯的同一条光线上，台前只读到一个轮廓；B 挪开山片，两个影子分开。`},
+   {svg:svgOrient(),cap:`<b>朝向 → 轮廓（M-010 / N-01 / N-06）。</b>四格是同一个影人在幕上投出的影子：0° 有彩有镂空；45° 收窄；90° 只剩一条线；180° 背面无彩，成实心黑块。`},
+   {svg:svgHeads(),cap:`<b>换头茬（N-03）。</b>同一具身子、同一副签子，只插拔头茬——台前轮廓与身份同时改变。白骨精三变最自然的载体。`},
+   {svg:svgTwoScreens(),cap:`<b>两面幕 / 镜（N-09 / N-04）。</b>同一盏灯、两面背靠背的幕、两套相同的影人，各投一面。把其中「幕 B」换成镜子，镜面反光就等于多了一个光源 → 多一重影（照妖镜 = 第二光源）。`},
+   {svg:svgPanes(),cap:`<b>2D 是承诺，3D 是揭穿（超级纸片 / FEZ / Crush）。</b>左：台前一条线，像一座桥。右：同一屏幕位置的四块砖其实在四个纵深。`}
+  ];
+  $("#diagrams").innerHTML=ds.map(d=>`<figure class="diag" style="margin:0">${d.svg}<figcaption>${d.cap}</figcaption></figure>`).join("");
+}
+function renderNotes(){
+  const items=MECHS.filter(m=>state.learned.has(m.id)||(state.notes[m.id]&&state.notes[m.id].trim()));
+  $("#notelist").innerHTML = items.length? items.map(m=>`<div class="noteitem"><b>${m.code} ${esc(m.name)}</b> ${state.learned.has(m.id)?'<span class="tag ok">已学</span>':''}<p>${esc((state.notes[m.id]||'').trim()||'（只标了已学，没有笔记）')}</p></div>`).join("") : `<div class="panel" style="font-size:13px;color:var(--muted)">还没有内容。去机制库点「已学」或写一句笔记，这里会自动汇总。</div>`;
+}
+
+/* ======================= 交互 ======================= */
+function go(tab){
+  state.tab=tab;
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===tab));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id==="view-"+tab));
+  if(tab==="notes") renderNotes();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
+$("#mech-search").addEventListener("input",e=>{state.f.q=e.target.value.trim(); state.f.code=null; state.f.ch="all"; state.f.space="all"; renderMech(); renderChips();});
+$("#banner-clear").addEventListener("click",()=>{state.f.code=null; state.f.q=""; state.f.ch="all"; state.f.space="all"; $("#mech-search").value=""; renderMech(); renderChips();});
+$("#log").addEventListener("input",e=>{state.log=e.target.value;});
+function buildMd(){
+  let out="# 影窗 · 机制学习笔记\n\n";
+  MECHS.forEach(m=>{
+    if(state.learned.has(m.id)||(state.notes[m.id]&&state.notes[m.id].trim())){
+      out+=`## ${m.code} ${m.name}\n\n- 改量 → 读数：${m.chg} → ${m.rd}\n- 状态：${state.learned.has(m.id)?'已学':'未标记'}\n`;
+      if(state.notes[m.id]&&state.notes[m.id].trim()) out+=`- 笔记：${state.notes[m.id].trim()}\n`;
+      out+="\n";
+    }
+  });
+  if(state.log.trim()) out+="## 研究日志\n\n"+state.log.trim()+"\n";
+  return out;
+}
+$("#btn-export").addEventListener("click",()=>{
+  try{
+    const blob=new Blob([buildMd()],{type:"text/markdown;charset=utf-8"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="影窗-机制笔记.md";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    $("#export-msg").textContent="已生成 影窗-机制笔记.md";
+  }catch(e){ $("#export-msg").textContent="下载被拦截了，请用「复制到剪贴板」。"; }
+});
+$("#btn-copy").addEventListener("click",async()=>{
+  const txt=buildMd();
+  try{ await navigator.clipboard.writeText(txt); $("#export-msg").textContent="已复制 Markdown 到剪贴板。"; }
+  catch(e){
+    const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); $("#export-msg").textContent="已复制（兼容模式）。"; }catch(_){ $("#export-msg").textContent="复制失败，请手动选中导出内容。"; }
+    ta.remove();
+  }
+});
+$("#btn-reset").addEventListener("click",()=>{
+  if(!confirm("清空所有「已学」标记与笔记？此操作不可撤销。")) return;
+  state.learned.clear(); state.notes={}; state.log=""; $("#log").value="";
+  renderMech(); renderStats(); renderNotes(); $("#export-msg").textContent="已清空。";
+});
+
+/* 初始化 */
+renderStats(); renderMatrix(); renderChips(); renderMech(); renderGames(); renderPrin(); renderPuppet(); renderDiagrams(); renderNotes();
+</script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白虎岭 · 雾岭山门</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1350px;padding:3vh 4vw;background:#101722;color:#e9f0f8;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header,footer,.strip,.keys,.legend,.adjust{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:18px}h1{font-size:clamp(20px,2.4vw,29px);letter-spacing:1px;margin:0}small{font:600 13px monospace;color:#9aafc7;letter-spacing:2px}
+.grow{margin-right:auto}button{font:inherit;font-weight:550;border:1px solid #405068;border-radius:7px;color:#e9f2fb;background:#233145;padding:9px 16px;cursor:pointer;touch-action:none;user-select:none}
+button:hover{border-color:#92abcc}button:active,button.pressed{background:#365779}button:disabled{opacity:.45;cursor:default}
+#interact{background:#a6efdc;border-color:#a6efdc;color:#102b2b}#interact.pressed{background:#63c4af}
+main{overflow:hidden;border:1px solid #344559;border-radius:12px;background:#1a2739}
+canvas{display:block;width:100%;height:auto}.strip{padding:13px 20px;background:#202d40;font-size:15px}
+#mode{color:#9defdb;font-weight:650;padding-right:15px;border-right:1px solid #465569}
+#score{color:#ffcf72;font-size:14px}footer{margin:16px 0;color:#c8d4e2}.legend{gap:16px;font-size:14px}.legend span:before{content:"";display:inline-block;border-radius:2px;width:11px;height:11px;margin-right:7px;background:var(--c)}
+.keys{gap:6px}.keys button{padding:8px 14px}
+p,details{color:#9eb2cb;margin:8px 0;font-size:14px}details{border-top:1px solid #2b394d;padding-top:12px}summary{cursor:pointer}
+.adjust{gap:20px;margin-top:12px}label{display:flex;align-items:center;gap:8px}input{width:108px;accent-color:#8eecd7}output{min-width:32px}
+@media(max-width:750px){body{padding:12px;font-size:13px}header{gap:6px}header>div{width:100%}button,.keys button{padding:8px 11px}.strip{padding:10px;font-size:13px}#hint{order:3;width:100%}.legend{font-size:12px;gap:10px}}
+</style>
+<header>
+ <div class="grow"><small>L02　/　白虎岭　·　色块白模</small><h1>雾岭 · 山门凝云</h1></div>
+ <button id="view" data-key="v">切到 3D　V</button><button data-key="e" id="interact">推门　E</button><button data-key="r">重来　R</button>
+</header>
+<main>
+ <canvas width="1200" height="530" aria-label="雾岭：跳上第一朵云，推开山体暗门，调节云架后跳跃取牌"></canvas>
+ <div class="strip"><span id="mode"></span><span class="grow" id="hint" aria-live="polite"></span><strong id="score"></strong></div>
+</main>
+<footer><div class="legend grow">
+ <span style="--c:#48debe">悟空</span><span style="--c:#a4ddfa">实云</span><span style="--c:#7186a6">虚云</span><span style="--c:#ffce64">卡牌</span><span style="--c:#b3edac">出口</span>
+</div><div class="keys">
+ <button data-key="a">A ←</button><button data-key="d">D →</button>
+ <button data-key="w" id="up">W 远</button><button data-key="s" id="down">S 近</button><button data-key=" ">跳跃　空格</button>
+</div></footer>
+<p id="controls"></p>
+<details><summary>试摆参数</summary>
+ <div class="adjust">
+ <label>山门缝隙亮度<input id="glow" type="range" min="0" max="100" value="72"><output></output></label>
+ <label>跳跃高度<input id="height" type="range" min="100" max="155" value="125"><output></output></label>
+ <label>云架行程时间（秒）<input id="duration" type="range" min="0.8" max="4" step="0.1" value="1.9"><output></output></label>
+ <button id="defaults">恢复默认</button></div>
+ <p>平地可以直达出口。只有推门才会进入幕后；调节云架后可随时返回查看。R 保留试摆参数，重新开始。</p>
+</details>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), ctx=document.querySelector('canvas').getContext('2d');
+const clamp=(x,l=0,h=1)=>Math.min(h,Math.max(l,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t*t*(3-2*t);
+const params=[...document.querySelectorAll('input')];
+function updateParams(){for(const input of params)input.nextElementSibling.value=input.value}
+params.forEach(input=>input.oninput=updateParams);updateParams();
+$('defaults').onclick=()=>{params.forEach(input=>input.value=input.defaultValue);updateParams();reset()};
+const ledges=[
+ {x:270,y:92,w:158},{x:474,y:165,w:144},{x:677,y:236,w:136},{x:880,y:303,w:156}
+];
+// 台前从台口向上场深处为 +z；山与门都在最后的幕布上。
+const curtain=336,near=curtain-42,gate=270,half=15,actorHeight=48,actorDepth=12;
+const gravity=1600,depthSpeed=170,coyote=.095;
+const held=new Set();
+let p,angle,oblique,room,slide,taken,end,transition,elapsed,queue,grace,msg,ttl;
+function reset(){
+ p={x:84,y:0,z:near,vy:0,on:0};oblique=false;angle=0;room=false;slide=0;taken=false;end=false;
+ elapsed=queue=grace=ttl=0;transition=null;held.clear();msg='';
+}
+reset();
+function atDoor(){return p.on===1&&Math.abs(p.x-gate)<=46}
+function note(s){msg=s;ttl=1.6}
+function press(k){
+ if(k==='r'){reset();return}
+ if(transition||end)return;
+ if(k==='e'){
+  if(room||atDoor()){
+   transition={t:0,enter:!room};ttl=queue=0;held.clear();p.x=gate;p.z=near;
+  }else note('站到第一朵实云上，对准山体的长方形痕迹。');
+ }else if(!room&&k==='v'){oblique=!oblique;ttl=0}
+ else if(!room&&k===' ')queue=.14;
+}
+const aliases={arrowleft:'a',arrowright:'d',arrowdown:'s',arrowup:'w'};
+function key(e){const s=e.key.toLowerCase();return aliases[s]||s}
+onkeydown=e=>{
+ const k=key(e);if(e.ctrlKey||e.altKey||e.metaKey||!['a','d','w','s',' ','v','e','r'].includes(k))return;
+ if(e.target.tagName==='INPUT'&&e.key.startsWith('Arrow'))return;
+ e.preventDefault();if(!e.repeat){held.add(k);press(k)}
+};
+onkeyup=e=>held.delete(key(e));onblur=()=>{held.clear();queue=0};
+for(const b of document.querySelectorAll('[data-key]')){
+ const k=b.dataset.key;
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.add(k);press(k)};
+ b.onlostpointercapture=()=>held.delete(k);b.oncontextmenu=e=>e.preventDefault();
+ b.onclick=e=>{if(!e.detail)press(k)};
+}
+const axis=(pos,neg)=>Number(held.has(pos))-Number(held.has(neg));
+// 幕后坐标从幕背开始量。薄片大小不变，只有投影参数传给台前。
+const rackDistance=()=>lerp(246,48,slide);
+function shadow(i){
+ const spread=i===0?0:(rackDistance()-48)/198;
+ return {scale:1+1.12*spread,blur:13*spread,solid:spread<=0};
+}
+// 虚云悬在台口上方。云架到位后，投影才收回幕布侧的跳跃层。
+function stageCloud(i){
+ const img=shadow(i),c=ledges[i];
+ if(img.solid)return {...img,...c,z:near,d:42,h:18};
+ // 虚云下缘最少 224，高于地面最高起跳时的头顶 155+48。
+ // 第一云到虚云的净纵深间距至少 164，含离台宽限仍不够跳到。
+ const bottom=224+(i-1)*51,h=18*img.scale;
+ return {...img,x:c.x,y:bottom+h,z:32+16*slide,w:c.w*img.scale,d:28,h};
+}
+function onTop(i){
+ const c=stageCloud(i);
+ return c.solid&&Math.abs(p.x-c.x)<=c.w/2+half-3&&Math.abs(p.z-c.z)<=c.d;
+}
+function step(dt){
+ elapsed+=dt;ttl-=dt;
+ if(transition){
+  transition.t+=dt;
+  if(transition.t>=.42)room=transition.enter;
+  if(transition.t>=.84){transition=null;held.clear()}
+  return;
+ }
+ if(end)return;
+ if(room){
+  const old=slide;slide=clamp(slide+axis('s','w')*dt/Number($('duration').value));
+  if(slide>.999999)slide=1;
+  if(old<1&&slide===1)note('云架已靠幕。按 E 返回山门。');
+  if(slide<1)ttl=0;
+  return;
+ }
+ angle=clamp(angle+(oblique?1:-1)*dt/.42);
+ if(!oblique)p.z=near+Math.sign(p.z-near)*Math.max(0,Math.abs(p.z-near)-dt*580);
+ if(oblique)p.z=clamp(p.z+axis('w','s')*dt*depthSpeed,18,curtain-actorDepth);
+ p.x=clamp(p.x+axis('d','a')*dt*310,40,1160);
+ if(p.on>0&&!onTop(p.on-1))p.on=-1;
+ if(p.on>=0)grace=coyote;else grace-=dt;
+ if(queue>0&&grace>0){p.vy=Math.sqrt(2*gravity*Number($('height').value));p.on=-1;grace=queue=0}
+ queue-=dt;
+ if(p.on<0){
+  const prev=p.y;
+  p.y+=p.vy*dt-.5*gravity*dt*dt;p.vy-=gravity*dt;
+  if(p.vy<=0){
+   for(let i=ledges.length-1;i>=0;i--){
+     const c=stageCloud(i);
+     if(!c.solid)continue;
+     if(prev>=c.y&&p.y<=c.y&&onTop(i)){p.y=c.y;p.vy=0;p.on=i+1;break}
+   }
+   if(p.y<=0){p.y=p.vy=p.on=0}
+  }
+ }
+ if(!taken&&onTop(3)&&Math.abs(p.x-ledges[3].x)<39&&p.y+actorHeight>ledges[3].y+12&&p.y<ledges[3].y+72){
+  taken=true;note('云上卡牌已拾取。落回地面，向右离开。')
+ }
+ if(p.x>=1100&&p.on===0){end=true;held.clear()}
+}
+// 台前与幕后采用各自的观察方向。台前正视与斜视共用平台坐标和碰撞。
+let project;
+function poly(list,color,stroke,width=1){
+ ctx.beginPath();list.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
+ if(color){ctx.fillStyle=color;ctx.fill()}
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}
+}
+function line(a,b,c,w=1){
+ ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()
+}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function label(str,x,y,size,c,align='left'){
+ ctx.font=`600 ${size}px system-ui,"Microsoft YaHei",sans-serif`;ctx.fillStyle=c;ctx.textAlign=align;ctx.fillText(str,x,y)
+}
+const plane=(l,r,f,b,y)=>[[l,f],[r,f],[r,b],[l,b]].map(([x,z])=>project(x,z,y));
+function block(l,r,f,b,y,h,front,topColor,side){
+ const low=plane(l,r,f,b,y),high=plane(l,r,f,b,h);
+ const left=low[3][0]<low[0][0];
+ poly(left?[low[0],low[3],high[3],high[0]]:[low[1],low[2],high[2],high[1]],side);
+ poly([low[0],low[1],high[1],high[0]],front);
+ poly(high,topColor);
+}
+function frontShape(points,z,c){poly(points.map(([x,y])=>project(x,z,y)),c)}
+function backdrop(){
+ rect(0,0,1200,530,'#172336');
+ for(let x=0;x<=1200;x+=60)line([x,0],[x,530],'#1b2a3e');
+ for(let y=0;y<=530;y+=60)line([0,y],[1200,y],'#1b2a3e');
+}
+function mountain(door){
+ const f=(x,y)=>project(x,curtain,y);
+ const shape=[[76,0],[133,126],[181,168],[227,271],[272,310],[323,248],[347,180],[391,137],[449,0]];
+ frontShape(shape,curtain,'#4e627c');
+ frontShape([[76,0],[133,126],[181,168],[227,271],[272,310],[222,158],[215,61],[171,0]],curtain,'#425670');
+ frontShape([[146,0],[219,125],[291,147],[337,206],[356,171],[318,118],[252,99],[203,0]],curtain,'#586f89');
+ const bottom=92,upper=196,left=233,right=307;
+ const corners=[f(left,bottom),f(right,bottom),f(right,upper),f(left,upper)];
+ poly(corners,'#253345','#27384f',2.5);
+ const panel=(x,y)=>project(left+(x-left)*Math.cos(door*1.5),curtain+(x-left)*Math.sin(door*1.5),y);
+ poly([[left,bottom],[right,bottom],[right,upper],[left,upper]].map(a=>panel(...a)),'#4e627c','#344860',1);
+ poly([[233,129],[291,147],[307,167.5],[307,114.8],[252,99],[248.5,92],[233,92]].map(a=>panel(...a)),'#586f89');
+ const pulse=Math.pow(.5+.5*Math.sin(elapsed*2.6),3);
+ ctx.save();ctx.globalAlpha=Number($('glow').value)/100*Math.min(1,(atDoor()?.83:.17)+pulse*.85);
+ ctx.shadowColor='#feba5b';ctx.shadowBlur=12;
+ line(corners[1],corners[2],'#ffd48b',2.8);line(corners[2],corners[3],'#ffcf84',1.7);ctx.restore();
+}
+function actor(){
+ block(p.x-half,p.x+half,p.z-actorDepth,p.z+actorDepth,p.y,p.y+actorHeight,'#48debe','#a0ffe7','#1ba991');
+}
+function cloud(c,t){
+ const {x,y,w,z,d,h}=c;
+ if(c.solid){
+  block(x-w/2,x+w/2,z-d,z+d,y-h,y,'#88bddf','#c4efff','#618dab');
+  line(project(x-w/2,z-d,y),project(x+w/2,z-d,y),'#d5f3ff',3);
+ }else{
+  ctx.save();ctx.globalAlpha=.38+.45*slide;
+  ctx.filter=`blur(${1+c.blur*(.92-.48*t)}px)`;
+  block(x-w/2,x+w/2,z-d,z+d,y-h,y,'#97b7df','#b7d3f2','#6f95b9');
+  ctx.restore()
+ }
+}
+function exterior(){
+ const t=ease(angle),a=-.32*t,b=.32*t,s=1-.16*t;
+ const lift=Math.max(0,p.y-342)*.98;
+ project=(x,z,y)=>[600+s*((x-600)*Math.cos(a)+(z-curtain/2)*Math.sin(a)),
+  446-69*t+lift-s*(y*Math.cos(b)+((z-near)*Math.cos(a)-(x-600)*Math.sin(a))*Math.sin(b))];
+ backdrop();
+ const stage=ledges.map((_,i)=>stageCloud(i));
+ if(t>0){
+  ctx.save();ctx.globalAlpha=t;
+  poly([[24,0],[1176,0],[1176,374],[24,374]].map(([x,h])=>project(x,curtain,h)),'#22334b','#546b85',1.5);
+  label('幕布 · 山景',...project(65,curtain,337),15,'#c8dbee');ctx.restore();
+ }
+ mountain(transition?Math.sin(transition.t*Math.PI/.84):0);
+ block(24,1176,0,curtain,-35,0,'#344860','#405673','#263b52');
+ for(let i=48;i<1176;i+=48)line(project(i,0,0),project(i,curtain,0),'#506681');
+ for(let i=0;i<=curtain;i+=48)line(project(24,i,0),project(1176,i,0),'#506681');
+ block(1100,1176,0,curtain,-7,0,'#a0dd9e','#b3edac','#79ac84');
+ line(project(24,0,0),project(1099,0,0),'#7391ac',2);
+ if(t>0){
+  ctx.save();ctx.globalAlpha=t;
+  label('台口',...project(170,0,-24),13,'#c7d9e9');
+  for(const c of stage){
+   const z=c.z;
+   poly(plane(c.x-c.w/2,c.x+c.w/2,z-c.d,z+c.d,0),'#203950ab','#7299b9');
+   ctx.setLineDash([4,7]);
+    line(project(c.x,z,0),project(c.x,z,c.y-c.h),'#a2c6df70');
+   ctx.setLineDash([]);
+  }
+   poly(plane(p.x-half,p.x+half,p.z-actorDepth,p.z+actorDepth,0),'#153f43');
+  ctx.restore()
+ }
+ for(const c of stage)cloud(c,t);
+ if(!taken){
+  const {x,z}=stage[3],y=stage[3].y+17+3*Math.sin(elapsed*2.4);
+  block(x-16,x+16,z-3,z+3,y,y+48,'#ffce64','#ffecab','#ba893e');
+ }
+ actor();
+ if(atDoor()&&!transition){
+  const [x,y]=project(gate,curtain,205);
+  rect(x-41,y-28,82,28,'#1b283b');label('E  推门',x,y-8,15,'#ffe3a5','center');
+ }
+ if(end){
+  rect(0,0,1200,530,'#0f172aae');rect(370,188,460,142,'#1e3045');
+  label(taken?'已带着云上卡牌通过雾岭':'已沿地面通过雾岭',600,246,25,'#e7f4ff','center');
+  label('按 R 重新试玩',600,292,17,'#a1e8d8','center')
+ }
+}
+function backstage(){
+ backdrop();
+ // 共杆架在独立房间中沿纵深滑动，右侧仅显示一朵云的局部投影。
+ project=(x,z,y)=>[340+.92*x+.49*(z-170),434-z*.77+.13*x-y*.82];
+ block(-250,250,0,348,-26,0,'#35475c','#3a4b62','#2a394e');
+ for(let i=-200;i<=200;i+=50)line(project(i,0,0),project(i,348,0),'#475b73');
+ for(let i=0;i<348;i+=48)line(project(-250,i,0),project(250,i,0),'#475b73');
+ for(const x of [-150,150])block(x-8,x+8,30,300,0,6,'#253445','#97adc2','#72899f');
+ const z=rackDistance();
+ block(-188,188,z-10,z+10,3,19,'#9e7549','#e0b67d','#664a34');
+ for(let i=-1;i<=1;i++){
+  const x=i*135,h=88+i*17;
+  block(x-3,x+3,z-2,z+2,19,h,'#ccac7d','#efdaae','#816d4d');
+  block(x-50,x+50,z-1,z+1,h-12,h+8,'#dbaf79','#ffe3b1','#a5764f')
+ }
+ block(193,223,z-12,z+12,0,48,'#48debe','#a0ffe7','#1ba991');
+ block(-250,250,-4,0,-6,8,'#d7dbe5','#f7f4eb','#adb9c9');
+ label('幕布侧',...project(-45,-12,-23),16,'#f4eadc');
+ label('幕后 · 薄片云架',44,53,20,'#d9e6f2');
+ label('W  远离幕布',44,87,15,'#a7bed5');label('S  靠近幕布',44,112,15,'#9fe7d8');
+ rect(734,54,416,416,'#26364b');
+ label('幕上投影  /  局部',762,98,18,'#c8dbeb');
+ rect(762,122,360,208,'#141f30');
+ ctx.save();ctx.beginPath();ctx.rect(762,122,360,208);ctx.clip();
+ const {scale,blur}=shadow(1);
+ ctx.globalAlpha=.48+.52*slide;ctx.filter=`blur(${blur}px)`;
+ rect(942-72*scale,226-10*scale,144*scale,20*scale,'#ace0ff');ctx.restore();
+ label(slide===1?'已贴近幕布':slide===0?'云架在远端':'尚未到位 · 云仍悬在台口',762,377,17,'#e3eefb');
+ rect(762,400,360,6,'#475c77');rect(762,400,360*slide,6,'#91ecd7');
+ label('远',762,439,15,'#b9cada');label('近',1122,439,15,'#b9cada','right');
+}
+function render(){
+ if(room)backstage();else exterior();
+ if(transition){
+  ctx.save();ctx.globalAlpha=clamp(1-Math.abs(transition.t-.42)/.21);rect(0,0,1200,530,'#101722');ctx.restore();
+ }
+}
+function hint(){
+ if(transition)return transition.enter?'推开山片，进入幕后……':'从原门返回……';
+ if(end)return taken?'已取牌通过。':'地面线已通过，未取牌。';
+ if(ttl>0)return msg;
+ if(room)return slide===1?'按 E 出门，查看山外的变化。':'按住 S 推动云架，观察右侧投影。W 可反向调整。';
+ if(taken)return '向右走到绿色出口。';
+ if(atDoor())return slide===1?'向右跳上下一朵云，或按 E 再次进门。':'按 E 推开面前的山片。';
+ if(p.on===1)return '沿云面靠近山体中央的长方形痕迹。';
+ if(p.on>=2)return '继续向右跳，靠近金色卡牌自动拾取。';
+ if(oblique&&Math.abs(p.z-near)>42)return '按 W 返回幕布侧，或按 V 切回正面。';
+ return slide===1?'从第一朵云起跳，逐层向右。':'上方有一张卡牌。可从第一朵实云探索，也可直接走地面。';
+}
+function text(id,s){if($(id).textContent!==s)$(id).textContent=s}
+function ui(){
+ text('mode',room?'幕后房间':oblique?'3D　台前纵深':'2D　台前正面');
+ text('view',oblique?'切回 2D　V':'切到 3D　V');$('view').disabled=room||end;
+ for(const b of document.querySelectorAll('.keys button'))b.disabled=end||(room?!['w','s'].includes(b.dataset.key):!oblique&&['w','s'].includes(b.dataset.key));
+ text('interact',room?'出门　E':'推门　E');$('interact').disabled=end;
+ text('up',room?'W 拉远':'W 远');text('down',room?'S 推近':'S 近');
+ text('score',taken?'卡牌　1 / 1':'卡牌　0 / 1');text('hint',hint());
+ text('controls',room?'按住 S 靠近幕布　·　W 远离幕布　·　E 原门返回　·　R 重来':
+ 'A / D 移动　·　空格跳跃　·　V 切换 2D / 3D　·　3D 下 W / S 调整纵深　·　E 推门　·　R 重来');
+ for(const b of document.querySelectorAll('[data-key]'))b.classList.toggle('pressed',held.has(b.dataset.key));
+}
+let last=performance.now();
+function frame(now){
+ let dt=Math.min(.06,(now-last)/1000);last=now;
+ while(dt>0){const n=Math.min(.008,dt);step(n);dt-=n}
+ render();ui();requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);
+</script>
+</html>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1350" height="680" viewBox="0 0 1350 680" font-family="Microsoft YaHei,sans-serif" fill="#223e42">
+<defs>
+<pattern id="weave" width="28" height="16" patternUnits="userSpaceOnUse"><rect width="28" height="16" fill="#e8b769"/><path d="M0 0H28M0 8H28M7 0V8M21 8V16" stroke="#b66c36" fill="none" stroke-width="2"/></pattern>
+<g id="body" stroke="#794224" stroke-width="4"><path d="M-126 0L-106 103Q0 168 106 103L126 0" fill="url(#weave)"/><path d="M-110 85Q0 149 110 85L106 103Q0 168 -106 103Z" fill="#a8542d"/><ellipse rx="126" ry="46" fill="#754328"/><ellipse rx="120" ry="40" fill="#452f28" stroke="#ffda90"/></g>
+<g id="lid" stroke="#794224" stroke-width="4"><path d="M-130 -14V0A130 46 0 0 0 130 0V-14Z" fill="#ad572c"/><ellipse cy="-14" rx="130" ry="46" fill="url(#weave)"/><ellipse cy="-14" rx="109" ry="35" stroke="#a96032" fill="none"/><path d="M-23 -13V-25Q0 -48 23 -25V-13" fill="none" stroke-width="10"/></g>
+<g id="next"><path d="M-32 0H28M10 -15L28 0 10 15" fill="none" stroke="#b84a2a" stroke-width="6" stroke-linejoin="round"/></g>
+<g id="eye"><circle r="12" fill="#a4ce70" stroke="#31533a" stroke-width="3"/><circle r="6" fill="#172f2a"/><circle cx="-2" cy="-2" r="2" fill="white"/></g>
+</defs>
+<rect width="1350" height="680" fill="#faf9f3"/>
+<text x="50" y="67" font-size="38" font-weight="bold">少女的饭篮</text><text x="310" y="65" font-size="21">白虎岭　 /　 机关 03　 ·　 M-007</text><text x="1300" y="65" text-anchor="end" font-size="21" fill="#b54b2a">方案 B　待确认</text>
+<path d="M50 96H1300M50 565H1300" stroke="#c4cfc9" stroke-width="2"/>
+<g text-anchor="middle" font-size="26" font-weight="bold">
+<text x="232" y="158">01　绕过景片，发现饭篮</text><text x="675" y="158">02　推成立体，盖仍合着</text><text x="1118" y="158">03　掀开篮盖，发现异常</text>
+<g fill="#dce4de"><ellipse cx="232" cy="465" rx="143" ry="13"/><ellipse cx="675" cy="455" rx="142" ry="35"/><ellipse cx="1118" cy="455" rx="142" ry="35"/></g>
+<g transform="translate(232 323) skewY(-12) scale(.8 1)" stroke="#794224" stroke-width="4">
+<path d="M-128 -23H128L107 133H-107Z" fill="url(#weave)"/><path d="M128 -23L138 -16 117 140 107 133Z" fill="#754328"/><path d="M-128 -23Q-110 -54 -22 -54V-64H22V-54Q110 -54 128 -23Z" fill="#e5ae59"/><path d="M-130 -23H130V-5H-130ZM-109 113H109V133H-109Z" fill="#ae502d"/>
+<path d="M-44 51Q0 -6 44 51Z" fill="#fff9df"/><path d="M-52 51H52Q40 90 0 90T-52 51" fill="#9c3929"/></g>
+<g transform="translate(675 334)"><use href="#body"/><use href="#lid"/></g>
+<g transform="translate(1118 334)">
+<use href="#body"/>
+<g transform="translate(0 -65) rotate(-8) scale(.91 1.55)"><use href="#lid"/></g>
+<path d="M-106 10L-91 -22 -59 -33 -25 -10 -28 23 -70 30Z" fill="#8999a1" stroke="#354b56" stroke-width="3"/><path d="M-106 10L-70 -2 -59 -33 -91 -22Z" fill="#c1cdd1"/><path d="M-70 -2L-28 23 -70 30Z" fill="#586b78"/>
+<path d="M-41 32L-29 7 -6 0 24 20 17 36Z" fill="#b1bfc2" stroke="#465961" stroke-width="3"/>
+<g transform="translate(52 -1)" stroke="#31533a" stroke-width="3"><path d="M-32 24Q-60 11 -31 -6Q0 -42 30 -6Q57 7 32 21Z" fill="#699846"/><ellipse rx="34" ry="24" cy="-11" fill="#a4ce70"/><use href="#eye" x="-20" y="-28"/><use href="#eye" x="20" y="-28"/><path d="M-16 -8Q0 2 16 -8M-18 10L-22 24M18 10L22 24" fill="none" stroke-linecap="round"/></g></g>
+<g fill="#b84a2a" font-size="21"><text x="451" y="302">推动</text><use href="#next" x="451" y="333"/><text x="896" y="302">开盖</text><use href="#next" x="896" y="333"/></g>
+<g font-size="20" fill="#326760"><text x="232" y="533">侧看只有一层薄片</text><text x="675" y="533">篮身有了纵深，可以开盖</text><text x="1118" y="533">篮里藏着石头和青蛙</text></g></g>
+<text x="50" y="625" font-size="22" font-weight="bold">少女区动线</text><text x="230" y="625" font-size="22">旋山入幕　 →　 自然绕行　 →　 少女身旁的饭篮　 →　 老妇区</text>
+</svg>

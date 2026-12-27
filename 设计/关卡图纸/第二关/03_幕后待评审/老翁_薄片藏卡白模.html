@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白虎岭 · 老翁背后的卡牌</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:4vh 4vw;max-width:1320px;background:#10151e;color:#edf3fa;font:15px/1.6 system-ui,sans-serif}
+header,footer,.row,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header{margin-bottom:20px}
+h1{font-size:clamp(19px,3vw,28px);margin:0;font-weight:650}small{color:#8ea4bc;font:600 12px monospace;letter-spacing:2px}
+.spacer{margin-right:auto}button{border:1px solid #435268;border-radius:7px;padding:10px 17px;color:inherit;background:#202c3c;cursor:pointer;font:inherit;touch-action:none;user-select:none}
+button:active,button.on{background:#475a72}#view{background:#96ebce;color:#112e29;border-color:transparent;font-weight:bold}
+main{background:#1a2331;border:1px solid #334155;border-radius:12px;overflow:hidden}
+canvas{display:block;width:100%}.row{padding:12px 20px;background:#202c3c}#mode{color:#96ebce;font-weight:650}#result{color:#ffd469}
+footer{margin:16px 0;color:#b5c5d9}.legend{gap:18px}.legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;background:var(--c);margin-right:7px}
+#pad{display:flex;gap:6px}#pad button{padding:7px 15px;font-weight:bold}p{color:#95a8bf;margin:8px 0}details{border-top:1px solid #303d50;padding:12px 0;color:#b5c5d9}summary{cursor:pointer}
+label{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;margin-right:20px}input{accent-color:#96ebce;width:124px}output{min-width:32px}
+@media(max-width:650px){body{padding:12px;font-size:13px}header>div{width:100%}.row{padding:10px;gap:7px}#hint{order:3;width:100%}button{padding:8px 12px}}
+</style>
+<header><div class="spacer"><small>L02　/　白虎岭　·　空间白模</small><h1>老翁背后的卡牌</h1></div>
+<button id="view">切到 3D　V</button><button id="reset">重来　R</button></header>
+<main>
+<canvas width="1200" height="540" aria-label="老翁挡路与绕行拾卡试玩"></canvas>
+<div class="row"><span id="mode"></span><span id="hint" class="spacer"></span><strong id="result" aria-live="polite"></strong></div>
+</main>
+<footer><div class="legend spacer"><span style="--c:#50d9ce">悟空</span><span style="--c:#bc97f7">老翁薄片</span><span style="--c:#ffcf59">唐僧的信任</span><span style="--c:#96ebce">出口</span></div>
+<div id="pad"><button data-key="a">A ←</button><button data-key="w">W 远</button><button data-key="s">S 近</button><button data-key="d">D →</button></div></footer>
+<p>A / D 左右走　·　3D 下 W 往幕后走，S 回幕前　·　V 切换视角　·　靠近自动拾取　·　也可按住上方方向按钮</p>
+<details><summary>试摆参数</summary>
+<p>调整后按 R 保留参数重试。拾取范围仅在 3D 中显示，虚线表示悟空中心可触发的范围。</p>
+<label>卡片纵深<input id="depth" type="range" min="110" max="190" value="142"><output></output></label>
+<label>拾取半径<input id="radius" type="range" min="26" max="100" value="80"><output></output></label>
+<label>斜视角<input id="yaw" type="range" min="30" max="56" value="46"><output></output></label>
+<label><input id="range" type="checkbox" style="width:auto">显示范围</label><button id="defaults">恢复默认</button>
+</details>
+<script>
+const $=id=>document.getElementById(id),g=document.querySelector('canvas').getContext('2d');
+const held=new Set(),settings=['depth','radius','yaw'].map($);
+function values(){for(const s of settings)s.nextElementSibling.value=s.value+(s.id==='yaw'?'°':'')}
+settings.forEach(s=>s.oninput=values);values();
+const wall={l:-72,r:72,f:36,b:44,h:152}, half=18, cardX=-37;
+let x,z,three,blend,taken,done,notice,until;
+function reset(){held.clear();x=-330;z=40;three=false;blend=0;taken=false;done=false;notice='';until=0}
+function toggle(){
+ if(done)return;
+ if(three&&Math.abs(x)<wall.r+half){notice='先走出紫色薄片的左右边缘，再切回 2D。';until=performance.now()+1800;return}
+ three=!three;until=0;
+}
+$('view').onclick=toggle;$('reset').onclick=reset;
+$('defaults').onclick=()=>{settings.forEach(s=>s.value=s.defaultValue);$('range').checked=false;values();reset()};
+const aliases={arrowleft:'a',arrowright:'d',arrowup:'w',arrowdown:'s'};
+function key(e){const k=e.key.toLowerCase();return aliases[k]||k}
+onkeydown=e=>{
+ const k=key(e);if(!['a','d','w','s','v','r'].includes(k)||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.target.tagName==='INPUT'&&e.key.startsWith('Arrow'))return;
+ e.preventDefault();if(e.repeat)return;
+ if(k==='v')toggle();else if(k==='r')reset();else held.add(k)
+};
+onkeyup=e=>held.delete(key(e));onblur=()=>held.clear();
+for(const b of document.querySelectorAll('[data-key]')){
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.add(b.dataset.key)};
+ b.onlostpointercapture=()=>held.delete(b.dataset.key);
+ b.oncontextmenu=e=>e.preventDefault();
+}
+const clamp=(v,l,r)=>Math.max(l,Math.min(r,v));
+function move(dt){
+ const sign=three?1:-1;
+ blend=clamp(blend+sign*dt/.43,0,1);
+ if(blend!==Number(three)||done)return;
+ if(!three)z=40;
+ const dx=Number(held.has('d'))-Number(held.has('a')),dz=three?Number(held.has('w'))-Number(held.has('s')):0;
+ const step=205*dt/Math.max(1,Math.hypot(dx,dz));
+ const nx=clamp(x+dx*step,-432,432),nz=clamp(z+dz*step,half,250-half);
+ // The front gap is too narrow for the player. In 2D the entire silhouette blocks travel.
+ if(Math.abs(nx)>=wall.r+half||(three&&z>=wall.b+half))x=nx;
+ else x=Math.sign(x)*(wall.r+half);
+ if(Math.abs(x)>=wall.r+half||nz>=wall.b+half)z=nz;
+ if(three&&!taken&&Math.hypot(x-cardX,z-Number($('depth').value))<=Number($('radius').value)){
+   taken=true;until=0;
+ }
+ if(x>=390)done=true;
+}
+let project;
+function poly(points,fill,stroke){
+ g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();
+ if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.stroke()}
+}
+function ground(l,r,f,b,h=0){return [[l,f],[r,f],[r,b],[l,b]].map(([a,d])=>project(a,d,h))}
+function box(l,r,f,b,base,h,front,top,side){
+ const low=ground(l,r,f,b,base),high=ground(l,r,f,b,h);
+ poly([low[0],low[3],high[3],high[0]],side);
+ poly([low[0],low[1],high[1],high[0]],front);poly(high,top);
+}
+function line(a,b,c){g.strokeStyle=c;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+function draw(){
+ const t=blend*blend*(3-2*blend),a=t*Number($('yaw').value)*Math.PI/180,e=t*.5;
+ const ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(e),se=Math.sin(e),scale=1.14-.15*t;
+ project=(u,d,h=0)=>[600+scale*(u*ca-(d-125)*sa),395-83*t-scale*((u*sa+(d-125)*ca)*se+h*ce)];
+ g.fillStyle='#161f2c';g.fillRect(0,0,1200,540);
+ box(-450,450,0,250,-34,0,'#36485e','#455970','#2f3c50');
+ for(let i=-400;i<=400;i+=50)line(project(i,0),project(i,250),'#53677e');
+ for(let i=0;i<=250;i+=50)line(project(-450,i),project(450,i),'#53677e');
+ poly(ground(390,450,0,250),'#5c998e');
+ box(390,450,0,250,-5,0,'#96ebce','#96ebce','#79b9ab');
+ const depth=Number($('depth').value);
+ if(!taken&&$('range').checked&&blend===1){
+  g.save();g.setLineDash([6,5]);const r=Number($('radius').value);
+  poly(Array.from({length:80},(_,i)=>project(cardX+r*Math.cos(i*Math.PI/40),depth+r*Math.sin(i*Math.PI/40))),null,'#ffcf59');g.restore();
+ }
+ const player=()=>box(x-half,x+half,z-half,z+half,0,62,'#50d9ce','#96f7eb','#299d9b');
+ const card=()=>{if(!taken)box(cardX-19,cardX+19,depth-3,depth+3,12,70,'#ffcf59','#ffe59a','#d59327')};
+ const sheet=()=>box(wall.l,wall.r,wall.f,wall.b,0,wall.h,'#bc97f7','#e0ccff','#8561be');
+ // At the front view the card stays in the scene; the opaque sheet hides it.
+ const behind=z>=wall.b+half||x>=wall.r+half;
+ if(behind){if(z>depth){player();card()}else{card();player()}}else card();
+ sheet();if(!behind)player();
+ if(behind&&t>0){
+  // Only the player gets an outline through the sheet, never the hidden card.
+  g.save();g.globalAlpha=.55*t;g.setLineDash([5,4]);g.lineWidth=2;
+  poly([project(x-half,z-half),project(x+half,z-half),project(x+half,z-half,62),project(x-half,z-half,62)],null,'#adfff5');g.restore();
+ }
+}
+function text(id,v){if($(id).textContent!==v)$(id).textContent=v}
+function ui(now){
+ text('view',three?'切回 2D　V':'切到 3D　V');
+ text('mode',three?'3D　幕后':'2D　正面');
+ text('result',taken?'已获得 · 唐僧的信任':'卡牌　0 / 1');
+ text('hint',done?(taken?'已携卡通过。按 R 可重新体验。':'已绕过卡牌抵达出口。按 R 重试。'):
+ now<until?notice:!three?(x<=-90?(x>=-92?'前路被挡住了，按 V 换个角度。':'向右走，到达浅绿色出口。'):'沿路向右到达出口。'):
+ x<=-90&&z<62?'按 W 向远处移动，绕到薄片背后。':x>=90?'继续向右，或按 V 切回正面。':'按 D 向右绕过薄片。');
+ for(const b of document.querySelectorAll('[data-key]'))b.classList.toggle('on',held.has(b.dataset.key))
+}
+reset();let last=performance.now();
+function frame(now){move(Math.min(.04,(now-last)/1000));last=now;draw();ui(now);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</html>

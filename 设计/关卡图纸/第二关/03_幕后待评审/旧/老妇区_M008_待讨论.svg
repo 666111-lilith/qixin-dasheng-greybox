@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660" font-family="Microsoft YaHei,sans-serif">
+<rect width="1280" height="660" fill="#faf8f1"/><g fill="#263e40"><text x="48" y="55" font-size="32" font-weight="bold">老妇区 · 杖中藏骨</text><text x="48" y="87" font-size="16" fill="#75827b">白虎岭幕后　/　机关提案　04　/　M-008　/　待确认</text></g>
+<path d="M42 106H1238M42 558H1238" stroke="#cbd1c9" stroke-width="2"/>
+<g font-family="Microsoft YaHei,sans-serif" text-anchor="middle">
+<text x="225" y="150" font-size="21" font-weight="bold" fill="#263e40">01　台前留下的姿态</text>
+<text x="643" y="150" font-size="21" font-weight="bold" fill="#263e40">02　幕后俯视 · 抽出再横移</text>
+<text x="1050" y="150" font-size="21" font-weight="bold" fill="#263e40">03　幕背核对 · 两个影子</text>
+
+<defs>
+<g id="woman" stroke="#51281c" stroke-width="3" stroke-linejoin="round">
+<path fill="#933d27" d="M-68 -22Q-15 -43 44 -18L101 -32L112 9L52 18L-56 15Z"/><path fill="#225854" d="M33 -21L104 -35L119 12L46 16Z"/>
+<path fill="#ebbb83" d="M-105 -37Q-77 -61 -60 -33L-66 -9L-79 -4L-82 3L-88 -4L-108 -7Z"/>
+<g fill="#545451"><circle cx="-117" cy="-40" r="14"/><path d="M-106 -4Q-134 -43 -89 -50L-63 -38L-89 -32L-97 -9Z"/></g>
+<path fill="none" d="M-87 -19l7 -3M-88 -12l6 -1M-114 -20l15 -17M-109 -14l16 -19"/>
+<path fill="#b05432" d="M-49 -20L0 -7L-28 22L-52 12L-29 0Z"/><circle cx="-43" cy="-13" r="6" fill="#efb558"/>
+<path stroke="#ebb350" d="M46 -21L56 15M94 -30L106 13"/>
+</g>
+<path id="stick" d="M-129 0Q-133 -23 -110 -23Q-94 -23 -94 0L117 0" stroke="#623520" stroke-width="24" fill="none" stroke-linecap="round"/>
+<path id="bone" d="M-41 -4Q-55 -17 -57 -6L-54 0Q-60 17 -41 4H41Q58 18 54 0Q60 -16 41 -4Z" fill="#fffbde" stroke="#263e40" stroke-width="3"/>
+</defs>
+<path d="M426 190V523M854 190V523" stroke="#dad8c8"/>
+<g transform="translate(221 306)"><use href="#woman"/><use href="#stick" y="65"/></g>
+<g transform="translate(640 298)">
+<path d="M-175 -84H175" stroke="#47635d" stroke-width="5"/>
+<text y="-95" font-size="16" fill="#47635d">幕布</text>
+<use href="#stick" y="-40"/><use href="#bone"/>
+<path d="M0 22V100H116" stroke="#0c8277" stroke-width="5" fill="none"/>
+<path d="M-9 56L0 70L9 56M103 91L117 100L103 109" stroke="#0c8277" stroke-width="5" fill="none"/>
+<text x="-78" y="65" font-size="17" fill="#0c8277">① 向后抽</text>
+<text x="55" y="135" font-size="17" fill="#0c8277">② 向右滑</text></g>
+<g transform="translate(993 306)"><use href="#woman"/><use href="#stick" y="65"/><use href="#bone" x="170" y="65"/></g>
+<g font-size="17" fill="#47635d"><text x="220" y="496">老妇倒地，手边落着一根拐杖</text><text x="640" y="496">骨片卡在杖背的折角滑槽里</text><text x="1060" y="496">白骨从杖身右端露出</text></g></g>
+<text x="48" y="610" font-size="20" fill="#263e40">少女饭篮　 →　 绕到杖背　 →　 抽出骨片　 →　 横移到杖影外　 →　 前往老翁区</text></svg>

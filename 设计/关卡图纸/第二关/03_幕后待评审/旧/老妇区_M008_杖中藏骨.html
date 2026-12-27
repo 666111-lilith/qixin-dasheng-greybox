@@ -1,0 +1,34 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>白虎岭 · 杖中藏骨</title>
+<style>body{margin:4vh auto;max-width:820px;background:#faf6e9;color:#284346;font:16px/1.6 Microsoft Yahei,sans-serif;padding:0 3%}svg{width:100%;max-height:64vh;touch-action:none}button{background:#195951;color:white;border:none;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer}button:disabled{opacity:.4}#piece{cursor:grab}h2{margin:0}p{margin:8px 0}</style>
+<h2>杖中藏骨　·　老妇区</h2><p>拖动下方的白骨，观察上方的幕影。也可以用方向键 ↓ → 操作。</p>
+<svg viewBox="0 0 620 446" xmlns="http://www.w3.org/2000/svg"><defs>
+<g id="woman" stroke="#51281c" stroke-width="3" stroke-linejoin="round">
+<path fill="#933d27" d="M-68 -22Q-15 -43 44 -18L101 -32L112 9L52 18L-56 15Z"/><path fill="#225854" d="M33 -21L104 -35L119 12L46 16Z"/>
+<path fill="#ebbb83" d="M-105 -37Q-77 -61 -60 -33L-66 -9L-79 -4L-82 3L-88 -4L-108 -7Z"/>
+<g fill="#545451"><circle cx="-117" cy="-40" r="14"/><path d="M-106 -4Q-134 -43 -89 -50L-63 -38L-89 -32L-97 -9Z"/></g>
+<path fill="none" d="M-87 -19l7 -3M-88 -12l6 -1M-114 -20l15 -17M-109 -14l16 -19"/>
+<path fill="#b05432" d="M-49 -20L0 -7L-28 22L-52 12L-29 0Z"/><circle cx="-43" cy="-13" r="6" fill="#efb558"/>
+<path stroke="#ebb350" d="M46 -21L56 15M94 -30L106 13"/>
+</g>
+<path id="stick" d="M-129 0Q-133 -23 -110 -23Q-94 -23 -94 0L117 0" stroke="#623520" stroke-width="24" fill="none" stroke-linecap="round"/>
+<path id="bone" d="M-41 -4Q-55 -17 -57 -6L-54 0Q-60 17 -41 4H41Q58 18 54 0Q60 -16 41 -4Z" fill="#fffbde" stroke="#263e40" stroke-width="3"/>
+</defs>
+<rect width="620" height="200" rx="12" fill="#f4dfaf"/><text x="20" y="32">幕背所见</text>
+<use href="#woman" x="215" y="103"/><g transform="translate(215 155)"><use id="projection" href="#bone"/><use href="#stick"/></g>
+<text x="20" y="244">幕后俯视</text><path d="M90 260H540" stroke="#577471" stroke-width="4"/>
+<use href="#stick" x="215" y="304"/><path d="M215 332V405H425" stroke="#c7c0ab" stroke-width="15" fill="none" stroke-linecap="round"/>
+<g id="piece"><rect x="-62" y="-23" width="124" height="46" fill="transparent"/><use href="#bone"/></g></svg>
+<p id="msg"></p><button id="pull">向后抽 ↓</button> <button id="shift">向右滑 →</button> <button onclick="show(0)">复位</button>
+<script>
+let q=0,drag=false,board=document.querySelector('svg')
+function show(n){q=Math.max(0,Math.min(283,n));let x=Math.max(0,q-73)
+piece.setAttribute('transform','translate('+(215+x)+' '+(332+Math.min(q,73))+')')
+projection.setAttribute('x',x)
+pull.disabled=q>=73;shift.disabled=q<73||q===283
+msg.textContent=q<73?'两片重合，幕上只有一根杖。':x<71?'骨片已抽出，杖影仍挡着它。':x<187?'杖端露出了一截白骨。':'两道轮廓分开了，幕上能看见整块白骨。'}
+pull.onclick=()=>show(73);shift.onclick=()=>show(283)
+onkeydown=e=>{if(e.key==='ArrowDown')pull.click();if(e.key==='ArrowRight')shift.click();if(e.key==='r')show(0)}
+piece.onpointerdown=e=>{piece.setPointerCapture(e.pointerId);drag=true}
+piece.onlostpointercapture=()=>drag=false
+piece.onpointermove=e=>{if(!drag)return;let a=new DOMPoint(e.clientX,e.clientY).matrixTransform(board.getScreenCTM().inverse());show(q<73?Math.min(73,a.y-332):73+Math.max(0,a.x-215))}
+show(0)</script>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>松林坡 · 2D 镜头试验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eaf3ef;background:#12232b;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{width:min(96%,1344px);margin:18px auto}header,nav,.options{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:21px;margin:0}small{font-size:14px;color:#b3c6ca}nav{margin:14px 0}
+button{cursor:pointer;padding:8px 16px;border:1px solid #56707b;color:inherit;font:inherit;background:transparent;border-radius:6px}
+button[aria-pressed=true]{background:#96ded0;color:#0b3036;border-color:#96ded0}
+button:focus-visible{outline:2px solid orange}img{width:100%;max-height:70vh;aspect-ratio:16/9;object-fit:contain;display:block;background:#0f1b22}
+footer{margin:10px 0;color:#c9dada}b{color:#ffba78} @media(max-width:740px){button{padding:5px 9px;font-size:14px}.options{gap:5px}}
+</style>
+<main>
+ <header><h1>松林坡　/　悟空在画面里有多大？</h1><small>Unity 玩家镜头 · 16:9 · 身高固定 1.48 U</small></header>
+ <nav>
+   <div class="options" id="sizes" aria-label="镜头半高">
+    <button>1　原值 14.5%</button><button>2　近 16.4%</button><button>3　远 12.3%</button>
+   </div>
+   <div class="options" id="spots" aria-label="观察位置">
+    <button>藤蔓前</button><button>1 号台</button><button>跳向 2 号台</button>
+   </div>
+ </nav>
+ <img alt="" id="shot">
+ <footer><b id="summary" aria-live="polite"></b>　<span id="prompt"></span></footer>
+ <small>按 1 / 2 / 3 切换远近，← / → 切换站位。百分比按身体高度计算，不含金箍棒。三档均为试值。</small>
+</main>
+<script>
+const sizes=[...document.querySelectorAll('#sizes button')],spots=[...document.querySelectorAll('#spots button')];
+const names=['start','ledge','jump'], values=[5.1,4.5,6];
+const prompts=['能看清藤蔓和悟空的动作吗？','起跳前，能否看清 2、3 号台的边和山顶石头？','空中能看清悟空的脚和下一处落点吗？'];
+let zoom=0, spot=1;
+function show(z,s){
+ zoom=z; spot=s;
+ sizes.forEach((button,i)=>button.setAttribute('aria-pressed',i===zoom));
+ spots.forEach((button,i)=>button.setAttribute('aria-pressed',i===spot));
+ const shot=document.getElementById('shot');
+ shot.src=`${names[spot]}-${zoom+1}.png`;
+ shot.alt=spots[spot].textContent+' · '+sizes[zoom].textContent;
+ document.getElementById('summary').textContent=`半高 ${values[zoom].toFixed(2)} U　·　画面宽 ${(values[zoom]*32/9).toFixed(2)} U`;
+ document.getElementById('prompt').textContent=prompts[spot];
+}
+sizes.forEach((b,i)=>b.onclick=()=>show(i,spot));
+spots.forEach((b,i)=>b.onclick=()=>show(zoom,i));
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.altKey||e.ctrlKey)return;
+ if(['1','2','3'].includes(e.key))show(Number(e.key)-1,spot);
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')show(zoom,(spot+(e.key==='ArrowLeft'?2:1))%3);
+});
+show(zoom,spot);
+</script>
+</html>

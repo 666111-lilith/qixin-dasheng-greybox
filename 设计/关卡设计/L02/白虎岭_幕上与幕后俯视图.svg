@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1440" viewBox="0 0 1920 1440" lang="zh">
+ <title>白虎岭｜幕上地面、幕布与幕后房间俯视图</title>
+ <desc>上图按关卡地标示意，中峰和雾岭有穿幕入口。下图按松林坡手调地面等比试排，幕布紧贴地面后沿。高台深度为建议，尚未修改 Unity。</desc>
+ <defs>
+  <style>
+   text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#19394a;font-size:21px}
+   .head{font-weight:700;font-size:42px}.section{font-size:27px;font-weight:700}
+   .b{font-weight:700}.sm{font-size:18px}.xs{font-size:16px}.note{fill:#536d79}
+   .room{fill:#6e4c99}.path{fill:#006d70}.hot{fill:#b94b21}.white{fill:white}
+   .mid{text-anchor:middle}.end{text-anchor:end}
+   .num{font-family:Consolas,monospace;font-size:19px}
+   .ground{fill:#dcf2e9;stroke:#479886;stroke-width:2}
+   .back{fill:#f0ebf7;stroke:#8963b0;stroke-dasharray:8 5;stroke-width:2}
+   .cloth{stroke:#243849;stroke-width:9;fill:none}
+   .dim{stroke:#748d96;stroke-width:1.6;fill:none}
+   .three{stroke:#007a80;stroke-width:5;fill:none;stroke-linejoin:round;marker-end:url(#teal)}
+   .two{stroke:#d55b25;stroke-width:4;stroke-dasharray:10 6;fill:none;marker-end:url(#orange)}
+   .portal{stroke:#8052aa;stroke-width:5;fill:none;marker-end:url(#purple)}
+  </style>
+  <pattern id="grid" x="420" y="1130" width="51" height="51" patternUnits="userSpaceOnUse">
+   <path d="M0 51V0H51" fill="none" stroke="#84b3ad" stroke-width="1.6" opacity=".46"/>
+  </pattern>
+  <marker id="teal" viewBox="0 0 12 12" markerWidth="5" markerHeight="5" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#007a80"/></marker>
+  <marker id="orange" viewBox="0 0 12 12" markerWidth="5" markerHeight="5" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#d55b25"/></marker>
+  <marker id="purple" viewBox="0 0 12 12" markerWidth="4.5" markerHeight="4.5" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#8052aa"/></marker>
+ </defs>
+ <rect width="1920" height="1440" fill="#f4f6f3"/>
+ <rect width="1920" height="103" fill="#183848"/>
+ <text x="53" y="65" class="white head">白虎岭　幕上地面、幕布与幕后</text>
+ <text x="1868" y="44" class="white end b">L02　/　Unity 白模空间评审</text>
+ <text x="1868" y="76" class="end sm" style="fill:#c0d9dc">俯视 X–Z 平面　·　图上为 +Z　·　图右为 +X　·　2026.12.27</text>
+
+ <!-- 01. Route topology. Distances here are intentionally schematic. -->
+ <rect x="32" y="122" width="1856" height="446" rx="16" fill="white" stroke="#d5dfdf"/>
+ <text x="60" y="164" class="section">01　全关空间对位</text>
+ <text x="355" y="163" class="sm note">按原图地标排列，横向距离未定。紫色箭头标出穿幕入口。</text>
+ <text x="1856" y="163" class="end sm note">中峰与雾岭各有一间独立的幕后房间</text>
+ <text x="64" y="240" class="b room">幕后</text>
+ <text x="64" y="267" class="sm room">独立房间</text>
+ <rect x="208" y="190" width="314" height="161" rx="10" class="back"/>
+ <text x="365" y="224" class="mid room b">中峰 · NPC 教学房</text>
+ <text x="365" y="254" class="mid room sm">交谈学会 E 切维</text>
+ <path d="M329 351V277" class="portal"/>
+ <path d="M401 351V277" class="portal"/>
+ <path d="M345 351L385 298" stroke="#376073" stroke-width="10" stroke-linecap="round"/>
+ <circle cx="365" cy="324" r="5" fill="white"/>
+ <rect x="1003" y="190" width="350" height="161" rx="10" class="back"/>
+ <text x="1178" y="224" class="mid room b">雾岭 · 调云房</text>
+ <text x="1178" y="254" class="mid room sm">固定灯　／　三片云共用一副云架</text>
+ <path d="M1100 371V268" class="portal"/>
+ <path d="M1150 272V362M1220 272V362M1290 272V362" fill="none" stroke="#9772b2" stroke-width="2.5" stroke-dasharray="4 5"/>
+ <text x="751" y="232" class="mid note">幕后房间按各自入口对位</text>
+ <text x="751" y="263" class="mid sm note">入室后，E 仍只切换房间内的维度</text>
+ <text x="64" y="358" class="b">幕布</text>
+ <text x="1454" y="252" class="room b">仅通过入口进出</text>
+ <text x="1454" y="282" class="sm note">中峰穿山缝　／　雾岭推暗门</text>
+ <rect x="208" y="351" width="1352" height="142" rx="5" class="ground"/>
+ <rect x="540" y="351" width="278" height="142" fill="#c0e7dc" stroke="#007a80" stroke-width="2.5" stroke-dasharray="7 4"/>
+ <path class="cloth" d="M208 351H317M413 351H1077M1123 351H1560"/>
+ <path d="M317 351H413M1077 351H1123" stroke="#8863aa" stroke-width="3" stroke-dasharray="4 6"/>
+ <text x="751" y="329" class="mid b">幕布紧贴地面后沿</text>
+ <text x="64" y="406" class="b path">幕上</text>
+ <text x="64" y="435" class="sm path">共用地面</text>
+ <g class="mid">
+  <text x="365" y="389" class="b">少女 · 中峰</text>
+  <text x="679" y="389" class="b path">松林坡</text>
+  <text x="910" y="389" class="b">溪口 · 老妇</text>
+  <text x="1207" y="389" class="b">雾岭</text>
+  <text x="1458" y="389" class="b">老翁 · 时停</text>
+  <text x="365" y="476" class="sm">穿山缝入室　／　从篮口入篮</text>
+  <text x="679" y="476" class="sm path b">藤蔓与山体　见下图</text>
+  <text x="910" y="476" class="sm">翻桥过溪</text>
+  <text x="1207" y="476" class="sm">地面直通　／　云路可选</text>
+  <text x="1458" y="476" class="sm">获卡后长跳</text>
+ </g>
+ <rect x="850" y="399" width="40" height="46" rx="3" fill="#9fd0de"/>
+ <path d="M842 408H898M842 434H898" stroke="#926c47" stroke-width="4"/>
+ <path d="M240 421H1537" class="three"/>
+ <circle cx="257" cy="421" r="9" fill="#007a80" stroke="white" stroke-width="3"/>
+ <g fill="#fff" stroke="#9474b8" stroke-width="2">
+  <ellipse cx="1100" cy="361" rx="23" ry="9"/><ellipse cx="1150" cy="361" rx="21" ry="9"/>
+  <ellipse cx="1220" cy="361" rx="21" ry="9"/><ellipse cx="1290" cy="361" rx="21" ry="9"/>
+ </g>
+ <rect x="1670" y="351" width="188" height="142" rx="6" class="ground"/>
+ <text x="1764" y="389" class="mid b">白骨精老巢</text>
+ <text x="1764" y="465" class="mid sm">战前重试点</text>
+ <path d="M1549 421Q1612 351 1713 421" fill="none" stroke="#007a80" stroke-width="4" stroke-dasharray="6 6" marker-end="url(#teal)"/>
+ <text x="1615" y="463" class="mid sm note">悬崖</text>
+ <text x="208" y="537" class="note">按 E：在当前空间内切换 2D / 3D。　　进幕后：通过指定入口。　　进饭篮：从篮口进入独立的三层空间。</text>
+ <text x="1858" y="537" class="end sm note">青色箭头表示沿关卡前进的方向</text>
+
+ <!-- 02. Plan group before translation: X = 420 + 34x, Y = 1130 - 34z. -->
+ <rect x="32" y="589" width="1856" height="817" rx="16" fill="white" stroke="#d5dfdf"/>
+ <text x="60" y="635" class="section">02　松林坡 · 切维前后共用一块地面</text>
+ <text x="1856" y="634" class="end note sm">按手调主路等比试排　/　每格 1.5 m，等于悟空身高　/　Y 高度垂直于纸面</text>
+ <rect x="216" y="668" width="1292" height="108.345" fill="#f0ebf7"/>
+ <text x="243" y="704" class="room b">幕后方向　+Z ↑</text>
+ <text x="243" y="738" class="sm room">松林坡这一段没有穿幕入口</text>
+ <text x="1468" y="718" class="room end">教学房在左侧中峰后方　·　调云房在右侧雾岭后方</text>
+ <g transform="translate(0 -206)">
+ <rect x="216" y="982.345" width="1292" height="295.31" fill="#dcf2e9"/>
+ <rect x="216" y="982.345" width="1292" height="295.31" fill="url(#grid)"/>
+ <path class="dim" d="M146 982.345H210M169 982.345V1277.655M146 1277.655H210"/>
+ <g class="end">
+  <text x="145" y="948" class="b">幕布</text>
+  <text x="145" y="985" class="num">Z +4.34</text>
+  <text x="145" y="1103" class="path b">主路纵深</text>
+  <text x="145" y="1136" class="path b">8.69 m</text>
+  <text x="145" y="1284" class="num">Z −4.34</text>
+ </g>
+ <path d="M216 982.345H1508V1277.655H216Z" fill="none" stroke="#479886" stroke-width="2.5"/>
+ <text x="241" y="1022" class="b path">幕上 3D　地面范围</text>
+ <text x="241" y="1052" class="sm path">X −6 至 32　／　Z ±4.34</text>
+ <path d="M216 1130H1508" stroke="#739c9c" stroke-width="1.4" stroke-dasharray="5 6"/>
+ <text x="230" y="1120" class="num note">Z 0</text>
+ <!-- Platform footprints; their elevation is stated separately. -->
+ <g stroke="#385975" stroke-width="2">
+  <rect x="828" y="1156.52" width="156.4" height="121.135" fill="#bdd3e1"/>
+  <rect x="828" y="1074.24" width="156.4" height="81.6" fill="#93b9ce"/>
+  <path d="M984.4 1017H1086.4" stroke="#385975" stroke-width="5"/>
+  <rect x="1086.4" y="982.345" width="149.6" height="61.2" fill="#466e90"/>
+ </g>
+ <g class="mid">
+  <text x="1035" y="1009" class="sm b">2 号薄片</text><text x="1035" y="1041" class="num">Y 4.20</text>
+  <text x="1161" y="1010" class="white b">3 号</text><text x="1161" y="1034" class="white num">Y 5.60</text>
+  <text x="940" y="1100" class="b">1 号</text><text x="940" y="1144" class="num">2.80</text>
+  <text x="944" y="1204" class="b">0 号</text><text x="944" y="1232" class="num">1.35</text>
+  <text x="906" y="1264" class="sm">仅 3D 出现</text>
+ </g>
+ <path d="M216 982.345H1508" class="cloth"/>
+ <text x="1365" y="1023" class="mid b note">后沿与幕布重合</text>
+ <rect x="508.4" y="1210.24" width="122.4" height="9.52" fill="#21675a" stroke="#185146"/>
+ <rect x="630.8" y="1107.9" width="122.4" height="9.52" fill="#21675a" stroke="#185146"/>
+ <text x="569" y="1250" class="mid sm path b">V01　前层</text>
+ <text x="692" y="1093" class="mid sm path b">V02　后层</text>
+ <path d="M420 1130H483" class="two"/>
+ <circle cx="420" cy="1130" r="11" fill="#e77536" stroke="white" stroke-width="3"/>
+ <text x="414" y="1101" class="mid sm hot b">悟空</text>
+ <circle cx="498" cy="1130" r="13" stroke="white" stroke-width="2" fill="#be5228"/>
+ <text x="498" y="1136" class="mid white xs b">E</text>
+ <path d="M498 1144V1168H795V1206H878V1132" class="three"/>
+ <text x="584" y="1196" class="sm path b">3D　从两层之间穿过</text>
+ <text x="538" y="1153" class="sm hot b">2D　正面受阻</text>
+ <circle cx="878" cy="1115" r="13" stroke="white" stroke-width="2" fill="#be5228"/>
+ <text x="878" y="1121" class="mid white xs b">E</text>
+ <path d="M894 1115H1150" class="two"/>
+ <path d="M1035 1045V1104M1161 1045V1100" stroke="#68869a" stroke-width="2" stroke-dasharray="4 5"/>
+ <rect x="1000" y="1052" width="266" height="31" rx="4" fill="#dcf2e9"/>
+ <text x="1134" y="1076" class="mid hot b">2D　按投影跳 1 → 2 → 3</text>
+ <circle cx="1035" cy="1115" r="7" fill="#d55b25" stroke="white" stroke-width="2"/>
+ <circle cx="1161" cy="1115" r="13" stroke="white" stroke-width="2" fill="#be5228"/>
+ <text x="1161" y="1121" class="mid white xs b">E</text>
+ <text x="1086" y="1159" class="mid sm hot">保留切换时的 Z</text>
+ <path d="M1178 1115H1432" class="three"/>
+ <text x="1326" y="1094" class="mid sm path b">3D　落到台前，往溪口</text>
+ <text x="1244" y="1209" class="mid sm note">灰虚线对齐平台和投影的 X 位置</text>
+ <text x="1244" y="1241" class="mid sm note">跳上投影时，悟空仍在平台前方</text>
+ <path d="M216 1293V1316M216 1305H1508M1508 1293V1316M420 1296V1316M828 1296V1316M1236 1296V1316M1372 1296V1316" class="dim"/>
+ <g class="mid num">
+  <text x="216" y="1342" class="num">−6</text><text x="420" y="1342" class="num">0</text>
+  <text x="828" y="1342" class="num">12</text><text x="1236" y="1342" class="num">24</text>
+  <text x="1372" y="1342" class="num">28</text><text x="1508" y="1342" class="num">32</text>
+ </g>
+ <text x="216" y="1380" class="note sm">台口侧　/　2D 镜头从图下向上看 ↑</text>
+ <text x="1508" y="1380" class="end b">主路全长 38 m　　+X →</text>
+ </g>
+ <rect x="61" y="1207" width="1447" height="169" rx="10" fill="#f4f7f6"/>
+ <text x="88" y="1247" class="b">03　现场尺寸与摆放建议</text>
+ <text x="88" y="1293" class="note">形态　　悟空、1 号台、3 号台和山顶石头：2D 薄片，3D 立体。两层藤蔓和 2 号台始终是可见薄片。0 号台仅在 3D 出现。</text>
+ <text x="88" y="1337" class="path b">试排　　3 号台深 1.80 m，0 号台前缘内收约 0.04 m。2 号台的线条仅示意朝向，Z 位置和厚度待试。</text>
+ <text x="1479" y="1246" class="end sm hot b">图中试排尚未写入 Unity</text>
+
+ <rect x="1537" y="668" width="322" height="708" rx="12" fill="#f4f7f6"/>
+ <text x="1561" y="711" class="b">摆放基准</text>
+ <text x="1561" y="749" class="sm">悟空高 1.50 m　/　镜头不变</text>
+ <text x="1561" y="780" class="sm note">按 1 Unity 单位 = 1 m 试排</text>
+ <path d="M1561 804H1835M1561 1038H1835" stroke="#cbd9d9"/>
+ <text x="1561" y="843" class="b">同一地面，两种走法</text>
+ <path d="M1561 878H1624" class="two"/>
+ <text x="1642" y="884" class="sm hot b">2D　锁住当前 Z</text>
+ <text x="1561" y="916" class="sm note">橙线只示意横移，遇障碍会停。</text>
+ <path d="M1561 960H1624" class="three"/>
+ <text x="1642" y="966" class="sm path b">3D　可沿 X、Z 走</text>
+ <text x="1561" y="999" class="sm note">镜头转到左侧，朝 +X 看。</text>
+ <text x="1561" y="1080" class="b">地面后沿即幕布</text>
+ <text x="1561" y="1121" class="sm">主路与幕布之间预留 0 m。</text>
+ <text x="1561" y="1154" class="sm">只有指定入口能通往幕后。</text>
+ <text x="1561" y="1204" class="sm note">建议将松树、远山画在幕面，</text>
+ <text x="1561" y="1236" class="sm note">高台留在地面范围内。</text>
+ <text x="1561" y="1286" class="sm note">待试：1 号台上切到 2D，</text>
+ <text x="1561" y="1318" class="sm note">登顶后切回 3D，能否仍旧</text>
+ <text x="1561" y="1350" class="sm note">落在 3 号台前方的地面。</text>
+</svg>

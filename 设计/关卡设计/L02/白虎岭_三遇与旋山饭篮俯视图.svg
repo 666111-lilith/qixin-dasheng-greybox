@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1440" viewBox="0 0 1920 1440" lang="zh">
+ <title>白虎岭｜三遇回场、旋山入幕与少女饭篮</title>
+ <desc>上栏为去程事件顺序。下图以幕上地面为基准，回到少女处后，推中峰任一端，穿左缝或右缝与同一个 NPC 交谈，再出山切维入篮。所有新位置为设计试排。</desc>
+ <defs>
+  <style>
+   text{font:21px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#19394a}
+   .head{font-size:42px;font-weight:bold}.section{font-size:27px;font-weight:bold}
+   .b{font-weight:bold}.sm{font-size:18px}.xs{font-size:16px}.lg{font-size:23px}
+   .mid{text-anchor:middle}.end{text-anchor:end}.white{fill:white}.note{fill:#536d79}
+   .hot{fill:#b94b21}.room{fill:#6e4c99}.path{fill:#006d70}.gold{fill:#89521e}
+   .num{font:19px Consolas,monospace}.dim{fill:none;stroke:#748d96;stroke-width:1.6}
+   .two,.three,.portal,.back,.next{fill:none;stroke-linejoin:round}
+   .two{stroke:#d55b25;stroke-width:4.5;stroke-dasharray:10 6;marker-end:url(#o)}
+   .three{stroke:#007a80;stroke-width:5;marker-end:url(#t)}
+   .portal,.back{stroke:#8052aa;stroke-width:5;marker-end:url(#p)}.back{stroke-dasharray:9 6}
+   .next{stroke:#54778b;stroke-width:3.5;stroke-dasharray:8 5;marker-end:url(#s)}
+   .panel{fill:white;stroke:#d5dfdf}.box{fill:#f2f6f5}.cloth{fill:none;stroke:#243849;stroke-width:9}
+  </style>
+  <marker id="t" viewBox="0 0 12 12" markerWidth="5" markerHeight="5" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#007a80"/></marker>
+  <marker id="o" viewBox="0 0 12 12" markerWidth="5" markerHeight="5" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#d55b25"/></marker>
+  <marker id="p" viewBox="0 0 12 12" markerWidth="4.5" markerHeight="4.5" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#8052aa"/></marker>
+  <marker id="s" viewBox="0 0 12 12" markerWidth="5" markerHeight="5" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#54778b"/></marker>
+  <pattern id="grid" x="390" y="1010" width="72" height="72" patternUnits="userSpaceOnUse">
+   <path d="M0 72V0H72" fill="none" stroke="#84b3ad" stroke-width="1.6" opacity=".54"/>
+  </pattern>
+  <g id="girl" fill="#8b5232">
+   <circle cy="-15" r="5"/><circle cy="-4" r="9"/>
+   <path d="M-18 16Q-16 4 0 4T18 16L0 19Z"/><path d="M-11 0Q0-15 11 0L9-10L0-14L-9-10Z"/>
+   <path d="M-8 6L1 15L8 7" fill="none" stroke="#fff4e0" stroke-width="2.4"/>
+  </g>
+  <g id="basket">
+   <circle r="29" fill="#f5cb89" stroke="#985522" stroke-width="3"/>
+   <circle r="23" fill="#fffbec" stroke="#bd803d" stroke-width="2"/>
+   <path d="M-23-5Q-13-18-3-10Q8-20 20-8M-19 9Q-11 0 1 9Q13 2 21 10" fill="none" stroke="#e2c29a" stroke-width="2"/>
+   <path d="M-28 0Q0-16 28 0" fill="none" stroke="#a9652f" stroke-width="5" stroke-linecap="round"/>
+  </g>
+ </defs>
+ <rect width="1920" height="1440" fill="#f4f6f3"/>
+ <rect width="1920" height="103" fill="#183848"/>
+ <text x="53" y="65" class="white head">白虎岭　三遇回场、旋山入幕与少女饭篮</text>
+ <text x="1868" y="44" class="white end b">L02-10 / 20　　Unity 白模空间评审　·　第 2 批</text>
+ <text x="1868" y="76" class="end sm" style="fill:#c0d9dc">俯视 X–Z 平面　·　图上为 +Z　·　图右为 +X　·　2026.12.28</text>
+
+ <!-- 01. Sequence only: the fourth block points back to the first location. -->
+ <rect x="32" y="122" width="1856" height="232" rx="16" class="panel"/>
+ <text x="60" y="165" class="section">01　三遇与回场</text>
+ <text x="325" y="164" class="sm note">去程按事件顺序阅读。每次重新按 V，用鼠标探测伪装，识破后挥棒。</text>
+ <text x="1856" y="164" class="end sm note">虚线表示转场试法，地标距离不按比例</text>
+ <rect x="61" y="193" width="323" height="126" rx="10" fill="#dcf2e9" stroke="#479886"/>
+ <rect x="507" y="193" width="323" height="126" rx="10" class="box"/>
+ <rect x="953" y="193" width="323" height="126" rx="10" class="box"/>
+ <rect x="1440" y="193" width="416" height="126" rx="10" fill="#fff3e7" stroke="#de8654"/>
+ <g transform="translate(117 256)"><circle r="35" fill="#fff7ea"/><use href="#girl" transform="scale(1.28)"/></g>
+ <g transform="translate(562 256)" fill="#4d6f7c">
+  <circle r="35" fill="white"/><circle cx="-5" cy="-8" r="11"/><circle cx="-14" cy="-16" r="6"/>
+  <path d="M-24 18Q-22 1-7 1Q5 1 10 20Z"/><path d="M13-3Q13-13 20-9T16 0V22M5 11L16 5" fill="none" stroke="#4d6f7c" stroke-width="4" stroke-linecap="round"/>
+ </g>
+ <g transform="translate(1008 256)" fill="#4d6f7c">
+  <circle r="35" fill="white"/><path d="M-24 18Q-19 2 0 2T24 18Z"/><circle cy="-8" r="11"/>
+  <path d="M-11-5Q0 2 11-5L9 10L0 23L-9 10Z" fill="#c0d4da" stroke="white" stroke-width="2"/>
+  <path d="M-16-13H16M-7-16V-19H7V-16" stroke="#4d6f7c" stroke-width="5" stroke-linecap="round"/>
+ </g>
+ <text x="170" y="244" class="lg b">一遇　少女送饭</text><text x="170" y="281" class="sm note">中峰右侧，地上有篮</text>
+ <text x="615" y="244" class="lg b">二遇　老妇寻女</text><text x="615" y="281" class="sm note">溪口右侧</text>
+ <text x="1062" y="244" class="lg b">三遇　老翁寻亲</text><text x="1062" y="281" class="sm note">雾岭之后，断崖之前</text>
+ <path class="next" d="M399 259H492"/><path class="next" d="M845 259H938"/><path class="two" d="M1291 259H1422"/>
+ <text x="445" y="239" class="mid sm note">短转场</text><text x="891" y="239" class="mid sm note">短转场</text>
+ <text x="1357" y="239" class="mid sm b hot">直接回场</text>
+ <circle cx="1496" cy="256" r="34" fill="#d55b25"/><path d="M1482 248A16 16 0 1 1 1481 263M1480 235V250H1495" stroke="white" stroke-width="4" fill="none" stroke-linejoin="round"/>
+ <text x="1551" y="244" class="hot lg b">回到一遇的少女处</text>
+ <text x="1551" y="281" class="sm">无需原路折返，从下图开始探索</text>
+
+ <!-- 02. Local layout: sx=390+48*X, sy=1010-48*Z. -->
+ <rect x="32" y="374" width="1856" height="1034" rx="16" class="panel"/>
+ <text x="60" y="420" class="section">02　少女处 · 中峰后学切维，出山后从篮口入篮</text>
+ <text x="1856" y="419" class="end note sm">幕上与教学房按同一比例试排　 /　每格 1.50 m，等于悟空身高　 /　Y 高度垂直于纸面</text>
+ <path d="M60 444H1856" stroke="#d5dfdf"/>
+
+ <!-- Inset: closed, before either endpoint is pushed. -->
+ <rect x="60" y="475" width="300" height="259" rx="12" class="box"/>
+ <text x="82" y="512" class="b">推山前　/　俯视</text>
+ <text x="82" y="546" class="note sm">固定 A、C，中峰 B 合拢。</text>
+ <rect x="83" y="569" width="254" height="41" fill="#ebe5f3"/>
+ <rect x="83" y="610" width="254" height="39" fill="#dcf2e9"/>
+ <path d="M83 610H156M264 610H337" class="cloth"/>
+ <path d="M156 610H264" stroke="#d55b25" stroke-width="11"/>
+ <circle cx="210" cy="610" r="7" fill="white" stroke="#19394a" stroke-width="3"/>
+ <g class="mid"><text x="117" y="598" class="sm b">A</text><text x="210" y="598" class="sm b hot">B</text><text x="302" y="598" class="sm b">C</text></g>
+ <path d="M163 659V620" class="two"/><path d="M257 659V620" class="two"/>
+ <text x="210" y="695" class="mid b hot sm">从台前推 B 的任一端</text>
+ <text x="210" y="719" class="mid xs note">右图示例：右端转向幕后</text>
+
+ <!-- One teaching room behind the curtain, aligned with both openings. -->
+ <rect x="390" y="477.5456" width="576" height="324" rx="10" fill="#f0ebf7" stroke="#8963b0" stroke-width="2.5" stroke-dasharray="9 5"/>
+ <rect x="390" y="477.5456" width="576" height="324" fill="url(#grid)" opacity=".52"/>
+ <text x="678" y="518" class="mid room b lg">幕后　/　中峰 NPC 教学房</text>
+ <text x="678" y="547" class="mid room sm">两侧落点之间可走动，交谈完成后学会 E</text>
+ <path d="M606 578H750" stroke="#ac90c4" stroke-width="3" stroke-dasharray="6 4"/>
+ <circle cx="678" cy="578" r="23" fill="#79529f" stroke="white" stroke-width="3"/>
+ <path d="M665 569H691V584H681L674 590V584H665Z" fill="white"/>
+ <path d="M670 576H673M677 576H680M684 576H687" stroke="#79529f" stroke-width="3"/>
+ <g fill="white" stroke="#8052aa" stroke-width="3"><circle cx="606" cy="578" r="9"/><circle cx="750" cy="578" r="9"/></g>
+ <text x="584" y="586" class="end room sm b">左落点</text><text x="772" y="586" class="room sm b">右落点</text>
+ <text x="678" y="626" class="mid room b sm">NPC</text>
+ <text x="412" y="683" class="note sm">房宽 12.00 m</text>
+ <text x="412" y="713" class="note sm">纵深 6.75 m</text>
+ <text x="412" y="743" class="note sm">落点 Z = +9</text>
+ <text x="942" y="683" class="end room sm b">对话后出山</text>
+ <text x="942" y="713" class="end note sm">示例走右缝</text>
+ <text x="942" y="743" class="end note sm">回到幕上 2D</text>
+
+ <!-- Independent side cutaway, intentionally outside the XZ plan. -->
+ <rect x="996" y="475" width="474" height="275" rx="12" fill="#fcf7ee" stroke="#ebdbc3"/>
+ <text x="1018" y="512" class="b gold">饭篮内部　/　独立 2D 侧剖面</text>
+ <text x="1018" y="542" class="sm note">从篮口向下展开，逐层清完饭团与青蛙才开门。</text>
+ <path d="M1019 572H1201L1174 702H1046Z" fill="#f4dbaf" stroke="#ae7038" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M1012 571H1208M1030 612H1190M1038 654H1182" stroke="#ae7038" stroke-width="6" stroke-linecap="round"/>
+ <g class="mid">
+  <text x="1110" y="599" class="sm b gold">上层</text><text x="1110" y="641" class="sm b gold">中层</text>
+  <text x="1078" y="684" class="sm b gold">11</text><text x="1142" y="684" class="sm b gold">12</text>
+ </g>
+ <path d="M1057 691H1099M1121 691H1163" stroke="#89521e" stroke-width="5"/>
+ <path d="M1219 578V648" stroke="#ba8555" stroke-width="3"/><path d="M1211 644L1219 658L1227 644Z" fill="#ba8555"/>
+ <text x="1240" y="599" class="sm">短墙、高低台</text><text x="1240" y="641" class="sm">升降台、横移台</text>
+ <text x="1240" y="678" class="sm b gold">11　八戒的帮助（可选）</text>
+ <text x="1240" y="708" class="sm b gold">12　清完底层后出篮</text>
+ <text x="1110" y="731" class="mid xs note">仅示流程，未按比例</text>
+
+ <!-- Stage. The curtain is interrupted only by the width of B. -->
+ <rect x="174" y="801.5456" width="1296" height="416.9088" fill="#dcf2e9" stroke="#479886" stroke-width="2"/>
+ <rect x="174" y="801.5456" width="1296" height="416.9088" fill="url(#grid)"/>
+ <path d="M174 1010H1470" class="dim" stroke-dasharray="5 6"/>
+ <path d="M174 801.5456H570M786 801.5456H1470" class="cloth"/>
+ <text x="174" y="782" class="b">幕布　/　地面后沿</text>
+ <text x="1470" y="782" class="end note sm">幕布与主路间距 0 m</text>
+ <text x="488" y="836" class="mid b">固定山片 A</text><text x="876" y="836" class="mid b">固定山片 C</text>
+ <path d="M570 801.5456H786" fill="none" stroke="#9f794d" stroke-width="3" stroke-dasharray="7 5"/>
+ <g transform="translate(678 801.5456)">
+  <path d="M-108 0A108 108 0 0 0-26.128 104.792M108 0A108 108 0 0 0 26.128-104.792" fill="none" stroke="#c48d52" stroke-width="2" stroke-dasharray="5 4"/>
+  <rect x="-108" y="-5.5" width="216" height="11" rx="4" fill="#325869" transform="rotate(-76)"/>
+  <circle r="9" fill="white" stroke="#19394a" stroke-width="4"/>
+ </g>
+ <path class="portal" d="M606 991V598"/><path class="portal" d="M741 991V598"/>
+ <path class="back" d="M765 598V991"/>
+ <text x="581" y="779" class="end room b sm">左缝</text><text x="797" y="779" class="room b sm">右缝</text>
+ <path d="M648 906L619 929H568" class="dim"/>
+ <text x="557" y="937" class="end b">旋转山片 B</text>
+ <text x="557" y="964" class="end note sm">绕中央竖轴旋转</text>
+ <text x="198" y="849" class="b path lg">幕上　/　共用地面</text>
+ <text x="198" y="882" class="path sm">X −4.5 至 22.5　/　Z ±4.34</text>
+ <text x="193" y="993" class="num note">Z 0</text>
+ <!-- Two horizontal approaches and the exit. The dashed path retains Z. -->
+ <path d="M513 1010H591" class="two"/><path d="M618 1010H728" class="two"/>
+ <path d="M765 1010H802" class="two"/>
+ <circle cx="498" cy="1010" r="13" fill="#ed782e" stroke="white" stroke-width="3"/>
+ <g fill="white" stroke="#8052aa" stroke-width="3"><circle cx="606" cy="1010" r="8"/><circle cx="750" cy="1010" r="8"/></g>
+ <text x="498" y="1060" class="mid hot b">悟空 · 回场</text>
+ <text x="498" y="1089" class="mid note sm">面向中峰</text>
+ <text x="678" y="1060" class="mid room b">任选一缝入幕</text>
+ <text x="678" y="1089" class="mid note sm">此时还不会切维</text>
+ <circle cx="822" cy="1010" r="18" fill="#ba4e1f" stroke="white" stroke-width="3"/>
+ <text x="822" y="1017" class="white b mid">E</text>
+ <text x="822" y="956" class="mid b hot">出山后</text><text x="822" y="982" class="mid sm hot">原地切 3D</text>
+ <circle cx="966" cy="1010" r="24" fill="#fff4e0" stroke="#ad7952" stroke-width="2"/>
+ <use href="#girl" x="966" y="1010"/>
+ <text x="966" y="970" class="mid b">少女</text>
+ <path class="three" d="M843 1010H894V1082H961"/>
+ <circle cx="1038" cy="1082" r="60" fill="#f7e3bf" fill-opacity=".45" stroke="#b27b3f" stroke-width="2" stroke-dasharray="6 5"/>
+ <use href="#basket" x="1038" y="1082"/>
+ <circle cx="984" cy="1082" r="18" fill="#007a80" stroke="white" stroke-width="3"/>
+ <text x="984" y="1089" class="mid b white">F</text>
+ <path d="M1064 1056L1111 988H1170" class="dim"/>
+ <text x="1111" y="976" class="gold b">地上小篮</text>
+ <text x="1038" y="1174" class="mid b gold">靠近篮口按 F 入篮</text>
+ <text x="1038" y="1201" class="mid sm note">虚圈为 3D 交互范围试值</text>
+ <circle cx="1092" cy="1082" r="8" fill="white" stroke="#007a80" stroke-width="4"/>
+ <path class="three" d="M1102 1082H1182V1010H1444"/>
+ <text x="1210" y="1123" class="mid path b">出篮 · 假饭现形</text>
+ <text x="1210" y="1152" class="mid note sm">回到原篮旁</text>
+ <text x="1344" y="970" class="mid b path lg">接松林坡</text>
+ <text x="1344" y="1050" class="mid note sm">向右遇两层藤蔓</text>
+ <path d="M235.6 1136V1146H1106V1136" fill="none" stroke="#708c90" stroke-width="1.6"/>
+ <text x="617" y="1128" class="mid note sm">回场时 2D 镜头横向范围　/　16:9，约 18.13 m</text>
+ <text x="200" y="1172" class="b path">2D 正面看　/　3D 从左侧向 +X 看</text>
+ <text x="200" y="1200" class="sm note">同一块地面，E 只切维。紫色箭头才穿幕。</text>
+ <!-- Dimensions -->
+ <path d="M164 801.5456H119V1218.4544H164M106 801.5456H119M106 1218.4544H119" class="dim"/>
+ <text x="116" y="783" class="end num">+4.34</text><text x="116" y="1246" class="end num">−4.34</text>
+ <text x="85" y="1010" class="mid b path" transform="rotate(-90 85 1010)">主路纵深　8.69 m</text>
+ <path class="dim" d="M174 1246H1470M174 1237V1255M390 1237V1255M498 1237V1255M606 1237V1255M678 1237V1255M750 1237V1255M822 1237V1255M966 1237V1255M1038 1237V1255M1254 1237V1255M1470 1237V1255"/>
+ <g class="mid">
+  <text class="num" x="174" y="1280">−4.5</text><text class="num" x="390" y="1280">0</text><text class="num" x="498" y="1280">2.25</text>
+  <text class="num" x="606" y="1280">4.5</text><text class="num" x="678" y="1280">6</text><text class="num" x="750" y="1280">7.5</text>
+  <text class="num" x="822" y="1280">9</text><text class="num" x="966" y="1280">12</text><text class="num" x="1038" y="1280">13.5</text>
+  <text class="num" x="1254" y="1280">18</text><text class="num" x="1470" y="1280">22.5</text>
+ </g>
+ <text x="174" y="1315" class="sm note">台口侧　/　2D 镜头从图下向上看 ↑</text>
+ <text x="1470" y="1315" class="end b">本段主路长 27 m　　+X →</text>
+ <rect x="60" y="1335" width="1410" height="51" rx="10" class="box"/>
+ <text x="82" y="1368" class="b sm">试摆坐标 (X, Z)　　回场 (2.25, 0)　　旋转轴 (6, 4.34)　　NPC (6, 9)　　切维 (9, 0)　　少女 (12, 0)　　饭篮 (13.5, −1.5)</text>
+ <text x="1449" y="1368" class="end b hot sm">未写入 Unity</text>
+
+ <!-- Legend and review notes. -->
+ <rect x="1500" y="475" width="356" height="911" rx="12" class="box"/>
+ <g transform="translate(1524 0)">
+  <text y="515" class="b lg">路线与空间</text>
+  <path class="two" d="M0 554H66"/><text x="85" y="561" class="hot b sm">幕上 2D　沿 X 横移</text>
+  <path class="portal" d="M0 601H66"/><text x="85" y="608" class="room b sm">穿缝入幕　虚线出山</text>
+  <path class="three" d="M0 648H66"/><text x="85" y="655" class="path b sm">幕上 3D　沿 X、Z 走</text>
+  <path d="M0 683H308M0 902H308M0 1126H308" stroke="#cad9d8"/>
+  <text y="724" class="b">旋山　/　双缝通向同一房间</text>
+  <text y="764" class="sm note">B 宽 4.50 m，轴心固定在幕线上。</text>
+  <text y="796" class="sm note">示例转角 76°，两端分别朝台前</text>
+  <text y="828" class="sm note">和幕后打开。走左缝或右缝都能</text>
+  <text y="860" class="sm note">找到 NPC。对话前不能用 E。</text>
+  <text y="944" class="b">饭篮　/　出山后先看，再进</text>
+  <text y="984" class="sm note">2D 看见整篮，按 E 看清篮口。</text>
+  <text y="1016" class="sm note">3D 靠近后按 F 才进入；仅切维、</text>
+  <text y="1048" class="sm note">靠近或跳上篮沿都不会入篮。</text>
+  <text y="1088" class="sm path b">出篮后，石头和蛤蟆取代白饭。</text>
+  <text y="1168" class="b">白模待测</text>
+  <text y="1208" class="sm note">沿用松林坡路深和玩家镜头。</text>
+  <text y="1240" class="sm note">按 1 Unity 单位 = 1 m 试排。</text>
+  <text y="1280" class="sm note">先看两缝是否好找，再看切维后</text>
+  <text y="1312" class="sm note">少女会不会遮住篮口。暂试假饭</text>
+  <text y="1344" class="sm note">现形后放行，道具不影响通行。</text>
+ </g>
+</svg>

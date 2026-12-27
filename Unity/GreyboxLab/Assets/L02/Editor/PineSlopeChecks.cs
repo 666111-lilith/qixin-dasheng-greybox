@@ -50,6 +50,33 @@ public static class PineSlopeChecks
             RunFor(Mathf.RoundToInt(Mathf.Abs(dz)*60/m.speed), dz<0 ? right : Vector2.left);
             Check(Mathf.Abs(m.transform.position.z-m.steps[0].bounds.center.z)<.06f,"align with step 0");
         }
+        void CheckStage()
+        {
+            var screen = Array.Find(UnityEngine.Object.FindObjectsOfType<GreyboxWorkbench.GreyboxElement>(),
+                e => e.ElementId == "L02-30-G02");
+            Check(screen && screen.GetComponent<Renderer>().enabled, "G02 screen");
+            var wall = screen.GetComponent<BoxCollider>().bounds;
+            var road = m.ground.bounds;
+            Check(Mathf.Abs(wall.min.z-road.max.z)<.001f && Mathf.Abs(wall.min.y-road.max.y)<.001f &&
+                  Mathf.Abs(wall.min.x-road.min.x)<.001f && Mathf.Abs(wall.max.x-road.max.x)<.001f,
+                  "screen must meet the back edge of G01");
+            foreach (var step in m.steps)
+            {
+                var b = step.bounds;
+                Check(b.max.z<=road.max.z+.001f && b.min.z>=road.min.z-.001f, "platform outside G01: "+step.name);
+                foreach (var r in step.GetComponentsInChildren<Renderer>())
+                    Check(r.bounds.max.z<=road.max.z+.001f && r.bounds.min.z>=road.min.z-.001f, "mesh outside G01");
+            }
+            var low = m.steps[0].bounds;
+            var high = m.steps[1].bounds;
+            var summit = m.steps[3].bounds;
+            Check(Mathf.Abs(low.min.z-road.min.z)<.001f && Mathf.Abs(high.min.z-low.max.z)<.03f &&
+                  Mathf.Abs(low.min.x-high.min.x)<.001f && Mathf.Abs(low.max.x-high.max.x)<.001f, "P0/P1 alignment");
+            Check(Mathf.Abs(summit.size.z-1.8f)<.001f && Mathf.Abs(summit.max.z-wall.min.z)<.001f, "P3 depth");
+            foreach (var r in scene.stone.GetComponentsInChildren<Renderer>())
+                Check(r.bounds.min.z>=summit.min.z && r.bounds.max.z<=summit.max.z &&
+                      r.bounds.min.x>=summit.min.x && r.bounds.max.x<=summit.max.x, "stone outside P3");
+        }
         void Approach()
         {
             scene.Restart();
@@ -100,6 +127,11 @@ public static class PineSlopeChecks
             CheckForms(false);
             RunFor(30,turn:true);
             CheckForms(true);
+            CheckStage();
+            RunFor(55,Vector2.left);
+            Check(Mathf.Abs(m.transform.position.z+m.radius-m.ground.bounds.max.z)<.001f,"stop at curtain");
+            scene.Restart();
+            RunFor(30,turn:true);
             RunFor(40,forward);
             RunFor(30,right);
             Check(Mathf.Abs(m.transform.position.z-m.radius-m.walls[0].bounds.max.z)<.01f,"V01 side");
@@ -132,6 +164,21 @@ public static class PineSlopeChecks
             Check(m.Support==-1,"early landing");
             RunFor(140,forward);
             bool bypass = scene.Complete && !scene.VisitedSummit;
+            // Carry the furthest reachable depth from the rear lip of P1.
+            foreach (int end in new[]{2,3})
+            {
+                ToFirst();
+                float rear = m.steps[1].bounds.max.z + m.radius - .001f;
+                RunFor(Mathf.FloorToInt((rear-m.transform.position.z)*60/m.speed),Vector2.left);
+                Check(m.Support==1 && rear-m.transform.position.z<.1f,"P1 rear takeoff");
+                float z = m.transform.position.z;
+                JumpToSecond();
+                if (end==3) RunFor(36,right,true);
+                Check(m.Support==end,"projected step from P1 rear");
+                RunFor(80,turn:true);
+                Check(m.Support==-1 && Mathf.Abs(m.transform.position.z-z)<.001f &&
+                      z+m.radius<m.steps[end].bounds.min.z, "drop in front of P"+end);
+            }
             ToFirst();
             JumpToSecond();
             RunFor(80,turn:true);
@@ -153,7 +200,7 @@ public static class PineSlopeChecks
                 RunFor(100,forward);
                 Check(scene.Complete && scene.Collected==takeItem,"finish and optional stone");
             }
-            Debug.Log("L02-30 PASS | D65 forms, hero height, V01/V02, P0 materialization, P1 both returns, P2 recovery, P3 both drops, with/without hair. Early bypass: "+bypass);
+            Debug.Log("L02-30 PASS | G02 curtain, D65 forms, hero height, V01/V02, P0 materialization, P1 both returns, rear takeoffs, P2 recovery, P3 both drops, with/without hair. Early bypass: "+bypass);
         }
         finally { scene.Restart(); }
     }

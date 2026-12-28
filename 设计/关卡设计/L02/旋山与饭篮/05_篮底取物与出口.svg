@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1273" width="1800" height="1273" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" stroke-linejoin="round"><title>篮底 · 两条路线共用一个出口</title>
+<rect x="0" y="0" width="1800" height="1273" fill="#FAF8F1" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="1800" height="10" fill="#007569" stroke="none" stroke-width="1"/>
+<text x="58" y="53" font-size="19" font-weight="700" fill="#007569" text-anchor="start">齐心大圣    /    白虎岭      +      L02-20     旋山入幕与少女饭篮</text>
+<text x="1742" y="54" font-size="18" font-weight="700" fill="#46626B" text-anchor="end">白模试摆建议      /      2026.12.28</text>
+<text x="55" y="125" font-size="51" font-weight="700" fill="#152F39" text-anchor="start">篮底 · 两条路线共用一个出口</text>
+<text x="1740" y="123" font-size="21" font-weight="400" fill="#46626B" text-anchor="end">局部放大     /     P09 低槽至 P12 出口</text>
+<polyline points="58,153 1742,153" fill="none" stroke="#152F39" stroke-width="2"/>
+<polyline points="58,1214 1742,1214" fill="none" stroke="#152F39" stroke-width="2"/>
+<text x="58" y="1250" font-size="18" font-weight="700" fill="#152F39" text-anchor="start">L02-20     /     篮底取物与出口</text>
+<text x="900" y="1250" font-size="17" font-weight="400" fill="#46626B" text-anchor="middle">长度单位 U     ·     悟空高 1.50，宽 0.62     ·     新尺寸未在 Unity 试走</text>
+<text x="1742" y="1251" font-size="22" font-weight="700" fill="#007569" text-anchor="end">05    /    05</text>
+<rect x="58" y="181" width="36" height="30" fill="#152F39" stroke="none" stroke-width="1"/>
+<text x="76" y="203" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="106" y="205" font-size="25" font-weight="700" fill="#152F39" text-anchor="start">俯视   /   从 P11 的薄片向前走，取到道具后切回 2D</text>
+<rect x="81" y="233.44" width="1011" height="599.76" fill="#EDF0EB" stroke="none" stroke-width="1"/>
+<polyline points="90,233.44 90,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="149.5,233.44 149.5,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="209,233.44 209,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="268.5,233.44 268.5,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="328,233.44 328,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="387.5,233.44 387.5,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="447,233.44 447,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="506.5,233.44 506.5,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="566,233.44 566,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="625.5,233.44 625.5,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="685,233.44 685,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="744.5,233.44 744.5,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="804,233.44 804,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="863.5,233.44 863.5,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="923,233.44 923,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="982.5,233.44 982.5,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="1042,233.44 1042,833.2" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="81,262 1092,262" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="81,321.5 1092,321.5" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="81,381 1092,381" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="81,440.5 1092,440.5" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="81,500 1092,500" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="81,559.5 1092,559.5" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="81,619 1092,619" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="81,678.5 1092,678.5" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="81,738 1092,738" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="81,797.5 1092,797.5" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="90,285.8 994.4,285.8" fill="none" stroke="#46626B" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="73" y="290.8" font-size="15" font-weight="700" fill="#46626B" text-anchor="end">2.8</text>
+<polyline points="90,392.9 994.4,392.9" fill="none" stroke="#46626B" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="73" y="397.9" font-size="15" font-weight="700" fill="#46626B" text-anchor="end">1.9</text>
+<polyline points="90,500 994.4,500" fill="none" stroke="#46626B" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="73" y="505" font-size="15" font-weight="700" fill="#46626B" text-anchor="end">1</text>
+<polyline points="90,619 994.4,619" fill="none" stroke="#46626B" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="73" y="624" font-size="15" font-weight="700" fill="#46626B" text-anchor="end">0</text>
+<polyline points="90,678.5 994.4,678.5" fill="none" stroke="#46626B" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="73" y="683.5" font-size="15" font-weight="700" fill="#46626B" text-anchor="end">−0.5</text>
+<polyline points="90,761.8 994.4,761.8" fill="none" stroke="#46626B" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="73" y="766.8" font-size="15" font-weight="700" fill="#46626B" text-anchor="end">−1.2</text>
+<rect x="176.275" y="285.8" width="327.25" height="476" fill="#E2EBF2" stroke="#305B80" stroke-width="2.2"/>
+<rect x="176.275" y="386.95" width="327.25" height="11.9" fill="#305B80" stroke="none" stroke-width="1"/>
+<text x="192.935" y="313.8" font-size="18" font-weight="700" fill="#305B80" text-anchor="start">P10    Y 2.7</text>
+<polyline points="176.275,263.19 503.525,263.19" fill="none" stroke="#305B80" stroke-width="1.3"/>
+<polyline points="172.275,270.19 180.275,256.19" fill="none" stroke="#305B80" stroke-width="1.8"/>
+<polyline points="499.525,270.19 507.525,256.19" fill="none" stroke="#305B80" stroke-width="1.8"/>
+<text x="339.9" y="254.19" font-size="17" font-weight="700" fill="#305B80" text-anchor="middle">宽 2.75</text>
+<rect x="503.525" y="285.8" width="196.35" height="476" fill="#E2EBF2" stroke="#305B80" stroke-width="2.2"/>
+<rect x="503.525" y="386.95" width="196.35" height="11.9" fill="#305B80" stroke="none" stroke-width="1"/>
+<text x="520.185" y="313.8" font-size="18" font-weight="700" fill="#305B80" text-anchor="start">P11    Y 1.64</text>
+<polyline points="503.525,263.19 699.875,263.19" fill="none" stroke="#305B80" stroke-width="1.3"/>
+<polyline points="499.525,270.19 507.525,256.19" fill="none" stroke="#305B80" stroke-width="1.8"/>
+<polyline points="695.875,270.19 703.875,256.19" fill="none" stroke="#305B80" stroke-width="1.8"/>
+<text x="601.7" y="254.19" font-size="17" font-weight="700" fill="#305B80" text-anchor="middle">宽 1.65</text>
+<rect x="699.875" y="285.8" width="267.75" height="214.2" fill="#E2EBF2" stroke="#305B80" stroke-width="2.2"/>
+<rect x="699.875" y="386.95" width="267.75" height="11.9" fill="#305B80" stroke="none" stroke-width="1"/>
+<text x="716.535" y="313.8" font-size="18" font-weight="700" fill="#305B80" text-anchor="start">P12    Y 0.58</text>
+<polyline points="699.875,263.19 967.625,263.19" fill="none" stroke="#305B80" stroke-width="1.3"/>
+<polyline points="695.875,270.19 703.875,256.19" fill="none" stroke="#305B80" stroke-width="1.8"/>
+<polyline points="963.625,270.19 971.625,256.19" fill="none" stroke="#305B80" stroke-width="1.8"/>
+<text x="833.75" y="254.19" font-size="17" font-weight="700" fill="#305B80" text-anchor="middle">宽 2.25</text>
+<text x="176.275" y="823.68" font-size="16" font-weight="700" fill="#46626B" text-anchor="middle">0.725</text>
+<text x="503.525" y="823.68" font-size="16" font-weight="700" fill="#46626B" text-anchor="middle">3.475</text>
+<text x="699.875" y="823.68" font-size="16" font-weight="700" fill="#46626B" text-anchor="middle">5.125</text>
+<text x="967.625" y="823.68" font-size="16" font-weight="700" fill="#46626B" text-anchor="middle">7.375</text>
+<polyline points="90,787.98 1042,787.98" fill="none" stroke="#46626B" stroke-width="1.1" stroke-dasharray="3 6"/>
+<polyline points="1060.0965,244.15 888.276,833.2" fill="none" stroke="#152F39" stroke-width="4"/>
+<text x="978" y="685" font-size="18" font-weight="700" fill="#152F39" text-anchor="start">篮壁</text>
+<text x="978" y="713" font-size="18" font-weight="700" fill="#152F39" text-anchor="start">空气墙</text>
+<polyline points="209,392.9 827.75,392.9" fill="none" stroke="#007569" stroke-width="5"/>
+<polygon points="833.75,392.9 821.75,387.26 821.75,398.54" fill="#007569" stroke="none" stroke-width="1"/>
+<circle cx="601.7" cy="392.9" r="18" fill="#007569" stroke="#FFFFFF" stroke-width="2"/>
+<text x="601.7" y="397.9" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">E</text>
+<polyline points="601.7,421.46 601.7,637.68" fill="none" stroke="#A64D17" stroke-width="4" stroke-dasharray="9 5"/>
+<polygon points="601.7,645.18 608.75,630.18 594.65,630.18" fill="#A64D17" stroke="none" stroke-width="1"/>
+<polygon points="601.7,652.5 609.0356,668.4035 626.4275,670.4656 613.5692,682.3565 616.9824,699.5344 601.7,690.98 586.4176,699.5344 589.8308,682.3565 576.9725,670.4656 594.3644,668.4035" fill="#F4BB51" stroke="#A64D17" stroke-width="1.8"/>
+<polygon points="357.75,642.65 375.75,673.25 371.25,678.65 344.25,678.65 339.75,673.25" fill="#A64D17" stroke="#A64D17" stroke-width="1.7"/>
+<polyline points="349.65,666.41 365.85,666.41" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+<circle cx="631.45" cy="523.8" r="18" fill="#007569" stroke="#007569" stroke-width="1.7"/>
+<circle cx="620.47" cy="511.38" r="6.66" fill="#FFFFFF" stroke="#007569" stroke-width="1.5"/>
+<circle cx="620.47" cy="511.38" r="2.88" fill="#007569" stroke="none" stroke-width="1"/>
+<circle cx="642.43" cy="511.38" r="6.66" fill="#FFFFFF" stroke="#007569" stroke-width="1.5"/>
+<circle cx="642.43" cy="511.38" r="2.88" fill="#007569" stroke="none" stroke-width="1"/>
+<polyline points="623.35,529.56 639.55,529.56" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+<text x="357.75" y="714.2" font-size="18" font-weight="700" fill="#A64D17" text-anchor="middle">3D 饭团</text>
+<text x="643.35" y="572.59" font-size="17" font-weight="700" fill="#007569" text-anchor="middle">3D 青蛙</text>
+<text x="601.7" y="733.24" font-size="18" font-weight="700" fill="#A64D17" text-anchor="middle">八戒的帮助</text>
+<text x="300.63" y="473.82" font-size="18" font-weight="700" fill="#007569" text-anchor="middle">二维主路</text>
+<rect x="809.95" y="386.95" width="107.1" height="11.9" fill="#715189" stroke="#715189" stroke-width="2"/>
+<text x="863.5" y="457.16" font-size="19" font-weight="700" fill="#715189" text-anchor="middle">出口 1</text>
+<text x="863.5" y="542.84" font-size="16" font-weight="700" fill="#715189" text-anchor="middle">3D 看得见，不能通过</text>
+<text x="89" y="864" font-size="16" font-weight="400" fill="#46626B" text-anchor="start">X 向右，Z 向上。蓝线是薄片，浅蓝是建议承托范围。图中省略 P09 与 M3。</text>
+<rect x="1135" y="181" width="36" height="30" fill="#152F39" stroke="none" stroke-width="1"/>
+<text x="1153" y="203" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="1183" y="205" font-size="25" font-weight="700" fill="#152F39" text-anchor="start">玩法检查</text>
+<rect x="1135" y="236" width="604" height="182" fill="#DDEEE8" stroke="none" stroke-width="1"/>
+<rect x="1135" y="236" width="6" height="182" fill="#007569" stroke="none" stroke-width="1"/>
+<text x="1155" y="270" font-size="22" font-weight="700" fill="#007569" text-anchor="start">路线一    /    纯二维通关</text>
+<text x="1155" y="304" font-size="18" font-weight="400" fill="#152F39" text-anchor="start">清掉底层的二维饭团与青蛙，出口解锁。</text>
+<text x="1155" y="334" font-size="18" font-weight="400" fill="#152F39" text-anchor="start">从 P10 经 P11 下到 P12，直接通过出口。</text>
+<text x="1155" y="364" font-size="18" font-weight="400" fill="#152F39" text-anchor="start">保留所有 3D 守敌也应能出篮。</text>
+<rect x="1135" y="435" width="604" height="217" fill="#F8EBD0" stroke="none" stroke-width="1"/>
+<rect x="1135" y="435" width="6" height="217" fill="#A64D17" stroke="none" stroke-width="1"/>
+<text x="1155" y="469" font-size="22" font-weight="700" fill="#A64D17" text-anchor="start">路线二    /    三维取物</text>
+<text x="1155" y="503" font-size="18" font-weight="400" fill="#152F39" text-anchor="start">在 P11 切到 3D。先试两只守敌，各一种。</text>
+<text x="1155" y="533" font-size="18" font-weight="400" fill="#152F39" text-anchor="start">沿 −Z 跑 2.40，取得道具。击杀守敌不影响开门。</text>
+<text x="1155" y="563" font-size="18" font-weight="400" fill="#152F39" text-anchor="start">在 P11 切回 2D，沿投影跳至 P12 出篮。</text>
+<text x="1155" y="593" font-size="18" font-weight="400" fill="#152F39" text-anchor="start">出口保持薄片。3D 接触不能离开。</text>
+<rect x="1135" y="673" width="604" height="37" fill="#152F39" stroke="none" stroke-width="1"/>
+<text x="1146" y="697.62" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">局部放样</text>
+<text x="1376" y="697.62" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">X</text>
+<text x="1486" y="697.62" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">台面 Y</text>
+<text x="1594" y="697.62" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Z</text>
+<polyline points="1135,710 1739,710" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<rect x="1135" y="710" width="604" height="37" fill="#EDF0EB" stroke="none" stroke-width="1"/>
+<text x="1146" y="734.62" font-size="17" font-weight="700" fill="#007569" text-anchor="start">守敌 · 饭团</text>
+<text x="1376" y="734.62" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">2.25</text>
+<text x="1486" y="734.62" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">2.70</text>
+<text x="1594" y="734.62" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">−0.35</text>
+<polyline points="1135,747 1739,747" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<text x="1146" y="771.62" font-size="17" font-weight="700" fill="#007569" text-anchor="start">道具落点</text>
+<text x="1376" y="771.62" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">4.30</text>
+<text x="1486" y="771.62" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">1.64</text>
+<text x="1594" y="771.62" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">−0.50</text>
+<polyline points="1135,784 1739,784" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<rect x="1135" y="784" width="604" height="37" fill="#EDF0EB" stroke="none" stroke-width="1"/>
+<text x="1146" y="808.62" font-size="17" font-weight="700" fill="#007569" text-anchor="start">守敌 · 青蛙</text>
+<text x="1376" y="808.62" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">4.55</text>
+<text x="1486" y="808.62" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">1.64</text>
+<text x="1594" y="808.62" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">0.80</text>
+<polyline points="1135,821 1739,821" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<text x="1146" y="845.62" font-size="17" font-weight="700" fill="#007569" text-anchor="start">出口脚点</text>
+<text x="1376" y="845.62" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">6.50</text>
+<text x="1486" y="845.62" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">0.58</text>
+<text x="1594" y="845.62" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">1.90</text>
+<polyline points="1135,858 1739,858" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<polyline points="58,897 1742,897" fill="none" stroke="#C5D2CB" stroke-width="2"/>
+<rect x="58" y="919" width="36" height="30" fill="#152F39" stroke="none" stroke-width="1"/>
+<text x="76" y="941" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
+<text x="106" y="943" font-size="25" font-weight="700" fill="#152F39" text-anchor="start">正视   /   低槽起跳与两级下行（竖向压缩）</text>
+<rect x="60" y="1164" width="456" height="20" fill="#305B80" stroke="none" stroke-width="1"/>
+<text x="288" y="1179" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">P09</text>
+<rect x="500" y="1004.7" width="220" height="20" fill="#305B80" stroke="none" stroke-width="1"/>
+<text x="610" y="1019.7" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">P10</text>
+<rect x="720" y="1067.24" width="132" height="20" fill="#305B80" stroke="none" stroke-width="1"/>
+<text x="786" y="1082.24" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">P11</text>
+<rect x="852" y="1129.78" width="180" height="20" fill="#305B80" stroke="none" stroke-width="1"/>
+<text x="942" y="1144.78" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">P12</text>
+<rect x="96" y="1075.5" width="166" height="20" fill="#A64D17" stroke="none" stroke-width="1"/>
+<text x="179" y="1090.5" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">M3</text>
+<rect x="342" y="1075.5" width="166" height="20" fill="none" stroke="#A64D17" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="262,1085.5 336,1085.5" fill="none" stroke="#A64D17" stroke-width="2"/>
+<polygon points="342,1085.5 330,1079.86 330,1091.14" fill="#A64D17" stroke="none" stroke-width="1"/>
+<polyline points="218,1159.87 173.7478,1104.5455" fill="none" stroke="#007569" stroke-width="3"/>
+<polygon points="170,1099.86 173.0912,1112.754 181.9,1105.7081" fill="#007569" stroke="none" stroke-width="1"/>
+<polyline points="458,1069.6 521.6425,1031.766" fill="none" stroke="#007569" stroke-width="3"/>
+<polygon points="526.8,1028.7 513.603,1029.984 519.3671,1039.68" fill="#007569" stroke="none" stroke-width="1"/>
+<text x="179.6" y="1064.5" font-size="17" font-weight="700" fill="#152F39" text-anchor="middle">+1.50</text>
+<text x="610" y="993.7" font-size="17" font-weight="700" fill="#152F39" text-anchor="middle">+1.20</text>
+<text x="786" y="1056.24" font-size="17" font-weight="700" fill="#152F39" text-anchor="middle">−1.06</text>
+<text x="942" y="1118.78" font-size="17" font-weight="700" fill="#152F39" text-anchor="middle">−1.06</text>
+<text x="1136" y="946" font-size="21" font-weight="700" fill="#152F39" text-anchor="start">低槽不能直接跳上 P10。</text>
+<text x="1136" y="990" font-size="18" font-weight="400" fill="#46626B" text-anchor="start">P09 至 P10 高差 2.70，需借 M3 横移台。</text>
+<text x="1136" y="1030" font-size="18" font-weight="400" fill="#46626B" text-anchor="start">先等 M3 接近右端，再跳向 P10。</text>
+<text x="1136" y="1070" font-size="18" font-weight="400" fill="#46626B" text-anchor="start">落地时按台面高度区分上下层。</text>
+<text x="1136" y="1110" font-size="18" font-weight="400" fill="#46626B" text-anchor="start">带着取物时的 Z 切回 2D 后，复测投影支撑。</text>
+<text x="1136" y="1150" font-size="18" font-weight="400" fill="#46626B" text-anchor="start">松林坡理论跳高 1.88，同高长跳约 4.42。</text>
+</svg>

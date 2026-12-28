@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1273" width="1800" height="1273" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" stroke-linejoin="round"><title>双缝入幕，出山看篮</title>
+<rect x="0" y="0" width="1800" height="1273" fill="#FAF8F1" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="1800" height="10" fill="#007569" stroke="none" stroke-width="1"/>
+<text x="58" y="53" font-size="19" font-weight="700" fill="#007569" text-anchor="start">齐心大圣    /    白虎岭      +      L02-20     旋山入幕与少女饭篮</text>
+<text x="1742" y="54" font-size="18" font-weight="700" fill="#46626B" text-anchor="end">白模试摆建议      /      2026.12.28</text>
+<text x="55" y="125" font-size="51" font-weight="700" fill="#152F39" text-anchor="start">双缝入幕，出山看篮</text>
+<text x="1740" y="123" font-size="21" font-weight="400" fill="#46626B" text-anchor="end">机关放样     /     世界坐标 XZ，地面 Y = 0</text>
+<polyline points="58,153 1742,153" fill="none" stroke="#152F39" stroke-width="2"/>
+<polyline points="58,1214 1742,1214" fill="none" stroke="#152F39" stroke-width="2"/>
+<text x="58" y="1250" font-size="18" font-weight="700" fill="#152F39" text-anchor="start">L02-20     /     旋山与篮口</text>
+<text x="900" y="1250" font-size="17" font-weight="400" fill="#46626B" text-anchor="middle">长度单位 U     ·     悟空高 1.50，宽 0.62     ·     新尺寸未在 Unity 试走</text>
+<text x="1742" y="1251" font-size="22" font-weight="700" fill="#007569" text-anchor="end">02    /    05</text>
+<rect x="58" y="178" width="36" height="30" fill="#152F39" stroke="none" stroke-width="1"/>
+<text x="76" y="200" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="106" y="202" font-size="25" font-weight="700" fill="#152F39" text-anchor="start">推开中峰 B，任选一侧穿过</text>
+<text x="965" y="202" font-size="17" font-weight="400" fill="#46626B" text-anchor="end">俯视  +Z 向上</text>
+<rect x="133" y="226.75" width="756" height="425.25" fill="#EDE6F3" stroke="#715189" stroke-width="2"/>
+<rect x="133" y="652" width="756" height="308.7" fill="#DDEEE8" stroke="none" stroke-width="1"/>
+<polyline points="133,226.75 133,960.7" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="227.5,226.75 227.5,960.7" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="322,226.75 322,960.7" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="416.5,226.75 416.5,960.7" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="511,226.75 511,960.7" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="605.5,226.75 605.5,960.7" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="700,226.75 700,960.7" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="794.5,226.75 794.5,960.7" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="889,226.75 889,960.7" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="133,274 889,274" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="133,368.5 889,368.5" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="133,463 889,463" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="133,557.5 889,557.5" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="133,652 889,652" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="133,746.5 889,746.5" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="133,841 889,841" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="133,935.5 889,935.5" fill="none" stroke="#C5D2CB" stroke-width="0.8"/>
+<polyline points="133,265 889,265" fill="none" stroke="#715189" stroke-width="1.3"/>
+<polyline points="129,272 137,258" fill="none" stroke="#715189" stroke-width="1.8"/>
+<polyline points="885,272 893,258" fill="none" stroke="#715189" stroke-width="1.8"/>
+<text x="511" y="256" font-size="17" font-weight="700" fill="#715189" text-anchor="middle">12.00   /   教学房净宽</text>
+<polyline points="107,226.75 107,652" fill="none" stroke="#715189" stroke-width="1.3"/>
+<polyline points="101,229.75 113,223.75" fill="none" stroke="#715189" stroke-width="1.6"/>
+<polyline points="101,655 113,649" fill="none" stroke="#715189" stroke-width="1.6"/>
+<text x="97" y="445.375" font-size="17" font-weight="700" fill="#715189" text-anchor="end">6.75</text>
+<text x="511" y="304" font-size="20" font-weight="700" fill="#715189" text-anchor="middle">第一次进入时沿 X 横移，接近 NPC 后对话</text>
+<circle cx="416.5" cy="358.5964" r="19.53" fill="#FFFFFF" stroke="#715189" stroke-width="2"/>
+<polyline points="416.5,909.8464 416.5,386.5964" fill="none" stroke="#715189" stroke-width="3" stroke-dasharray="9 6"/>
+<polygon points="416.5,380.5964 410.86,392.5964 422.14,392.5964" fill="#715189" stroke="none" stroke-width="1"/>
+<polyline points="440.5,358.5964 475,358.5964" fill="none" stroke="#715189" stroke-width="3"/>
+<polygon points="481,358.5964 469,352.9564 469,364.2364" fill="#715189" stroke="none" stroke-width="1"/>
+<text x="384.5" y="363.5964" font-size="18" font-weight="700" fill="#715189" text-anchor="end">左落点</text>
+<circle cx="605.5" cy="358.5964" r="19.53" fill="#FFFFFF" stroke="#715189" stroke-width="2"/>
+<polyline points="605.5,909.8464 605.5,386.5964" fill="none" stroke="#715189" stroke-width="3" stroke-dasharray="9 6"/>
+<polygon points="605.5,380.5964 599.86,392.5964 611.14,392.5964" fill="#715189" stroke="none" stroke-width="1"/>
+<polyline points="581.5,358.5964 547,358.5964" fill="none" stroke="#715189" stroke-width="3"/>
+<polygon points="541,358.5964 553,364.2364 553,352.9564" fill="#715189" stroke="none" stroke-width="1"/>
+<text x="637.5" y="363.5964" font-size="18" font-weight="700" fill="#715189" text-anchor="start">右落点</text>
+<circle cx="511" cy="358.5964" r="22" fill="#715189" stroke="#FFFFFF" stroke-width="2"/>
+<text x="511" y="363.5964" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">师</text>
+<text x="511" y="408" font-size="18" font-weight="700" fill="#715189" text-anchor="middle">NPC</text>
+<text x="227.5" y="466" font-size="18" font-weight="700" fill="#152F39" text-anchor="middle">按 E 展开房间</text>
+<text x="227.5" y="496" font-size="17" font-weight="400" fill="#46626B" text-anchor="middle">净高建议 4.50</text>
+<text x="772.45" y="466" font-size="18" font-weight="700" fill="#152F39" text-anchor="middle">完成后出山</text>
+<text x="772.45" y="496" font-size="17" font-weight="400" fill="#46626B" text-anchor="middle">回到幕上 2D</text>
+<rect x="133" y="648.85" width="236.25" height="6.3" fill="#007569" stroke="#152F39" stroke-width="1"/>
+<text x="251.125" y="628" font-size="20" font-weight="700" fill="#007569" text-anchor="middle">固定山片 A</text>
+<text x="251.125" y="686" font-size="17" font-weight="700" fill="#007569" text-anchor="middle">宽 3.75</text>
+<rect x="652.75" y="648.85" width="236.25" height="6.3" fill="#007569" stroke="#152F39" stroke-width="1"/>
+<text x="770.875" y="628" font-size="20" font-weight="700" fill="#007569" text-anchor="middle">固定山片 C</text>
+<text x="770.875" y="686" font-size="17" font-weight="700" fill="#007569" text-anchor="middle">宽 3.75</text>
+<rect x="369.25" y="648.85" width="283.5" height="6.3" fill="none" stroke="#A64D17" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="369.25,652 369.2999,655.76 369.4495,659.5174 369.6987,663.2696 370.0473,667.0137 370.4952,670.7473 371.0419,674.4678 371.6872,678.1724 372.4304,681.8586 373.2712,685.5237 374.2089,689.1653 375.2429,692.7807 376.3724,696.3675 377.5967,699.923 378.9148,703.4448 380.3259,706.9303 381.829,710.3773 383.4229,713.7831 385.1067,717.1454 386.879,720.462 388.7387,723.7303 390.6844,726.9481 392.7148,730.1132 394.8285,733.2234 397.0239,736.2763 399.2995,739.27 401.6537,742.2023 404.0849,745.071 406.5913,747.8743 409.1712,750.6101 411.8227,753.2765 414.5441,755.8716 417.3333,758.3937 420.1884,760.8408 423.1075,763.2114 426.0884,765.5037 429.1291,767.7161 432.2274,769.8471 435.3811,771.8951 438.588,773.8588 441.8459,775.7367 445.1525,777.5275 448.5054,779.23 451.9022,780.843 455.3407,782.3653 458.8183,783.7958 462.3327,785.1336 465.8813,786.3777 469.4617,787.5272 473.0713,788.5814 476.7076,789.5394" fill="none" stroke="#A64D17" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="652.75,652 652.7001,648.24 652.5505,644.4826 652.3013,640.7304 651.9527,636.9863 651.5048,633.2527 650.9581,629.5322 650.3128,625.8276 649.5696,622.1414 648.7288,618.4763 647.7911,614.8347 646.7571,611.2193 645.6276,607.6325 644.4033,604.077 643.0852,600.5552 641.6741,597.0697 640.171,593.6227 638.5771,590.2169 636.8933,586.8546 635.121,583.538 633.2613,580.2697 631.3156,577.0519 629.2852,573.8868 627.1715,570.7766 624.9761,567.7237 622.7005,564.73 620.3463,561.7977 617.9151,558.929 615.4087,556.1257 612.8288,553.3899 610.1773,550.7235 607.4559,548.1284 604.6667,545.6063 601.8116,543.1592 598.8925,540.7886 595.9116,538.4963 592.8709,536.2839 589.7726,534.1529 586.6189,532.1049 583.412,530.1412 580.1541,528.2633 576.8475,526.4725 573.4946,524.77 570.0978,523.157 566.6593,521.6347 563.1817,520.2042 559.6673,518.8664 556.1187,517.6223 552.5383,516.4728 548.9287,515.4186 545.2924,514.4606" fill="none" stroke="#A64D17" stroke-width="2" stroke-dasharray="6 5"/>
+<polygon points="473.6511,788.7774 542.236,513.6985 548.3489,515.2226 479.764,790.3015" fill="#F4BB51" stroke="#A64D17" stroke-width="2"/>
+<circle cx="511" cy="652" r="10" fill="#FFFFFF" stroke="#A64D17" stroke-width="4"/>
+<text x="545" y="581" font-size="21" font-weight="700" fill="#A64D17" text-anchor="start">B</text>
+<text x="554" y="629" font-size="18" font-weight="700" fill="#A64D17" text-anchor="start">76°</text>
+<text x="400" y="585" font-size="16" font-weight="700" fill="#715189" text-anchor="end">左缝</text>
+<text x="623" y="712" font-size="16" font-weight="700" fill="#715189" text-anchor="start">右缝</text>
+<circle cx="416.5" cy="909.8464" r="19.53" fill="#FFFFFF" stroke="#715189" stroke-width="2"/>
+<circle cx="605.5" cy="909.8464" r="19.53" fill="#FFFFFF" stroke="#715189" stroke-width="2"/>
+<polyline points="133,925.5964 889,925.5964" fill="none" stroke="#007569" stroke-width="1" stroke-dasharray="7 5"/>
+<text x="148" y="910.5964" font-size="18" font-weight="700" fill="#152F39" text-anchor="start">幕上起点</text>
+<circle cx="274.75" cy="925.5964" r="16" fill="#B7372D" stroke="#FFFFFF" stroke-width="2"/>
+<text x="274.75" y="930.5964" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">起</text>
+<polyline points="294.75,925.5964 390.5,925.5964" fill="none" stroke="#007569" stroke-width="3"/>
+<polygon points="396.5,925.5964 384.5,919.9564 384.5,931.2364" fill="#007569" stroke="none" stroke-width="1"/>
+<polyline points="440.5,925.5964 575.5,925.5964" fill="none" stroke="#007569" stroke-width="3"/>
+<polygon points="581.5,925.5964 569.5,919.9564 569.5,931.2364" fill="#007569" stroke="none" stroke-width="1"/>
+<circle cx="700" cy="925.5964" r="16" fill="#007569" stroke="#FFFFFF" stroke-width="2"/>
+<text x="700" y="930.5964" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">E</text>
+<text x="720" y="907.5964" font-size="18" font-weight="700" fill="#007569" text-anchor="start">出山</text>
+<text x="511" y="850" font-size="17" font-weight="700" fill="#A64D17" text-anchor="middle">B 绕中央竖轴转动</text>
+<polyline points="369.25,1000 652.75,1000" fill="none" stroke="#A64D17" stroke-width="1.3"/>
+<polyline points="365.25,1007 373.25,993" fill="none" stroke="#A64D17" stroke-width="1.8"/>
+<polyline points="648.75,1007 656.75,993" fill="none" stroke="#A64D17" stroke-width="1.8"/>
+<text x="511" y="991" font-size="17" font-weight="700" fill="#A64D17" text-anchor="middle">闭合宽 4.50</text>
+<text x="133" y="995" font-size="17" font-weight="700" fill="#152F39" text-anchor="middle">−28.5</text>
+<text x="369.25" y="995" font-size="17" font-weight="700" fill="#152F39" text-anchor="middle">−24.75</text>
+<text x="652.75" y="995" font-size="17" font-weight="700" fill="#152F39" text-anchor="middle">−20.25</text>
+<text x="889" y="995" font-size="17" font-weight="700" fill="#152F39" text-anchor="middle">−16.5</text>
+<rect x="60" y="1035" width="903" height="151" fill="#F8EBD0" stroke="none" stroke-width="1"/>
+<rect x="60" y="1035" width="6" height="151" fill="#A64D17" stroke="none" stroke-width="1"/>
+<text x="80" y="1069" font-size="22" font-weight="700" fill="#A64D17" text-anchor="start">单侧可用投影约 1.66 U，需复测转动中的通行空间</text>
+<text x="80" y="1103" font-size="18" font-weight="400" fill="#152F39" text-anchor="start">山片厚 0.10，转后横向占宽约 1.19。每侧投影余量为 (4.50 − 1.19) ÷ 2。</text>
+<text x="80" y="1133" font-size="18" font-weight="400" fill="#152F39" text-anchor="start">悟空宽 0.62。白模先试对齐缝口再穿幕，过缝动作不要求提前解锁 E。</text>
+<text x="80" y="1163" font-size="18" font-weight="400" fill="#152F39" text-anchor="start">幕布碰撞在 B 的开口处分段。轴心固定，左右两端均可推。</text>
+<polyline points="992,183 992,1190" fill="none" stroke="#C5D2CB" stroke-width="1.5"/>
+<rect x="1025" y="178" width="36" height="30" fill="#152F39" stroke="none" stroke-width="1"/>
+<text x="1043" y="200" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="1073" y="202" font-size="25" font-weight="700" fill="#152F39" text-anchor="start">从教学房回到幕上</text>
+<rect x="1025" y="234" width="715" height="38" fill="#152F39" stroke="none" stroke-width="1"/>
+<text x="1036" y="259.12" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">位置</text>
+<text x="1255" y="259.12" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">世界 X</text>
+<text x="1404" y="259.12" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">世界 Z</text>
+<text x="1537" y="259.12" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">尺寸或操作</text>
+<polyline points="1025,272 1740,272" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<rect x="1025" y="272" width="715" height="38" fill="#EDF0EB" stroke="none" stroke-width="1"/>
+<text x="1036" y="297.12" font-size="17" font-weight="700" fill="#007569" text-anchor="start">试走起点</text>
+<text x="1255" y="297.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">−26.25</text>
+<text x="1404" y="297.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">0</text>
+<text x="1537" y="297.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">朝 +X</text>
+<polyline points="1025,310 1740,310" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<text x="1036" y="335.12" font-size="17" font-weight="700" fill="#007569" text-anchor="start">B 轴</text>
+<text x="1255" y="335.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">−22.50</text>
+<text x="1404" y="335.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">4.3428</text>
+<text x="1537" y="335.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">高 6，A/C 高 4.5</text>
+<polyline points="1025,348 1740,348" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<rect x="1025" y="348" width="715" height="38" fill="#EDF0EB" stroke="none" stroke-width="1"/>
+<text x="1036" y="373.12" font-size="17" font-weight="700" fill="#007569" text-anchor="start">左 / 右落点</text>
+<text x="1255" y="373.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">−24 / −21</text>
+<text x="1404" y="373.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">9</text>
+<text x="1537" y="373.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">脚底 Y = 0</text>
+<polyline points="1025,386 1740,386" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<text x="1036" y="411.12" font-size="17" font-weight="700" fill="#007569" text-anchor="start">教学 NPC</text>
+<text x="1255" y="411.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">−22.50</text>
+<text x="1404" y="411.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">9</text>
+<text x="1537" y="411.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">高 1.80</text>
+<polyline points="1025,424 1740,424" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<rect x="1025" y="424" width="715" height="38" fill="#EDF0EB" stroke="none" stroke-width="1"/>
+<text x="1036" y="449.12" font-size="17" font-weight="700" fill="#007569" text-anchor="start">出山按 E</text>
+<text x="1255" y="449.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">−19.50</text>
+<text x="1404" y="449.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">0</text>
+<text x="1537" y="449.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">2D 切 3D</text>
+<polyline points="1025,462 1740,462" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<text x="1036" y="487.12" font-size="17" font-weight="700" fill="#007569" text-anchor="start">少女占位</text>
+<text x="1255" y="487.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">−16.50</text>
+<text x="1404" y="487.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">0</text>
+<text x="1537" y="487.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">高 1.60</text>
+<polyline points="1025,500 1740,500" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<rect x="1025" y="500" width="715" height="38" fill="#EDF0EB" stroke="none" stroke-width="1"/>
+<text x="1036" y="525.12" font-size="17" font-weight="700" fill="#007569" text-anchor="start">篮心</text>
+<text x="1255" y="525.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">−15</text>
+<text x="1404" y="525.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">−1.50</text>
+<text x="1537" y="525.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">按 F 进入</text>
+<polyline points="1025,538 1740,538" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<text x="1036" y="563.12" font-size="17" font-weight="700" fill="#007569" text-anchor="start">出篮参考点</text>
+<text x="1255" y="563.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">−13.875</text>
+<text x="1404" y="563.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">−1.50</text>
+<text x="1537" y="563.12" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">向右接主路</text>
+<polyline points="1025,576 1740,576" fill="none" stroke="#C5D2CB" stroke-width="0.9"/>
+<rect x="1025" y="612" width="36" height="30" fill="#152F39" stroke="none" stroke-width="1"/>
+<text x="1043" y="634" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
+<text x="1073" y="636" font-size="25" font-weight="700" fill="#152F39" text-anchor="start">篮外尺寸与交互</text>
+<text x="1739" y="636" font-size="16" font-weight="400" fill="#46626B" text-anchor="end">局部放大</text>
+<polygon points="1111,796 1255,796 1234.6,886 1131.4,886" fill="#F4BB51" stroke="#A64D17" stroke-width="2"/>
+<polyline points="1123,796 1243,796" fill="none" stroke="#A64D17" stroke-width="3"/>
+<polyline points="1237,796 1236.74,790.7071 1235.9624,785.4651 1234.6748,780.3246 1232.8895,775.3351 1230.6237,770.5446 1227.8994,765.9992 1224.7426,761.7428 1221.1838,757.8162 1217.2572,754.2574 1213.0008,751.1006 1208.4554,748.3763 1203.6649,746.1105 1198.6754,744.3252 1193.5349,743.0376 1188.2929,742.26 1183,742 1177.7071,742.26 1172.4651,743.0376 1167.3246,744.3252 1162.3351,746.1105 1157.5446,748.3763 1152.9992,751.1006 1148.7428,754.2574 1144.8162,757.8162 1141.2574,761.7428 1138.1006,765.9992 1135.3763,770.5446 1133.1105,775.3351 1131.3252,780.3246 1130.0376,785.4651 1129.26,790.7071 1129,796" fill="none" stroke="#A64D17" stroke-width="3"/>
+<polyline points="1058,886 1310,886" fill="none" stroke="#152F39" stroke-width="2"/>
+<polyline points="1111,937 1255,937" fill="none" stroke="#A64D17" stroke-width="1.3"/>
+<polyline points="1107,944 1115,930" fill="none" stroke="#A64D17" stroke-width="1.8"/>
+<polyline points="1251,944 1259,930" fill="none" stroke="#A64D17" stroke-width="1.8"/>
+<text x="1183" y="928" font-size="17" font-weight="700" fill="#A64D17" text-anchor="middle">外径 1.20</text>
+<polyline points="1076,742 1076,886" fill="none" stroke="#46626B" stroke-width="1.3"/>
+<polyline points="1070,745 1082,739" fill="none" stroke="#46626B" stroke-width="1.6"/>
+<polyline points="1070,889 1082,883" fill="none" stroke="#46626B" stroke-width="1.6"/>
+<text x="1066" y="820" font-size="17" font-weight="700" fill="#46626B" text-anchor="end">1.20</text>
+<text x="1183" y="707" font-size="18" font-weight="700" fill="#46626B" text-anchor="middle">正视  XY</text>
+<circle cx="1539" cy="816" r="107.5" fill="#F8EBD0" stroke="#A64D17" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="1539" cy="816" r="51.6" fill="#F4BB51" stroke="#A64D17" stroke-width="2"/>
+<circle cx="1539" cy="816" r="38.7" fill="#FAF8F1" stroke="#A64D17" stroke-width="1.5"/>
+<polyline points="1539,816 1640.5,816" fill="none" stroke="#A64D17" stroke-width="2"/>
+<polygon points="1646.5,816 1634.5,810.36 1634.5,821.64" fill="#A64D17" stroke="none" stroke-width="1"/>
+<text x="1660" y="822" font-size="18" font-weight="700" fill="#A64D17" text-anchor="start">1.25</text>
+<circle cx="1453" cy="816" r="26.66" fill="#B7372D" stroke="#FFFFFF" stroke-width="2"/>
+<text x="1453" y="823" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="middle">F</text>
+<text x="1539" y="687" font-size="18" font-weight="700" fill="#46626B" text-anchor="middle">俯视  XZ</text>
+<text x="1539" y="955" font-size="17" font-weight="700" fill="#A64D17" text-anchor="middle">近篮口交互半径</text>
+<text x="1025" y="1005" font-size="20" font-weight="700" fill="#152F39" text-anchor="start">篮身高 0.75，开口直径 0.90，提手最高 1.20。</text>
+<text x="1025" y="1042" font-size="18" font-weight="400" fill="#46626B" text-anchor="start">切到 3D 后从 −X 一侧向 +X 看，移到 Z = −1.50 接近篮口。</text>
+<text x="1025" y="1075" font-size="18" font-weight="400" fill="#46626B" text-anchor="start">只有在交互范围内按 F 才入篮。切维、靠近、踩篮沿均不触发。</text>
+<rect x="1025" y="1107" width="715" height="79" fill="#EDF0EB" stroke="none" stroke-width="1"/>
+<text x="1041" y="1138" font-size="17" font-weight="700" fill="#007569" text-anchor="start">镜头   2D 半高 5.10，前看 3.60。3D 转角 90°，俯角 27°。</text>
+<text x="1041" y="1167" font-size="17" font-weight="400" fill="#152F39" text-anchor="start">距离 10，切维 0.40 秒。复测少女与提手是否挡住篮口。</text>
+</svg>

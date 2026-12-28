@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace WhiteTiger
 {
@@ -22,6 +22,21 @@ namespace WhiteTiger
         float turnTime, vertical, lateJump, queuedJump;
         bool[] escaping;
         const float Skin = .0001f;
+
+        // Optional extension registered only by the creek-to-lair working scene.
+        [System.NonSerialized] public TailRoute tail;
+        public void Place(Vector3 feet, bool depth, int support = -1)
+        {
+            transform.position = feet;
+            InDepth = depth;
+            AngleBlend = depth ? 1 : 0;
+            turnTime = vertical = lateJump = queuedJump = 0;
+            Support = support;
+            steps[0].gameObject.SetActive(depth);
+            for (int i = 0; i < walls.Length; i++)
+                escaping[i] = !depth && Footprint(feet, walls[i].bounds);
+            PlaceShadow();
+        }
 
         public void ResetRoute()
         {
@@ -61,7 +76,7 @@ namespace WhiteTiger
             }
             for (int i = 0; i < walls.Length; i++)
                 escaping[i] = !InDepth && Footprint(p, walls[i].bounds);
-            if (Support >= 0 && ((!InDepth && Support == 0) || !Footprint(p, steps[Support].bounds)))
+            if (Support >= 0 && Support < steps.Length && ((!InDepth && Support == 0) || !Footprint(p, steps[Support].bounds)))
             {
                 Support = -2;
                 lateJump = grace;
@@ -82,6 +97,11 @@ namespace WhiteTiger
         {
             if (amount == 0) return;
             float from = p[axis];
+            if (tail && tail.Active)
+            {
+                p[axis] = tail.Constrain(p,axis,from + amount);
+                return;
+            }
             var floor = ground.bounds;
             p[axis] = Mathf.Clamp(from + amount, floor.min[axis] + radius, floor.max[axis] - radius);
             for (int i = 0; i < walls.Length; i++)
@@ -94,6 +114,7 @@ namespace WhiteTiger
 
         int Below(Vector3 p, out float top)
         {
+            if (tail && tail.Active) return tail.Surface(p,out top);
             int result = -1;
             top = ground.bounds.max.y;
             for (int i = InDepth ? 0 : 1; i < steps.Length; i++)
@@ -113,19 +134,50 @@ namespace WhiteTiger
             var p = transform.position;
             Below(p, out float y);
             shadow.position = new Vector3(p.x, y + .014f, p.z);
-            shadow.gameObject.SetActive(InDepth);
+            shadow.gameObject.SetActive(InDepth && y > -5f);
+        }
+
+        float AdvanceTurn(float dt)
+        {
+            turnTime = Mathf.Max(0, turnTime - dt);
+            AngleBlend = Mathf.SmoothStep(0, 1, InDepth ? 1 - turnTime / turnDuration : turnTime / turnDuration);
+            return dt * .2f;
+        }
+
+        // The scripted jump owns both axes. Keep the usual turn slow motion
+        // without subtracting horizontal distance from the committed landing.
+        internal float LeapStep(float dt,bool turn)
+        {
+            if (turn && !Turning) Turn();
+            return Turning ? AdvanceTurn(dt) : dt;
+        }
+
+        internal void Land(Vector3 feet)
+        {
+            transform.position = feet;
+            Support = -1;
+            vertical = queuedJump = lateJump = 0;
+            PlaceShadow();
         }
 
         public void Tick(float dt, Vector2 input, bool turn, bool jump, bool holding)
         {
             if (turn && !Turning) Turn();
+            // A change of dimension can invalidate a projected landing instantly.
+            if (tail && tail.Active && Grounded)
+            {
+                int support = Below(transform.position, out float heightHere);
+                if (support != Support || heightHere < transform.position.y - .001f)
+                {
+                    Support = -2;
+                    lateJump = grace;
+                }
+            }
             if (jump) queuedJump = buffer;
             var p = transform.position;
             if (Turning)
             {
-                turnTime = Mathf.Max(0, turnTime - dt);
-                AngleBlend = Mathf.SmoothStep(0, 1, InDepth ? 1 - turnTime / turnDuration : turnTime / turnDuration);
-                dt *= .2f;
+                dt = AdvanceTurn(dt);
             }
             else
             {
@@ -144,6 +196,7 @@ namespace WhiteTiger
             queuedJump -= dt;
             lateJump -= dt;
             int next = Below(p, out float y);
+            if (Grounded && (Support==60 || next==60) && y > -5f) p.y=y;
             float accel = gravity * (vertical > 0 && !holding ? 2.7f : 1);
             p.y += vertical * dt - .5f * accel * dt * dt;
             vertical -= accel * dt;

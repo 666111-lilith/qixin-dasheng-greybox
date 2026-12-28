@@ -1,0 +1,12 @@
+L02  |  2026/12/28 23:38:19
+Saved scene loaded. 62 nodes. Input simulation at 60 Hz.
+PASS closed creek blocks horizontal and depth bypass
+PASS creek, 2D bridge, automatic key on bank
+PASS early release falls, items retained on retry
+PASS mid-leap dimension change
+PASS ground route, trust, charged jump and checkpoint (2071 frames)
+PASS continuous mountain, door, basket with item, vine, P0-P3, hair, X32 seam
+PASS creek, 3D bridge, automatic key on bank
+PASS door, F grab/release, partial stop, latch, C1 -> C4 in 2D and 3D
+PASS cloud route, trust, charged jump and checkpoint (2201 frames)
+PASS. Creek to lair.

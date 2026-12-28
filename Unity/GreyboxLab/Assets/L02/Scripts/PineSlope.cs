@@ -49,6 +49,7 @@ namespace WhiteTiger
 
         void Update()
         {
+            if (player.tail && player.tail.Active) { player.tail.Drive(); return; }
 #if UNITY_EDITOR
             if (Input.GetKeyDown(KeyCode.Alpha1)) previewSize = 0;
             if (Input.GetKeyDown(KeyCode.Alpha2)) previewSize = 4.5f;
@@ -184,7 +185,7 @@ namespace WhiteTiger
 
         void OnGUI()
         {
-            if (!hud) return;
+            if (!hud || (player.tail && player.tail.Active)) return;
             if (text == null) text = new GUIStyle {font = font, normal = {textColor = Color.white}};
             float s = Mathf.Min(Screen.width / 1080f,Screen.height / 600f);
             var saved = GUI.matrix;

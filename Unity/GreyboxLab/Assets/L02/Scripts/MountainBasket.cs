@@ -140,6 +140,17 @@ namespace WhiteTiger
             Display();
         }
 
+        // Editor prototype shortcut. The normal route still hands off after the basket.
+        public void StartAtCreek()
+        {
+            Restart();
+            SetArea(Area.Return);
+            Learned=Tried=true;
+            T("BOWL").Find("Rice").gameObject.SetActive(false);
+            T("BOWL").Find("Revealed").gameObject.SetActive(true);
+            pine.enabled=true;
+        }
+
         void CloseMountain()
         {
             panelAngle=0;
@@ -267,6 +278,7 @@ namespace WhiteTiger
 
         void Update()
         {
+            if(Motor.tail && Motor.tail.Active) return;
             if(Input.GetKeyDown(KeyCode.R)) { Restart(true); return; }
             if(pine.enabled)
             {

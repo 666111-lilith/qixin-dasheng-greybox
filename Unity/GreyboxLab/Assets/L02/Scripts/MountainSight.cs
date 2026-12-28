@@ -138,6 +138,11 @@ namespace WhiteTiger
             lens.SetVector("_Lens",new Vector4(pos.x,pos.y,Radius,Touching ? Progress : 0));
         }
 
+        public void PointLens(Vector2 pointer, float progress)
+        {
+            lens.SetVector("_Lens",new Vector4(pointer.x,pointer.y,Radius,progress));
+        }
+
         void Paint()
         {
             if(lastPaint==Progress) return;

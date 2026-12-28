@@ -30,6 +30,44 @@ namespace WhiteTiger
             s.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        // Add just the teaching room exit to an existing blockout. Never rebuild
+        // the hand placed level, or overwrite a door the designer already moved.
+        [MenuItem("Tools/L02/Add teaching room exit to saved scene %#&F10")]
+        static void AddRoomDoor()
+        {
+            var scene=SceneManager.GetActiveScene();
+            if(EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling ||
+                scene.path!=ScenePath || scene.isDirty || SceneManager.sceneCount!=1)
+                throw new InvalidOperationException("Open just the saved Mountain Basket scene in Edit mode.");
+            Validate();
+            var run=UnityEngine.Object.FindObjectOfType<MountainBasket>();
+            if(run.ids.Contains("RM-EXIT")) return;
+            var parts=run.ids.Zip(run.objects,(id,t)=>(id,t)).ToDictionary(x=>x.id,x=>x.t);
+            AddExit(run,parts,hex=>AssetDatabase.LoadAssetAtPath<Material>(
+                Palette+"/MB_"+hex.TrimStart('#')+".mat") ?? throw new Exception("Missing colour "+hex));
+            foreach(Transform t in parts["ROOMART"])
+                if(t.name=="出山指引") t.gameObject.SetActive(false);
+            EditorSceneManager.MarkSceneDirty(scene);
+            Validate();
+            if(!EditorSceneManager.SaveScene(scene)) throw new IOException("Cannot save room exit");
+            EditorSceneManager.OpenScene(ScenePath);
+            Validate();
+            Debug.Log("L02-20 teaching room exit saved and reloaded.");
+        }
+
+        static void AddExit(MountainBasket run,Dictionary<string,Transform> parts,Func<string,Material> mat)
+        {
+            var floor=parts["RM"];
+            var door=new GameObject("RM-EXIT  教学房出山门（仅三维）").transform;
+            door.SetParent(run.room,false);
+            door.position=floor.TransformPoint(.5f,.5f,-.5f)+2*Vector3.forward;
+            Tag(door.gameObject,"RM-EXIT","教学房侧墙门底中心 · 三维走近按 F 出山",GreyboxKind.Goal);
+            parts.Add("RM-EXIT",door);
+            BasketScenery.BuildExit(parts,mat);
+            run.ids=parts.Keys.ToArray();
+            run.objects=parts.Values.ToArray();
+        }
+
         [MenuItem("Tools/L02/Create or check Mountain Basket %#&F8")]
         public static void Run()
         {
@@ -140,8 +178,7 @@ namespace WhiteTiger
             for(int i=1;i<=8;i++) Extra("ROCK"+i,run.interior);
             BasketScenery.Build(parts,ColorMat);
             for(int i=1;i<=8;i++) parts["ROCK"+i].gameObject.SetActive(false);
-            run.ids=parts.Keys.ToArray();
-            run.objects=run.ids.Select(k=>parts[k]).ToArray();
+            AddExit(run,parts,ColorMat);
 
             // Additional walking bounds in the copy only. The ground solids
             // still meet at -6. Never enlarge or rescale the original G01.

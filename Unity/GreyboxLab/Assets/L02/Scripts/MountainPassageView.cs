@@ -87,7 +87,7 @@ namespace WhiteTiger
 
         static float Ease(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
 
-        public void Frame(float t,bool left,Vector3 start,Vector3 feet,Vector3 room,float baseSize)
+        public void Frame(float t,bool left,Vector3 startFocus,Vector3 feet,Vector3 room,float roadSize,float roomSize)
         {
             // The first and last poses match the normal road / classroom shots.
             // Only a slight pitch before the wipe, never an orbit or depth mode.
@@ -97,15 +97,17 @@ namespace WhiteTiger
             float closeSize=Mathf.Max(1.31f,1.68f/camera.aspect);
             if(t<SceneChange)
             {
-                focus=Vector3.Lerp(start+new Vector3(3.6f,2.05f,0),close,Ease(0,.36f,t));
-                size=Mathf.Lerp(baseSize,closeSize,Ease(.06f,.54f,t));
+                focus=Vector3.Lerp(startFocus,close,Ease(0,.36f,t));
+                size=Mathf.Lerp(roadSize,closeSize,Ease(.06f,.54f,t));
+                // A right-side entry must not pan on to the girl before the wipe.
+                focus.x=Mathf.Min(focus.x,startFocus.x+(roadSize-size)*camera.aspect+1.8f);
                 pitch=8*Ease(.13f,.41f,t);
             }
             else
             {
                 float pull=Ease(SceneChange,1,t);
                 focus=Vector3.Lerp(close,new Vector3(room.x,2.15f,room.z),pull);
-                size=Mathf.Lerp(closeSize,baseSize,pull);
+                size=Mathf.Lerp(closeSize,roomSize,pull);
             }
             var look=Quaternion.Euler(pitch,0,0);
             camera.transform.SetPositionAndRotation(focus-look*Vector3.forward*28,look);

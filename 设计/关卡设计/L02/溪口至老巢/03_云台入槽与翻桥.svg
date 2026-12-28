@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1273" width="1800" height="1273" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" stroke-linejoin="round"><title>云台与槽口前后错开，拱桥绕竖轴转动</title>
+<rect x="0" y="0" width="1800" height="1273" fill="#FAF8F1" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="1800" height="10" fill="#007569" stroke="none" stroke-width="1"/>
+<text x="58" y="53" font-size="19" font-weight="700" fill="#007569" text-anchor="start">齐心大圣    /    白虎岭    +    L02-30    /    机构详图</text>
+<text x="1742" y="53" font-size="18" font-weight="700" fill="#48636B" text-anchor="end">白模评审稿     /     新增尺寸待确认     /     2026.12.28</text>
+<text x="55" y="125" font-size="49" font-weight="700" fill="#152F39" text-anchor="start">云台与槽口前后错开，拱桥绕竖轴转动</text>
+<text x="1742" y="122" font-size="21" font-weight="400" fill="#48636B" text-anchor="end">左图沿 X 看纵深   /   右图从上方看桥的转动范围</text>
+<polyline points="58.000,152.000 1742.000,152.000" fill="none" stroke="#152F39" stroke-width="2"/>
+<polyline points="58.000,1204.000 1742.000,1204.000" fill="none" stroke="#152F39" stroke-width="1.5"/>
+<text x="58" y="1243" font-size="17" font-weight="400" fill="#48636B" text-anchor="start">原型  /  stream.html  中的 initial、arch 与落桥判定       试算  /  SlopeMotor 满按跳，v = 9.90，g = 26，水平速度 5.80</text>
+<text x="1742" y="1244" font-size="18" font-weight="700" fill="#007569" text-anchor="end">UNITY  ·  U        /        03   —   09</text>
+<rect x="58" y="177" width="830" height="698" fill="#FFFFFF" stroke="#D6E1DE" stroke-width="1.6"/>
+<text x="80" y="214" font-size="19" font-weight="700" fill="#007569" text-anchor="start">A</text>
+<text x="130" y="215" font-size="24" font-weight="700" fill="#152F39" text-anchor="start">槽口纵剖 ZY</text>
+<text x="866" y="213" font-size="18" font-weight="400" fill="#48636B" text-anchor="end">朝幕布 +Z 方向跳，剖面不画两侧壁</text>
+<polyline points="78.000,233.000 868.000,233.000" fill="none" stroke="#D6E1DE" stroke-width="1.3"/>
+<polyline points="161.000,272.000 161.000,779.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="239.000,272.000 239.000,779.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="317.000,272.000 317.000,779.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="395.000,272.000 395.000,779.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="473.000,272.000 473.000,779.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="551.000,272.000 551.000,779.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="629.000,272.000 629.000,779.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="707.000,272.000 707.000,779.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="785.000,272.000 785.000,779.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="161.000,272.000 785.000,272.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="161.000,350.000 785.000,350.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="161.000,428.000 785.000,428.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="161.000,506.000 785.000,506.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="161.000,584.000 785.000,584.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="161.000,662.000 785.000,662.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="161.000,740.000 785.000,740.000" fill="none" stroke="#EFF3F2" stroke-width="1"/>
+<polyline points="134.480,779.000 811.520,779.000" fill="none" stroke="#007569" stroke-width="3"/>
+<polyline points="811.738,268.100 811.738,779.000" fill="none" stroke="#152F39" stroke-width="4"/>
+<text x="153" y="734.3" font-size="18" font-weight="700" fill="#48636B" text-anchor="end">0.65</text>
+<polyline points="164.000,728.300 289.700,728.300" fill="none" stroke="#D6E1DE" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="153" y="621.2" font-size="18" font-weight="700" fill="#48636B" text-anchor="end">2.10</text>
+<polyline points="164.000,615.200 289.700,615.200" fill="none" stroke="#D6E1DE" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="153" y="487.04" font-size="18" font-weight="700" fill="#48636B" text-anchor="end">3.82</text>
+<polyline points="164.000,481.040 504.200,481.040" fill="none" stroke="#D6E1DE" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="153" y="292.03999999999996" font-size="18" font-weight="700" fill="#48636B" text-anchor="end">6.32</text>
+<polyline points="164.000,286.040 504.200,286.040" fill="none" stroke="#D6E1DE" stroke-width="1.5" stroke-dasharray="8 6"/>
+<rect x="293.6" y="728.3" width="124.8" height="14" fill="#ECE8F7" stroke="#67509B" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="293.6" y="615.2" width="124.8" height="14" fill="#ECE8F7" stroke="#67509B" stroke-width="2"/>
+<polyline points="267.080,728.300 267.080,615.200" fill="none" stroke="#67509B" stroke-width="3"/>
+<polygon points="267.080,615.200 261.580,626.200 272.580,626.200" fill="#67509B" stroke="#67509B" stroke-width="1"/>
+<rect x="504.2" y="481.04" width="140.4" height="10.92" fill="#ECE8F7" stroke="#67509B" stroke-width="2"/>
+<rect x="601.7" y="434.24" width="31.2" height="46.8" fill="#FFE4BC" stroke="#A24B16" stroke-width="2"/>
+<rect x="504.2" y="286.03999999999996" width="140.4" height="195" fill="none" stroke="#67509B" stroke-width="1.5" stroke-dasharray="8 6"/>
+<rect x="335.525" y="543.83" width="40.949999999999996" height="71.37" fill="#007569" stroke="none" stroke-width="1"/>
+<circle cx="356.0" cy="520.4300000000001" r="21.06" fill="#007569" stroke="none" stroke-width="2"/>
+<polyline points="356.000,615.200 360.524,607.579 365.048,600.162 369.572,592.947 374.096,585.934 378.620,579.125 383.144,572.518 387.668,566.115 392.192,559.914 396.716,553.915 401.240,548.120 405.764,542.527 410.288,537.138 414.812,531.951 419.336,526.966 423.860,522.185 428.384,517.606 432.908,513.231 437.432,509.058 441.956,505.087 446.480,501.320 451.004,497.755 455.528,494.394 460.052,491.235 464.576,488.278 469.100,485.525 473.624,482.974 478.148,480.627 482.672,478.482 487.196,476.539 491.720,474.800 496.244,473.263 500.768,471.930 505.292,470.799 509.816,469.870 514.340,469.145 518.864,468.622 523.388,468.303 527.912,468.186 532.436,468.271 536.960,468.560 541.484,469.051 546.008,469.746 550.532,470.643 555.056,471.742 559.580,473.045 564.104,474.550 568.628,476.259 573.152,478.170 577.676,480.283 582.200,482.600" fill="none" stroke="#007569" stroke-width="3" stroke-dasharray="8 6"/>
+<circle cx="582.2" cy="481.04" r="5" fill="#007569" stroke="none" stroke-width="2"/>
+<text x="197" y="331" font-size="19" font-weight="700" fill="#007569" text-anchor="start">脚底最高 Y 3.985</text>
+<polyline points="330.000,346.000 384.000,346.000 528.380,463.170" fill="none" stroke="#007569" stroke-width="1.5"/>
+<text x="574.4" y="324" font-size="19" font-weight="700" fill="#67509B" text-anchor="middle">净宽 2.20</text>
+<text x="660.2" y="444" font-size="19" font-weight="700" fill="#A24B16" text-anchor="start">F 开关</text>
+<text x="574.4" y="536" font-size="20" font-weight="700" fill="#67509B" text-anchor="middle">57   槽底</text>
+<text x="574.4" y="564" font-size="18" font-weight="400" fill="#48636B" text-anchor="middle">Z +1.30</text>
+<polyline points="356.000,691.000 574.400,691.000" fill="none" stroke="#48636B" stroke-width="1.5"/>
+<polyline points="352.000,697.000 360.000,685.000" fill="none" stroke="#48636B" stroke-width="2"/>
+<polyline points="570.400,697.000 578.400,685.000" fill="none" stroke="#48636B" stroke-width="2"/>
+<text x="465.2" y="681" font-size="18" font-weight="700" fill="#48636B" text-anchor="middle">中心相距 2.80</text>
+<text x="356.0" y="761" font-size="17" font-weight="700" fill="#67509B" text-anchor="middle">Z −1.50</text>
+<text x="707" y="762" font-size="18" font-weight="700" fill="#48636B" text-anchor="middle">靠幕 +Z</text>
+<text x="473" y="833" font-size="20" font-weight="700" fill="#152F39" text-anchor="middle">槽深 1.80   /   云台深 1.60   /   前后净空 1.10   /   高差 1.72</text>
+<rect x="910" y="177" width="832" height="698" fill="#FFFFFF" stroke="#D6E1DE" stroke-width="1.6"/>
+<text x="932" y="214" font-size="19" font-weight="700" fill="#007569" text-anchor="start">B</text>
+<text x="982" y="215" font-size="24" font-weight="700" fill="#152F39" text-anchor="start">桥面俯视 XZ</text>
+<text x="1720" y="213" font-size="18" font-weight="400" fill="#48636B" text-anchor="end">收起时顺 Z，转过 90° 后顺 X</text>
+<polyline points="930.000,233.000 1722.000,233.000" fill="none" stroke="#D6E1DE" stroke-width="1.3"/>
+<rect x="1101.0" y="280.43199999999996" width="450" height="521.136" fill="#DDEEF9" stroke="none" stroke-width="1"/>
+<rect x="990.0" y="280.43199999999996" width="110.99999999999997" height="521.136" fill="#D9EBE6" stroke="#007569" stroke-width="1.3"/>
+<rect x="1551.0" y="280.43199999999996" width="110.99999999999997" height="521.136" fill="#D9EBE6" stroke="#007569" stroke-width="1.3"/>
+<polyline points="990.000,280.432 1662.000,280.432" fill="none" stroke="#152F39" stroke-width="4"/>
+<circle cx="1326" cy="541" r="231.38928237928394" fill="none" stroke="#276592" stroke-width="1.5" stroke-dasharray="8 6"/>
+<rect x="1272.0" y="316.0" width="108" height="450" fill="#FFFFFF" stroke="#276592" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="1101.0" y="487.0" width="450" height="108" fill="#EAF4EF" stroke="#007569" stroke-width="3"/>
+<circle cx="1326" cy="541" r="7" fill="#A24B16" stroke="none" stroke-width="2"/>
+<polyline points="1309.000,541.000 1343.000,541.000" fill="none" stroke="#A24B16" stroke-width="2"/>
+<polyline points="1326.000,524.000 1326.000,558.000" fill="none" stroke="#A24B16" stroke-width="2"/>
+<text x="1326" y="414" font-size="19" font-weight="700" fill="#276592" text-anchor="middle">收起</text>
+<text x="1326" y="443" font-size="17" font-weight="700" fill="#276592" text-anchor="middle">无支撑</text>
+<text x="1326" y="642" font-size="18" font-weight="700" fill="#A24B16" text-anchor="middle">转轴</text>
+<text x="1326" y="672" font-size="19" font-weight="700" fill="#A24B16" text-anchor="middle">45.75</text>
+<text x="1326" y="699" font-size="17" font-weight="400" fill="#A24B16" text-anchor="middle">Z = 0</text>
+<text x="1200.0" y="547" font-size="23" font-weight="700" fill="#007569" text-anchor="middle">通行</text>
+<polyline points="1404.000,541.000 1521.000,541.000" fill="none" stroke="#007569" stroke-width="3"/>
+<polygon points="1521.000,541.000 1510.000,535.500 1510.000,546.500" fill="#007569" stroke="#007569" stroke-width="1"/>
+<polyline points="1392.305,376.888 1395.159,378.071 1397.992,379.302 1400.803,380.584 1403.592,381.913 1406.356,383.292 1409.096,384.718 1411.811,386.192 1414.500,387.714 1417.162,389.281 1419.796,390.895 1422.401,392.555 1424.977,394.260 1427.523,396.010 1430.038,397.804 1432.521,399.642 1434.972,401.522 1437.390,403.445 1439.773,405.410 1442.122,407.416 1444.436,409.463 1446.714,411.550 1448.955,413.677 1451.158,415.842 1453.323,418.045 1455.450,420.286 1457.537,422.564 1459.584,424.878 1461.590,427.227 1463.555,429.610 1465.478,432.028 1467.358,434.479 1469.196,436.962 1470.990,439.477 1472.740,442.023 1474.445,444.599 1476.105,447.204 1477.719,449.838 1479.286,452.500 1480.808,455.189 1482.282,457.904 1483.708,460.644 1485.087,463.408 1486.416,466.197 1487.698,469.008 1488.929,471.841 1490.112,474.695" fill="none" stroke="#A24B16" stroke-width="3"/>
+<polyline points="1487.698,469.008 1490.112,474.695" fill="none" stroke="#A24B16" stroke-width="3"/>
+<polygon points="1490.112,474.695 1490.876,462.420 1480.751,466.718" fill="#A24B16" stroke="#A24B16" stroke-width="1"/>
+<text x="1494.0" y="394" font-size="21" font-weight="700" fill="#A24B16" text-anchor="middle">90°</text>
+<polyline points="1588.000,487.000 1588.000,595.000" fill="none" stroke="#007569" stroke-width="1.5"/>
+<polyline points="1582.000,491.000 1594.000,483.000" fill="none" stroke="#007569" stroke-width="2"/>
+<polyline points="1582.000,599.000 1594.000,591.000" fill="none" stroke="#007569" stroke-width="2"/>
+<text x="1598" y="547.0" font-size="18" font-weight="700" fill="#007569" text-anchor="start">1.80</text>
+<text x="1044" y="476" font-size="18" font-weight="700" fill="#007569" text-anchor="middle">X 42</text>
+<text x="1608" y="476" font-size="18" font-weight="700" fill="#007569" text-anchor="middle">X 49.5</text>
+<polyline points="1101.000,841.000 1551.000,841.000" fill="none" stroke="#48636B" stroke-width="1.5"/>
+<polyline points="1097.000,847.000 1105.000,835.000" fill="none" stroke="#48636B" stroke-width="2"/>
+<polyline points="1547.000,847.000 1555.000,835.000" fill="none" stroke="#48636B" stroke-width="2"/>
+<text x="1326.0" y="831" font-size="18" font-weight="700" fill="#48636B" text-anchor="middle">通行跨度 7.50</text>
+<rect x="58" y="895" width="830" height="284" fill="#FFFFFF" stroke="#D6E1DE" stroke-width="1.6"/>
+<text x="80" y="932" font-size="19" font-weight="700" fill="#007569" text-anchor="start">C</text>
+<text x="130" y="933" font-size="24" font-weight="700" fill="#152F39" text-anchor="start">满按空格并按 A</text>
+<text x="866" y="931" font-size="18" font-weight="400" fill="#48636B" text-anchor="end">以顶停 0.80 秒为首轮试值</text>
+<polyline points="78.000,951.000 868.000,951.000" fill="none" stroke="#D6E1DE" stroke-width="1.3"/>
+<polyline points="84.000,974.000 84.000,996.000" fill="none" stroke="#007569" stroke-width="5"/>
+<text x="98" y="995" font-size="23" font-weight="700" fill="#007569" text-anchor="start">建议在 Y 2.10 起跳，脚底约 0.50 秒后落到 Z +1.40</text>
+<text x="86" y="1032" font-size="19" font-weight="400" fill="#152F39" text-anchor="start">满跳上升 1.885，理论起跳下限 Y 1.935，顶点余量仅 0.165。</text>
+<text x="86" y="1066" font-size="19" font-weight="400" fill="#152F39" text-anchor="start">从下方可穿过槽底，下降才承重。仅 3D 进槽，侧壁不挡镜头。</text>
+<text x="86" y="1100" font-size="19" font-weight="400" fill="#152F39" text-anchor="start">按 F 后沿 −Z 退回左岸。过桥先对中，或切回 2D 走投影。</text>
+<rect x="910" y="895" width="832" height="284" fill="#FFFFFF" stroke="#D6E1DE" stroke-width="1.6"/>
+<text x="932" y="932" font-size="19" font-weight="700" fill="#007569" text-anchor="start">D</text>
+<text x="982" y="933" font-size="24" font-weight="700" fill="#152F39" text-anchor="start">桥面与边缘</text>
+<text x="1720" y="931" font-size="18" font-weight="400" fill="#48636B" text-anchor="end">桥面按连续拱线承重</text>
+<polyline points="930.000,951.000 1722.000,951.000" fill="none" stroke="#D6E1DE" stroke-width="1.3"/>
+<polyline points="938.000,974.000 938.000,996.000" fill="none" stroke="#276592" stroke-width="5"/>
+<text x="952" y="995" font-size="23" font-weight="700" fill="#276592" text-anchor="start">拱高 1.50，面厚 0.14，3D 脚心安全范围 |Z| ≤ 0.59</text>
+<text x="940" y="1032" font-size="19" font-weight="400" fill="#152F39" text-anchor="start">桥面 Y = 6t(1−t)，t = (X−42) / 7.50，桥脚齐平 Y=0。</text>
+<text x="940" y="1066" font-size="19" font-weight="400" fill="#152F39" text-anchor="start">四角扫掠半径 3.856，距幕仍余 0.486。两岸各留 0.12 转角避让。</text>
+<text x="940" y="1100" font-size="19" font-weight="400" fill="#152F39" text-anchor="start">收起与转动中均无支撑。到位后再接通桥面，桥头不留台阶。</text>
+</svg>

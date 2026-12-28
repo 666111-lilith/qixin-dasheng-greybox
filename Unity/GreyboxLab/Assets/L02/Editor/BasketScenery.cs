@@ -18,6 +18,11 @@ namespace WhiteTiger
             new Builder(parts, mat).Draw();
         }
 
+        public static void BuildExit(Dictionary<string, Transform> parts, Func<string, Material> mat)
+        {
+            new Builder(parts, mat).Exit();
+        }
+
         sealed class Builder
         {
             readonly Dictionary<string, Transform> p;
@@ -135,11 +140,42 @@ namespace WhiteTiger
                 {
                     float x=-22.5f+1.5f*sign;
                     Shape(room,"穿缝落点",Paper,x,.016f,9,.86f,.016f,.86f,PrimitiveType.Cylinder);
-                    Shape(room,"出山指引",Gold,x,.012f,5.2f,.78f,.018f,.78f,PrimitiveType.Cylinder);
                     Shape(room,"左右引导柱",Plum,x,1.6f,11.025f,.09f,3.2f,.09f);
                     Shape(room,"引导柱顶",Gold,x,3.3f,11.025f,.25f,.25f,.12f)
                         .localRotation=Quaternion.Euler(0,0,45);
                 }
+            }
+
+            // The room is seen along +X after E. The two leaves slide along Z.
+            // All distances are relative to the editable sill centre.
+            public void Exit()
+            {
+                var door=p["RM-EXIT"];
+                var range=door.gameObject.AddComponent<BoxCollider>();
+                range.isTrigger=true;
+                range.center=new Vector3(-.575f,1,0);
+                range.size=new Vector3(1.15f,2,1.60f);
+                Shape(door,"门内透光","#F8EBD0",-.025f,1.19f,0,.04f,2.38f,1.86f);
+                Shape(door,"门槛",Gold,-.21f,.025f,0,.42f,.05f,1.85f);
+                Shape(door,"门楣",Ink,-.16f,2.43f,0,.32f,.22f,2.23f);
+                Shape(door,"金边",Gold,-.17f,2.57f,0,.34f,.06f,2.38f);
+                Shape(door,"檐顶",Teal,-.17f,2.66f,0,.38f,.12f,2.52f);
+                Shape(door,"菱形门牌",Gold,-.35f,2.46f,0,.08f,.32f,.32f)
+                    .localRotation=Quaternion.Euler(45,0,0);
+                foreach(int s in new[]{-1,1})
+                {
+                    Shape(door,"门柱",Ink,-.175f,1.17f,s*.98f,.32f,2.34f,.16f);
+                    Shape(door,"柱脚",Teal,-.19f,.13f,s*.98f,.36f,.26f,.23f);
+                    Shape(door,"边线",Gold,-.342f,1.28f,s*.98f,.018f,2.02f,.038f);
+                    var leaf=Group(door,s>0 ? "Left" : "Right");
+                    Shape(leaf,"门扇","#9F4029",-.077f,1.18f,s*.46f,.05f,2.32f,.87f);
+                    Shape(leaf,"透窗","#F8EBD0",-.107f,1.71f,s*.46f,.025f,.9f,.63f);
+                    Shape(leaf,"窗棂",Amber,-.13f,1.71f,s*.46f,.025f,.9f,.055f);
+                    Shape(leaf,"横档",Amber,-.13f,1.71f,s*.46f,.025f,.055f,.63f);
+                    Shape(leaf,"门钉",Gold,-.15f,.97f,s*.18f,.08f,.14f,.14f)
+                        .localRotation=Quaternion.Euler(45,0,0);
+                }
+                door.gameObject.SetActive(false);
             }
 
             void Mountain(Transform m, bool pivot)

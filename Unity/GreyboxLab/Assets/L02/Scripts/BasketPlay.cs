@@ -20,22 +20,62 @@ namespace WhiteTiger
         public float Clock => clock;
         public float Swing => Mathf.Sin(Mathf.PI * attack / .26f);
         public float Facing { get; private set; }
+        // Use the same live platforms, footprint and layer as the landing check.
+        public bool ShadowPoint(out Vector3 point)
+        {
+            point=hero.position;
+            if(!Depth || Done) return false;
+            var floor=FindLanding(new Vector3(point.x,FloorLimit,point.z),point.y,true,Radius);
+            if(floor==null) return false;
+            point.y=floor.Box.max.y+.014f;
+            return true;
+        }
+
+        public Transform GuideTarget
+        {
+            get
+            {
+                if(!Depth || Turning || Done || Remaining>0) return null;
+                if(Layer<3) return door[Layer-1];
+                return Support==11 && !Reward && item.gameObject.activeInHierarchy ? item : null;
+            }
+        }
+
         public string Hint
         {
             get
             {
+                if (Layer == 0 || Done) return "";
+                if (Turning) return DimensionFeedback.Turning(Depth);
                 if (noticeTime > 0) return notice;
-                if (Layer == 3 && Depth && hero.position.x > 5.3f)
-                    return "出口只在二维通行    ·    E 切回二维";
-                if (Layer == 3 && !Reward && hero.position.x > 3.2f && hero.position.x < 5.3f)
-                    return Depth ? "按 D 靠近道具    ·    拾取八戒的帮助" : "11 号台    ·    E 切到三维可发现道具";
                 if (Remaining > 0)
                     return Depth ? "E 切回二维，清除本层薄片敌人" : "J 挥棒击破饭团    ·    青蛙落地时攻击";
-                if (Layer == 2) return "本层已清    ·    向左前往 2 号门";
-                return Layer == 1 ? "本层已清    ·    向右前往 1 号门" : "本层已清    ·    从右侧二维出口出篮";
+                if (Layer == 3 && Support == 11 && !Reward)
+                {
+                    if (!Depth) return "11 号台    ·    E 切到 3D 找道具，或按 D 去出口";
+                    // On the narrow P11, line up across the platform before moving in depth.
+                    var delta = item.position - hero.position;
+                    string key = Mathf.Abs(delta.x) > PickupRadius * .5f
+                        ? ForwardKey(delta.x) : SideKey(delta.z);
+                    return $"按 {key} 靠近道具    ·    拾取八戒的帮助";
+                }
+                if (Layer == 3 && Depth) return "出口只在二维通行    ·    E 切回二维";
+
+                var gate = door[Layer-1].position - hero.position;
+                string target = Layer == 3 ? "12 号台的二维出口" : Layer+" 号门";
+                if (Depth && Mathf.Abs(gate.z) >= GateSide)
+                    return $"按 {SideKey(gate.z)} 横移，对准{target}";
+                if (Mathf.Abs(gate.x) < GateForward && Mathf.Abs(gate.y) >= GateHeight)
+                    return gate.y < 0 ? $"落到{target}前的平台" : $"跳上{target}前的平台";
+                string direction = Depth ? ForwardKey(gate.x) : gate.x > 0 ? "D 向右" : "A 向左";
+                return $"本层已清    ·    按 {direction} 前往{target}";
             }
         }
 
+        // Match the movement mapping in Step: W/S adjust X, A/D adjust Z.
+        static string ForwardKey(float dx) => dx > 0 ? "W" : "S";
+        static string SideKey(float dz) => dz > 0 ? "A" : "D";
+        const float PickupRadius = .70f, GateForward = .75f, GateHeight = .60f, GateSide = .36f;
         const float Radius = .31f, Height = 1.50f, Skin = .0001f;
         readonly Transform hero, item;
         readonly Transform[] spawn = new Transform[3], door = new Transform[3];
@@ -109,11 +149,29 @@ namespace WhiteTiger
             for (int i = 1; i <= 8; i++) stones.Add(new Stone { obj = parts["ROCK"+i] });
         }
 
-        public void Enter()
+        // A new run can start while the basket is offscreen. Leave the hero on the road.
+        public void ResetProgress()
         {
             Reward = Done = false;
+            Layer = Remaining = 0;
             HP = 3;
+            support = null;
+            Depth = false;
+            Blend = turnLeft = attack = clock = noticeTime = 0;
+        }
+
+        public void Enter()
+        {
+            ResetProgress();
             Begin(1);
+        }
+
+        public void RetryLayer()
+        {
+            if (Layer == 0 || Done) return;
+            HP = 3;
+            Begin(Layer);
+            Tell(Reward ? "本层重试    ·    已获道具保留" : "本层重试    ·    回到本层入口");
         }
 
         void Begin(int floor)
@@ -334,7 +392,7 @@ namespace WhiteTiger
 
         public void Tick(float dt, Vector2 move, bool turn, bool jump, bool hold, bool strike)
         {
-            if (Done || dt <= 0) return;
+            if (Layer == 0 || Done || dt <= 0) return;
             int count = Mathf.CeilToInt(dt * 90);
             float step = dt / count;
             int oldLayer = Layer;
@@ -349,6 +407,7 @@ namespace WhiteTiger
             {
                 Depth = !Depth;
                 turnLeft = .40f;
+                noticeTime = 0;
                 ShowForms();
                 if (Grounded && !Inside(hero.position,support.Box,Depth,Radius)) support = null;
             }
@@ -390,28 +449,25 @@ namespace WhiteTiger
             hero.position = p;
             if (p.y < FloorLimit)
             {
-                Respawn();
-                Tell("落空    ·    回到本层入口");
+                RetryLayer();
                 return;
             }
             Combat(p,dt);
             attack = Mathf.Max(0,attack-dt);
             if (HP <= 0)
             {
-                HP = 3;
-                Begin(Layer);
-                Tell("本层重试    ·    已获道具保留");
+                RetryLayer();
                 return;
             }
-            if (Layer == 3 && Depth && !Reward && (item.position-p).sqrMagnitude < .70f*.70f)
+            if (Layer == 3 && Depth && !Reward && (item.position-p).sqrMagnitude < PickupRadius*PickupRadius)
             {
                 Reward = true;
                 item.gameObject.SetActive(false);
                 Tell("获得「八戒的帮助」    ·    E 切回二维");
             }
             var gate = door[Layer-1].position - p;
-            if (Remaining == 0 && !Turning && Mathf.Abs(gate.x) < .75f &&
-                Mathf.Abs(gate.y) < .60f && (!Depth || Mathf.Abs(gate.z) < .36f))
+            if (Remaining == 0 && !Turning && Mathf.Abs(gate.x) < GateForward &&
+                Mathf.Abs(gate.y) < GateHeight && (!Depth || Mathf.Abs(gate.z) < GateSide))
             {
                 if (Layer < 3) Begin(Layer+1);
                 else if (!Depth) Done = true;

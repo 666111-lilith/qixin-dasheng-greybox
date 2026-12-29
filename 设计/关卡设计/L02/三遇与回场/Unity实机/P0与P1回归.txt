@@ -1,0 +1,109 @@
+白虎岭  |  P0 修复与 P1 探测、切维、镜头反馈  |  2026-12-30
+Unity 2022.3.62f3 系列，独立副本加载已保存的四个 L02 场景。以下摘录本轮播放模式日志。
+使用脚本向玩家控制器输入动作，检查状态、相机、实际落点、提示内容和引导标记的目标。
+常规输入按 60 Hz 驱动。另以 30、60、120 Hz 验证光圈计时、蓄力边界和过崖。
+地面路线 A 取八戒与毫毛，云阶路线 B 另取筋斗云，地面路线 C 跳过全部可选道具。三路均取白骨钥匙。
+饭篮跨层镜头.mp4 由同一套回放额外采样，每秒 30 帧，先 2D 后 3D。画面不含 IMGUI 提示。
+测试不涵盖真人盲测、最终界面可读性和终战。松林坡 Early bypass 为原有可提前下山路线，保留待评审。
+
+L02_10_ThreeEncounters  |  EncounterTests
+L02  |  2026/12/30 2:10:43
+Saved scene loaded. 8 nodes. Input simulation at 60 Hz.
+PASS sight threshold and interruption at 30/60/120 Hz
+Route A / ground
+PASS context guides: recover from jump, missed dwell and strike, skip unnecessary walk
+PASS interruption, jump, premature strike, forward boundary and F1
+PASS encounter 1 seen=1 fallen=1 at (-17.05, 0.40, 0.00)
+PASS encounter 2 seen=3 fallen=3 at (52.95, 0.40, 1.10)
+PASS encounter 3 seen=7 fallen=7 at (85.85, 0.40, 1.15)
+PASS D40/D76 direct handoff to right grip, unlearned, closed bridge, no card, basket offscreen.
+PASS full lesson -> objective -> independent attempt, adaptive help and mountain handoff
+PASS summit V dwell, interruption, persistence and R retaining lesson, hair and basket reward
+PASS continuous mountain, door, basket, vine, P0-P3, X32 seam. basket=True hair=True
+PASS closed creek blocks horizontal and depth bypass
+PASS creek, 2D bridge, automatic key on bank
+PASS early release falls, items retained on retry
+PASS mid-leap dimension change
+PASS ground route, trust, 60 Hz charged jump and checkpoint, items=True
+PASS continuous route, no skipped beats, F1 from lair
+Route B / cloud steps
+PASS context guides: recover from jump, missed dwell and strike, skip unnecessary walk
+PASS interruption, jump, premature strike, forward boundary and F1
+PASS encounter 1 seen=1 fallen=1 at (-17.05, 0.40, 0.00)
+PASS encounter 2 seen=3 fallen=3 at (52.95, 0.40, 1.10)
+PASS encounter 3 seen=7 fallen=7 at (85.85, 0.40, 1.15)
+PASS D40/D76 direct handoff to right grip, unlearned, closed bridge, no card, basket offscreen.
+PASS full lesson -> objective -> independent attempt, adaptive help and mountain handoff
+PASS continuous mountain, door, basket, vine, P0-P3, X32 seam. basket=True hair=True
+PASS creek, 3D bridge, automatic key on bank
+PASS door, F grab/release, partial stop, latch, C1 -> C4 in 2D and 3D
+PASS cloud route, trust, 120 Hz charged jump and checkpoint, items=True
+PASS continuous route, no skipped beats, F1 from lair
+Route C / ground, no optional items
+PASS context guides: recover from jump, missed dwell and strike, skip unnecessary walk
+PASS interruption, jump, premature strike, forward boundary and F1
+PASS encounter 1 seen=1 fallen=1 at (-17.05, 0.40, 0.00)
+PASS encounter 2 seen=3 fallen=3 at (52.95, 0.40, 1.10)
+PASS encounter 3 seen=7 fallen=7 at (85.85, 0.40, 1.15)
+PASS first visible V prompt opens the lens during the return and V closes it.
+PASS D40/D76 direct handoff to right grip, unlearned, closed bridge, no card, basket offscreen.
+PASS full lesson -> objective -> independent attempt, adaptive help and mountain handoff
+PASS R in teaching room and after exit preserves lesson
+PASS continuous mountain, door, basket, vine, P0-P3, X32 seam. basket=False hair=False
+PASS closed creek blocks horizontal and depth bypass
+PASS creek V interrupts on attack and takeoff, ignores idle F and aerial jump, blocks simultaneous E
+PASS creek, 2D bridge, automatic key on bank
+PASS early release falls, items retained on retry
+PASS 30/60/120 Hz short charges with D (2D) and W (3D) fall and retry on the near bank
+PASS mid-leap dimension change
+PASS ground route, trust, 30 Hz charged jump and checkpoint, items=False
+PASS continuous route, no skipped beats, F1 from lair
+PASS. Three encounters to lair.
+L02-20 basket: 3D door hints, offset P11 pickup and layer retry passed
+L02-20 basket: route passed at frame 1734, reward = True
+L02-20 basket: route passed at frame 1278, reward = True
+L02-20 basket: route passed at frame 856, reward = False
+
+L02_20_MountainBasket  |  MountainBasketCheck
+L02-20 | 2026/12/30 2:10:58
+PASS D76 fixed approach / turn back / jump / sight / push from right edge
+PASS D76 4:3, 16:9, 21:9 / immediate walk out / both edges
+PASS radius 14% / interrupted 0.5 s / hidden at 71 ticks / found at 72 ticks (60 Hz)
+PASS sight range / edge / interrupted dwell / reveal / retry / slow walk / V to push
+PASS back out to road / restart under cover
+PASS push L tap / direction / pause at 36.5 / resume W+F / latch at 76.0
+PASS L full W walk / pause / S reverse / camera / 2D landing
+PASS V blocks E in 2D and 3D without queuing
+PASS L full 3D door / F range / 2D lock / turn / jump / closed spindle
+PASS L narrow W walk / pause / S reverse / camera / 2D landing
+PASS L gap 0.6125 blocked / 0.6400 accepted at 45.60 degrees / capsule clear
+PASS L narrow 3D door / F range / 2D lock / turn / jump / closed spindle
+PASS D76 full basket / vine preview / wait / follow (item=False)
+PASS L / 2D → (2.27, 0.00, -1.50)
+PASS push R tap / direction / pause at 36.5 / resume W+F / latch at 76.0
+PASS R full W walk / pause / S reverse / camera / 2D landing
+PASS R full 3D door / F range / 2D lock / turn / jump / closed spindle
+PASS R narrow W walk / pause / S reverse / camera / 2D landing
+PASS R gap 0.6125 blocked / 0.6400 accepted at 45.60 degrees / capsule clear
+PASS R narrow 3D door / F range / 2D lock / turn / jump / closed spindle
+PASS D76 preview and follow to basket / 2D edge jump / 3D detour / return
+PASS D76 full basket / vine preview / wait / follow (item=True)
+PASS R / 3D item → (2.27, 0.00, -1.50)
+PASS restart during room exit
+PASS saved scene: 20_MountainBasket
+
+L02_30_PineSlope  |  PineSlopeChecks
+L02-30 PASS | G02 curtain, D65 forms, hero height, V01/V02, P0 materialization, P1 both returns, rear takeoffs, P2 recovery, P3 both drops, with/without hair, V, retry. Early bypass: True
+PASS saved scene: 30_PineSlope
+
+L02_40_CreekToLair  |  TailRouteTests
+L02-40 PASS closed creek blocks horizontal and depth bypass
+L02-40 PASS creek, 2D bridge, automatic key on bank
+L02-40 PASS early release falls, items retained on retry
+L02-40 PASS mid-leap dimension change
+L02-40 PASS ground route, trust, 60 Hz charged jump and checkpoint, items=True
+L02-40 PASS continuous mountain, door, basket, vine, P0-P3, X32 seam. basket=True hair=True
+L02-40 PASS creek, 3D bridge, automatic key on bank
+L02-40 PASS door, F grab/release, partial stop, latch, C1 -> C4 in 2D and 3D
+L02-40 PASS cloud route, trust, 60 Hz charged jump and checkpoint, items=True
+PASS saved scene: 40_CreekToLair

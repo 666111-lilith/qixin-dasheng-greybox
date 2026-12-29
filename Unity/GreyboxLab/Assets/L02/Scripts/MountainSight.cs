@@ -10,7 +10,22 @@ namespace WhiteTiger
     {
         public const float Radius=.14f; // fraction of viewport height
         public const float Dwell=1.20f; // seconds of uninterrupted contact
-        const float Margin=.12f;
+        public const float Margin=.12f;
+        public static bool InView(Vector2 point) =>
+            point.x>=0 && point.x<=1 && point.y>=0 && point.y<=1;
+
+        // A completed discovery persists. Avoid an extra tick of dwell caused by
+        // accumulated float error at the exact 30/60/120 Hz boundary.
+        public static float Advance(float progress,bool covered,float dt)
+        {
+            if(progress>=1) return 1;
+            if(!covered) return 0;
+            float next=progress+dt/Dwell;
+            return next>=1-1e-5f ? 1 : next;
+        }
+
+        public static string Feedback(float progress) =>
+            $"保持光圈覆盖    ·    探测中  {Mathf.FloorToInt(progress*100)}%";
         public float Progress {get; private set;}
         public bool Found => Progress>=1;
         public bool Touching {get; private set;}
@@ -29,6 +44,12 @@ namespace WhiteTiger
         int count;
         Color hiddenFace,hiddenLine,shownFace,shownLine;
         float lastPaint=-1;
+
+        // The standalone slope uses only the circular lens, without a mountain panel.
+        void Awake()
+        {
+            lens=new Material(Resources.Load<Shader>("L02SightLens"));
+        }
 
         public void Initialise(Transform panel,Transform wing)
         {
@@ -63,7 +84,6 @@ namespace WhiteTiger
             hiddenLine=wing.Find("外观/底边").GetComponent<Renderer>().sharedMaterial.color;
             shownFace=faces[0].sharedMaterial.color;
             shownLine=baseLine.sharedMaterial.color;
-            lens=new Material(Resources.Load<Shader>("L02SightLens"));
             outline=new Material(Resources.Load<Shader>("L02MountainOutline"));
             outline.SetVectorArray("_Shapes",pieces);
             outline.SetVectorArray("_Markers",markers);
@@ -127,25 +147,24 @@ namespace WhiteTiger
         public void Sweep(float dt,Vector2? pointer,bool canInspect)
         {
             var pos=pointer??new Vector2(-2,-2);
-            bool valid=pos.x>=0 && pos.x<=1 && pos.y>=0 && pos.y<=1;
-            Touching=valid && canInspect && Overlaps(pos);
+            Touching=InView(pos) && canInspect && Overlaps(pos);
             if(!Found)
             {
-                Progress=Touching ? Mathf.Min(1,Progress+dt/Dwell) : 0;
+                Progress=Advance(Progress,Touching,dt);
                 Paint();
             }
-            if(!valid) pos=new Vector2(-2,-2);
-            lens.SetVector("_Lens",new Vector4(pos.x,pos.y,Radius,Touching ? Progress : 0));
+            PointLens(pos,Touching ? Progress : 0);
         }
 
         public void PointLens(Vector2 pointer, float progress)
         {
+            if(!InView(pointer)) pointer=new Vector2(-2,-2);
             lens.SetVector("_Lens",new Vector4(pointer.x,pointer.y,Radius,progress));
         }
 
         void Paint()
         {
-            if(lastPaint==Progress) return;
+            if(!edge || lastPaint==Progress) return;
             lastPaint=Progress;
             foreach(var r in grips) r.enabled=Found;
             edge.enabled=Progress>0;

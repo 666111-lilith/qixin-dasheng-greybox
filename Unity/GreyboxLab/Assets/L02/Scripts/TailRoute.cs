@@ -30,6 +30,11 @@ namespace WhiteTiger
         public bool Reward => fog.Reward;
         public bool Trust {get; private set;}
         public bool Landed {get; private set;}
+        public bool CardLit => Trust && !Landed && !Motor.Turning && Motor.Grounded &&
+                               Feet.x>=90.9f && Feet.x<=CliffEdge;
+
+        const float CliffEdge=92.4f, FarBank=100.4f, FullCharge=.85f, FallLimit=-1.65f;
+        bool Charged => charge>=FullCharge-1e-5f;
 
         TailFog fog;
         MountainSight lens;
@@ -172,7 +177,7 @@ namespace WhiteTiger
         {
             if(InRoom){top=T("67").position.y;return -1;}
             bool creek=p.x>42 && p.x<49.5f;
-            bool cliff=p.x>92.4f && p.x<100.4f;
+            bool cliff=p.x>CliffEdge && p.x<FarBank;
             top=creek || cliff ? -30 : 0;
             int result=-1;
             if(creek && BridgeOpen && (!Motor.InDepth || Mathf.Abs(p.z-T("60").position.z)<=.90f))
@@ -220,10 +225,11 @@ namespace WhiteTiger
             Vector3 point=Pine.view.WorldToViewportPoint(T("59").position+Vector3.up*.25f);
             var delta=cursor-new Vector2(point.x,point.y);
             delta.x*=Pine.view.aspect;
-            bool hit=point.z>0 && delta.magnitude<=MountainSight.Radius && cursor.x>=0 && cursor.x<=1 && cursor.y>=0 && cursor.y<=1;
+            bool hit=point.z>0 && MountainSight.InView(point) && MountainSight.InView(cursor) &&
+                     delta.sqrMagnitude<=MountainSight.Radius*MountainSight.Radius;
             if(!Found)
             {
-                reveal=hit?Mathf.Min(1,reveal+dt/MountainSight.Dwell):0;
+                reveal=MountainSight.Advance(reveal,hit,dt);
                 if(reveal>=1){Found=true;Notify("已发现槽内开关，关闭火眼金睛后仍可见");}
             }
             lens.PointLens(cursor,hit?reveal:0);
@@ -236,8 +242,6 @@ namespace WhiteTiger
                 return Motor.Support==57 && !Motor.Turning && d.x*d.x+d.z*d.z<.85f*.85f;
             }
         }
-        bool Ready => Trust && !Landed && Motor.Grounded && Feet.x>=90.9f && Feet.x<=92.4f;
-
         void Meet(float dt)
         {
             eventTime+=dt;
@@ -258,17 +262,18 @@ namespace WhiteTiger
 
         void Leap(float dt)
         {
-            flight=Mathf.Min(1,flight+dt);
-            float t=flight;
-            // Use one clock for both axes. A short release falls into the chasm.
-            float range=charge>=.85f?10:Mathf.Lerp(4.4f,7.8f,charge/.85f);
-            var p=takeOff+new Vector3(range*t,13*t*(1-t),0);
+            // Do not hand a failed jump back to the free air controller. Its
+            // horizontal movement could carry a falling player under the far lip.
+            flight+=dt;
+            float range=Charged?10:Mathf.Lerp(4.4f,7.8f,charge/FullCharge);
+            bool canLand=Charged && takeOff.x+range>=FarBank+Motor.radius;
+            float t=canLand?Mathf.Min(1,flight):flight;
+            var p=takeOff+new Vector3(range*Mathf.Min(1,t),13*t*(1-t),0);
             Motor.transform.position=p;
             Motor.shadow.gameObject.SetActive(false);
-            if(t<1) return;
+            if(!canLand || t<1) return;
             flying=false;
             charge=0;
-            if(p.x<100.71f){Motor.Place(p,Motor.InDepth,-2);return;}
             Landed=true;
             checkpoint=3;
             Motor.Land(p);
@@ -289,12 +294,18 @@ namespace WhiteTiger
                 ApplyBridge();
             }
             if(BridgeOpen) pan=Mathf.Min(1,pan+dt/.85f);
-            if(flying){Leap(Motor.LeapStep(dt,turn));Frame();return;}
+            if(flying)
+            {
+                Leap(Motor.LeapStep(dt,turn));
+                if(Feet.y<FallLimit) Retry();
+                else Frame();
+                return;
+            }
             if(meeting){Meet(dt);Frame();return;}
-            if(charging || (Ready && !Motor.Turning && jump))
+            if(charging || (CardLit && jump))
             {
                 charging=true;
-                if(hold) charge=Mathf.Min(1,charge+dt);
+                if(hold) charge=Mathf.Min(FullCharge,charge+dt);
                 else
                 {
                     takeOff=Feet;
@@ -308,25 +319,28 @@ namespace WhiteTiger
             }
 
             bool blocked=scanning;
-            if(eye && !Motor.Turning && !InRoom && Feet.x>=26.5f && Feet.x<42 && swing<=0)
+            if(eye && !Motor.Turning && !InRoom && Feet.x>=26.5f && Feet.x<42)
             {
                 scanning=!scanning;
                 if(scanning) lens.enabled=true;
             }
-            if(scanning && (use || jump || strike || Feet.x>=42 || Feet.x<26.5f)) scanning=false;
+            blocked|=scanning;
+            bool attack=strike && !Motor.Turning && !Gripping && !fog.Busy && swing<=0;
+            bool pull=use && CanPull && !unlocked;
+            if(scanning && (pull || Motor.WillJump(jump) || attack || Feet.x>=42 || Feet.x<26.5f)) scanning=false;
             if(!scanning && lens.enabled){lens.Close();if(!Found) reveal=0;}
-            if(strike && !Motor.Turning && !Gripping && !fog.Busy && swing<=0) swing=.26f;
+            if(attack) swing=.26f;
             swing=Mathf.Max(0,swing-dt);
             Pine.staff.localRotation=staffRest*Quaternion.Euler(0,0,-105*Mathf.Sin(Mathf.PI*swing/.26f));
-            turn=turn && !blocked && !scanning && swing<=0;
-            if(use && CanPull && !unlocked) unlocked=true;
+            turn=turn && !blocked && swing<=0;
+            if(pull) unlocked=true;
             if(!fog.Tick(dt,move,use,turn,jump,hold))
                 Motor.Tick(dt,move*(scanning ? .2f : 1),turn,jump,hold);
 
             if(!InRoom)
             {
                 var p=Feet;
-                if(p.y < -1.65f){Retry();return;}
+                if(p.y < FallLimit){Retry();return;}
                 if(Motor.Support==60) crossed=true;
                 if(crossed && !Key && p.x>=49.5f && Motor.Grounded)
                 {
@@ -346,7 +360,7 @@ namespace WhiteTiger
                 }
             }
             Frame();
-            if(scanning){Inspect(dt,pointer??Vector2.zero);Forms(Motor.AngleBlend);}
+            if(scanning){Inspect(dt,pointer??new Vector2(-2,-2));Forms(Motor.AngleBlend);}
         }
     }
 }

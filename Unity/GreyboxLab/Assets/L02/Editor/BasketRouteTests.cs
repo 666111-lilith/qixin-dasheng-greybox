@@ -8,7 +8,9 @@ namespace WhiteTiger
     // moves the character, advances a gate or removes an enemy itself.
     public static class BasketRouteTests
     {
-        public static void Run(BasketPlay b, Transform hero, Dictionary<string, Transform> parts, bool takeItem = true, Action afterStep = null)
+        public static void Run(BasketPlay b, Transform hero, Dictionary<string, Transform> parts, bool takeItem = true,
+                               Action afterStep = null, bool checkGuidance = false, MountainBasket scene = null,
+                               Action<string> snap = null)
         {
             const float dt = 1f / 60f;
             int frame = 0;
@@ -21,9 +23,39 @@ namespace WhiteTiger
                     $"L02-20 basket: {what}, frame {frame}, layer {b.Layer}, player {hero.position:F3}, " +
                     $"HP {b.HP}, remaining {b.Remaining}, depth {b.Depth}, item {b.Reward}. {b.Hint}");
             }
+            void FollowDescent(float startY)
+            {
+                Check(scene.Descending,"layer changed without camera descent");
+                float endY=parts["SP"+b.Layer].position.y;
+                float previousY=startY;
+                int elapsed=0;
+                while (scene.Descending && elapsed<60)
+                {
+                    scene.Tick(dt, Vector2.zero);
+                    elapsed++;
+                    frame++;
+                    Check(Mathf.Abs(Y()-previousY)<.55f,"abrupt drop during layer change");
+                    previousY=Y();
+                    if (elapsed!=16) continue;
+                    Check(Y()<startY && Y()>endY,"no intermediate position");
+                    snap?.Invoke((checkGuidance?"side-layer-":"layer-")+b.Layer);
+                }
+                var camera=scene.pine.view;
+                float expectedY=b.Layer==2?7.35f:1.98f;
+                Check(elapsed>16 && !scene.Descending && camera.orthographic &&
+                      Mathf.Abs(camera.transform.position.y-expectedY)<.01f,"camera did not reach next layer");
+            }
             void Step(float horizontal = 0, bool jump = false, bool attack = false, bool turn = false, float forward = 0)
             {
-                b.Tick(dt, new Vector2(horizontal, forward), turn, jump, true, attack);
+                var move=new Vector2(horizontal,forward);
+                if (scene)
+                {
+                    int previous=b.Layer;
+                    float startY=Y();
+                    scene.Tick(dt,move,turn:turn,jump:jump,hold:true,strike:attack);
+                    if (b.Layer!=previous) FollowDescent(startY);
+                }
+                else b.Tick(dt,move,turn,jump,true,attack);
                 frame++; afterStep?.Invoke();
             }
             float Aim(float x) => Mathf.Abs(x-X())<.05f ? 0 : Mathf.Sign(x-X());
@@ -71,8 +103,25 @@ namespace WhiteTiger
                 Step(turn:true);
                 WaitFor(() => b.Depth==toDepth && Mathf.Abs(b.Blend-(toDepth?1:0))<.001f,"turn");
             }
+            void CheckArrival(int layer, int support)
+            {
+                Check(b.Layer==layer && !b.Depth && !b.Turning && b.Support==support &&
+                      b.Facing==(layer==2?-1:1) && Vector3.Distance(hero.position,parts["SP"+layer].position)<.01f,
+                      "incorrect spawn, facing or support");
+            }
+            void CheckGateHint(int side)
+            {
+                Switch(true);
+                for (int i=0; i<6; i++) Step(side);
+                Check(b.Hint.Contains(side>0?"按 A":"按 D"),"wrong gate depth correction");
+                Check(b.GuideTarget==parts["DOOR"+b.Layer],"gate marker is missing");
+                snap?.Invoke("gate-"+b.Layer);
+                for (int i=0; i<6; i++) Step(-side);
+                Check(b.Hint.Contains(b.Layer==1?"按 W":"按 S"),"wrong gate approach");
+            }
 
             Check(b.Layer==1 && !b.Depth && b.Remaining==3, "entry");
+            CheckArrival(1,1);
             Walk(-6.25f);
             Walk(-4.90f, true, true);
             Fight("E2-1");
@@ -85,8 +134,10 @@ namespace WhiteTiger
             Land(10.9f,"P03");
             Fight("E2-3");
             Check(b.Remaining==0,"gate one");
+            if (checkGuidance) CheckGateHint(-1);
             Walk(Px("DOOR1"));
             Check(b.Layer==2 && b.Remaining==2,"P04 arrival");
+            CheckArrival(2,4);
             Debug.Log("L02-20 basket: first gate passed");
 
             // Land on P05 from the right. Drop just beyond its left edge
@@ -111,27 +162,37 @@ namespace WhiteTiger
             Check(b.Remaining==0,"gate two");
             Walk(-3.3f);
             Ride("M2",-4.45f,6.78f,false);
+            if (checkGuidance)
+            {
+                Walk(-5.85f);
+                CheckGateHint(1);
+            }
             Walk(Px("DOOR2"));
             Check(b.Layer==3 && b.Remaining==2,"P08 arrival");
+            CheckArrival(3,8);
             Debug.Log("L02-20 basket: second gate passed");
 
-            Walk(-3.45f,true);
-            if (Y()>1)
+            void ClearBottom()
             {
-                // The shuttle may have caught the first drop into the pit.
-                WaitFor(() => Px("M3")>-1.3f, "M3 clear of drop");
-                Walk(-3.7f,true);
+                Walk(-3.45f,true);
+                if (Y()>1)
+                {
+                    // The shuttle may have caught the first drop into the pit.
+                    WaitFor(() => Px("M3")>-1.3f, "M3 clear of drop");
+                    Walk(-3.7f,true);
+                }
+                Land(0,"P09");
+                Fight("E2-6");
+                Walk(-2.4f);
+                Ride("M3",-.91f,1.5f,true);
+                Walk(1.45f,true,true);
+                Land(2.70f,"P10");
+                Fight("E2-7");
+                Check(b.Remaining==0,"optional guards must not block gate");
+                Walk(Px("ITEM"));
+                Land(1.64f,"P11");
             }
-            Land(0,"P09");
-            Fight("E2-6");
-            Walk(-2.4f);
-            Ride("M3",-.91f,1.5f,true);
-            Walk(1.45f,true,true);
-            Land(2.70f,"P10");
-            Fight("E2-7");
-            Check(b.Remaining==0 && !b.Reward,"optional guards must not block gate");
-            Walk(Px("ITEM"));
-            Land(1.64f,"P11");
+            ClearBottom();
             Check(!b.Reward, "2D cannot pick the item");
             if (takeItem)
             {
@@ -139,12 +200,37 @@ namespace WhiteTiger
                 Walk(Px("DOOR3"));
                 Land(.58f,"P12");
                 Check(!b.Done && parts["DOOR3"].gameObject.activeSelf,"3D sees exit but cannot leave");
+                Check(!b.GuideTarget,"3D should not mark P12 as usable");
                 Walk(Px("ITEM"),jump:true);
                 Land(1.64f,"P11 return");
+                if (checkGuidance)
+                {
+                    // Reproduce the off-centre approach: D alone can never close the X gap.
+                    Check(b.Hint.Contains("按 D"),"aligned P11 should guide along Z");
+                    Walk(3.52f);
+                    for (int i=0; i<25; i++) Step(1);
+                    Check(!b.Reward && b.Hint.Contains("按 W"),"P11 still points along Z");
+                    Check(b.GuideTarget==parts["ITEM"] && b.ShadowPoint(out var foot) &&
+                          Mathf.Abs(foot.y-Y()-.014f)<.01f,"P11 target and projected foot");
+                    snap?.Invoke("p11-offset");
+                    Walk(Px("ITEM"));
+                    Check(b.Reward,"W did not recover off-centre pickup");
+                }
                 for (int i=0; i<30 && !b.Reward; i++) Step(1);
-                Check(b.Reward && !b.Done,"3D pickup");
+                Check(b.Reward && !b.Done && !b.GuideTarget,"3D pickup");
                 Check(parts["E3-1"].gameObject.activeSelf && parts["E3-2"].gameObject.activeSelf,
                       "both optional guards should be present");
+                if (checkGuidance)
+                {
+                    if (scene) scene.Retry();
+                    else b.RetryLayer();
+                    CheckArrival(3,8);
+                    Check(b.HP==3 && b.Remaining==2 && b.Reward && !b.Done,"P11 reward or restart state");
+                    ClearBottom();
+                    Switch(true);
+                    Check(b.Reward && !parts["ITEM"].gameObject.activeSelf,"item reissued after retry");
+                    Debug.Log("L02-20 basket: 3D door hints, offset P11 pickup and layer retry passed");
+                }
                 Switch(false);
             }
             Walk(Px("DOOR3"));

@@ -73,11 +73,12 @@ namespace WhiteTiger
             Visible("68B",k<.70f);
             if(!curtainBack) curtainBack=T("BACK").Find("幕背");
             if(curtainBack) curtainBack.gameObject.SetActive(k>.77f);
-            bool slot=Found || reveal>0;
-            Visible("57",slot);
-            Visible("58L",slot && k<.18f);
-            Visible("58R",slot);
-            Visible("59",slot);
+            // The lens ring is the progress cue. Only show the physical slot
+            // after a completed scan, on the same frame it becomes usable in 3D.
+            Visible("57",Found);
+            Visible("58L",Found && k<.18f);
+            Visible("58R",Found);
+            Visible("59",Found);
             float scale=Mathf.Lerp(Pine.flatRatio,1,k);
             foreach(var id in unfold) T(id).localScale=new Vector3(1,1,scale);
         }
@@ -183,14 +184,21 @@ namespace WhiteTiger
         }
 
         string AreaName => InRoom?"幕后调云房":Feet.x<32?"松林坡出口":Feet.x<49.5f?"溪口":
-            Feet.x<60?"老妇与峡谷":Feet.x<80.4f?"雾岭":Feet.x<100.4f?"老翁与断崖":"白骨精老巢";
+            Feet.x<60?"老妇与峡谷":Feet.x<80.4f?"雾岭":Feet.x<FarBank?"老翁与断崖":"白骨精老巢";
         string Hint()
         {
-            if(flying) return "纵身越崖";
-            if(charging) return charge>=.85f?"已蓄满    ·    松开空格跃向对岸":"保持按住空格蓄力";
+            if(Motor.Turning) return DimensionFeedback.Turning(Motor.InDepth);
+            if(flying) return Charged?"纵身越崖":"蓄力不足，等进度条变绿再松开";
+            if(charging) return Charged?"已蓄满    ·    松开空格跃向对岸":"保持按住空格蓄力";
             if(meeting) return "唐僧停下紧箍咒，伸手扶起悟空";
-            if(Ready) return "「唐僧的信任」   长按空格蓄力，满后松开";
-            if(scanning) return Found?"开关已显形    ·    V 关眼":"将光圈停在云台上方的开关处    ·    V 退出";
+            if(CardLit) return "信任卡已亮    ·    长按空格蓄力，变绿后松开";
+            if(scanning)
+            {
+                if(Found) return CanPull && !unlocked ? "F 启动拱桥，自动关眼" :
+                    Motor.InDepth ? "槽口已显形    ·    V 关眼后可沿纵深跳入" : "槽口已显形    ·    V 关眼，再按 E 切到 3D";
+                return reveal>0 ? MountainSight.Feedback(reveal) :
+                    "将光圈移到升降云台上方，停留片刻    ·    V 退出";
+            }
             if(toast>0) return message;
             if(InRoom || fog.Busy) return fog.Hint;
             if(Feet.x<32) return "沿主路前往溪口";
@@ -198,7 +206,12 @@ namespace WhiteTiger
             {
                 if(!Found) return "V 火眼金睛    ·    移动鼠标，探测升降云台上方";
                 if(CanPull) return "F 启动拱桥";
-                if(Motor.Support==57) return "向右靠近槽内的红色开关，按 F";
+                if(Motor.Support==57)
+                {
+                    var d=T("59").position-Feet;
+                    string key=Mathf.Abs(d.x)>Mathf.Abs(d.z) ? (d.x>0?"W":"S") : (d.z>0?"A":"D");
+                    return $"按 {key} 靠近槽内的红色开关，再按 F";
+                }
                 if(!Motor.InDepth) return "站在左岸按 E，切到 3D 对准云台";
                 if(Motor.Support==56) return "云台升到最高时，按 A 并长按空格跳向槽口";
                 return "W / S 对准云台位置，A / D 调整纵深，跳上低处的云台";
@@ -207,7 +220,12 @@ namespace WhiteTiger
             if(!Key) return Motor.Support==57?"按 D 退回左岸，再沿拱桥过溪":
                 Motor.InDepth?"对准桥面中线，按 W 前进，或 E 回到正面":"沿拱桥走到右岸";
             if(Feet.x<60) return "经过老妇，穿过峡谷前往雾岭";
-            if(Feet.x<80.4f) return fog.Hint!="" ? fog.Hint:"沿地面前往老翁处，云顶奖励可选";
+            if(Feet.x<80.4f)
+            {
+                if(Motor.InDepth && Solid && !Reward && Motor.Support>=62)
+                    return "W 向前跳往云顶    ·    A / D 调整落点";
+                return fog.Hint!="" ? fog.Hint:"沿地面前往老翁处，云顶奖励可选";
+            }
             if(Landed) return "老巢战前重试点已启用    ·    首领仅为尺度占位";
             return Trust?"走至崖边，等待信任卡亮起":"两条路都通往师父身旁";
         }
@@ -231,15 +249,31 @@ namespace WhiteTiger
                 label.fontSize=z;
                 GUI.Label(rect,t,label);
             }
-            Bar(18,18,274,"L02    /    "+AreaName+"    ·    "+(Motor.InDepth?"3D":"2D"));
-            Bar(w-430,18,412,opening ? "E 切维    F 交互    R 重试    H 提示    F1 三遇" : "E 切维    F 交互    R 重试    H 提示    F1 开头    F2 溪口",15);
+            Bar(18,18,274,"L02    /    "+AreaName+"    ·    "+DimensionFeedback.Status(Motor.InDepth,Motor.Turning),16);
+            bool controlsLocked=Motor.Turning || scanning || charging || meeting || Gripping || fog.Busy || swing>0;
+            string controls=controlsLocked ? "" : flying ? "E 空中切维    " : "E 切维    F 交互    ";
+            Bar(w-430,18,412,controls+"R 重试    H 提示    "+(opening?"F1 三遇":"F1 开头    F2 溪口"),15);
             string inventory=(entry.Inside.Reward?"八戒  ":"")+(Pine.Collected?"毫毛  ":"")+(Key?"白骨钥匙  ":"")+(Reward?"筋斗云  ":"")+(Trust?"信任":"");
             if(inventory!="") Bar(18,64,274,inventory,16);
+            if(Trust && !Landed && !flying)
+            {
+                // The same predicate lights the card and accepts the jump.
+                GUI.color=CardLit ? new Color(1,.79f,.28f) : new Color(.26f,.41f,.43f);
+                GUI.DrawTexture(new Rect(18,112,164,66),Texture2D.whiteTexture);
+                GUI.color=CardLit ? new Color(.39f,.19f,.07f) : new Color(.05f,.13f,.17f);
+                GUI.DrawTexture(new Rect(21,115,158,60),Texture2D.whiteTexture);
+                GUI.color=CardLit ? new Color(1,.91f,.62f) : new Color(.77f,.84f,.86f);
+                label.fontSize=19;
+                GUI.Label(new Rect(21,115,158,33),"唐僧的信任",label);
+                label.fontSize=15;
+                string action=Motor.Turning?"正在转镜":!CardLit?"走到崖边":Charged?"已蓄满":"长按空格";
+                GUI.Label(new Rect(21,146,158,26),action,label);
+            }
             Bar(w/2-337,h-62,674,Hint(),19);
             if(charging || (scanning && !Found))
             {
-                GUI.color=charging && charge>=.85f ? new Color(.53f,1,.7f) : new Color(1,.78f,.31f);
-                GUI.DrawTexture(new Rect(w/2-337,h-26,674*(charging?Mathf.Clamp01(charge/.85f):reveal),4),Texture2D.whiteTexture);
+                GUI.color=charging && Charged ? new Color(.53f,1,.7f) : new Color(1,.78f,.31f);
+                GUI.DrawTexture(new Rect(w/2-337,h-26,674*(charging?charge/FullCharge:reveal),4),Texture2D.whiteTexture);
             }
             GUI.matrix=saved;
             GUI.color=old;

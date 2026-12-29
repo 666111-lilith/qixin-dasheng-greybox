@@ -19,6 +19,11 @@ namespace WhiteTiger
             new Walk(r,snap,log).Play(clouds,fromEncounters:true);
         }
 
+        public static void RunWithoutItems(TailRoute r,Action<string> snap,Action<string> log)
+        {
+            new Walk(r,snap,log).Play(false,fromEncounters:true,collect:false);
+        }
+
         sealed class Walk
         {
             const float Dt=1f/60;
@@ -29,7 +34,7 @@ namespace WhiteTiger
             string stage;
             int ticks;
             Action sample;
-            bool clouds;
+            bool clouds,collectItems;
 
             public Walk(TailRoute r,Action<string> capture,Action<string> report)
             {
@@ -119,39 +124,92 @@ namespace WhiteTiger
                 Check(e.State==MountainBasket.Area.Room,"room entrance");
                 if(fromEncounters)
                     Check(!e.Learned && Vector3.Distance(Feet,e.Parts["LAND-R"].position)<.02f,"right gap");
-                Road(1,use:true);Road(28,turn:true);Road(28,x:1);Road(fromEncounters?39:70,y:1);
+                Road(1,use:true);
+                if(!collectItems)
+                {
+                    e.Retry();
+                    Check(e.State==MountainBasket.Area.Room && e.Learned && !Motor.InDepth &&
+                          Vector3.Distance(Feet,e.Parts["LAND-R"].position)<.02f,"room retry forgot lesson");
+                }
+                Road(28,turn:true);Road(28,x:1);Road(fromEncounters?39:70,y:1);
                 Check(e.AtRoomDoor,"teaching room door");
-                Road(65,use:true);Road(46,x:1);
+                Road(65,use:true);
+                if(!collectItems)
+                {
+                    e.Retry();
+                    Check(e.State==MountainBasket.Area.Road && e.Learned && e.Tried && !Motor.InDepth &&
+                          Vector3.Distance(Feet,e.Parts["E-OUT"].position)<.02f,"road retry forgot lesson");
+                    log("PASS R in teaching room and after exit preserves lesson");
+                }
+                Road(46,x:1);
                 if(fromEncounters) Shot("71-basket");
                 Road(27,turn:true);Road(15,x:1);Road(31,use:true);
                 Check(e.State==MountainBasket.Area.Basket,"basket entrance");
-                BasketRouteTests.Run(e.Inside,Motor.transform,e.Parts,true);
+                BasketRouteTests.Run(e.Inside,Motor.transform,e.Parts,collectItems,
+                    checkGuidance:fromEncounters && collectItems && !clouds,scene:fromEncounters?e:null,snap:Shot);
                 Road(90);
                 for(int i=0;i<130 && !e.pine.enabled;i++) Road(1,1);
-                Check(e.pine.enabled && e.Inside.Reward,"basket handoff");
+                Check(e.pine.enabled && e.Inside.Reward==collectItems,"basket handoff");
                 stage="pine";
                 void Pine(int n,Vector2 move=default,bool jump=false,bool turn=false,bool hit=false)
                 {
                     for(int i=0;i<n;i++) e.pine.Tick(Dt,move,turn && i==0,jump && i==0,jump,hit && i==0);
                 }
-                Pine(155,Vector2.right);
-                Check(Mathf.Abs(Feet.x+Motor.radius-Motor.walls[0].bounds.min.x)<.02f,"did not reach vine");
-                Pine(36,turn:true);
-                Pine(Mathf.RoundToInt(Mathf.Abs(Feet.z)/(Dt*Motor.speed)),Feet.z<0?Vector2.left:Vector2.right);
-                Pine(86,Vector2.up);Pine(36,turn:true);Pine(50,Vector2.right);Pine(36,turn:true);
-                float dz=Motor.steps[0].bounds.center.z-Feet.z;
-                Pine(Mathf.RoundToInt(Mathf.Abs(dz)/(Dt*Motor.speed)),dz<0?Vector2.right:Vector2.left);
-                Pine(36,Vector2.up,true);Pine(36,Vector2.left,true);Pine(36,turn:true);
-                Pine(36,Vector2.right,true);Pine(36,Vector2.right,true);
-                Check(Motor.Support==3,"P3");
-                Pine(20,hit:true);Pine(80,turn:true);
-                Check(e.pine.Collected && Motor.Grounded,"P3 descent");
+                void Climb()
+                {
+                    Pine(155,Vector2.right);
+                    Check(Mathf.Abs(Feet.x+Motor.radius-Motor.walls[0].bounds.min.x)<.02f,"did not reach vine");
+                    Pine(36,turn:true);
+                    Pine(Mathf.RoundToInt(Mathf.Abs(Feet.z)/(Dt*Motor.speed)),Feet.z<0?Vector2.left:Vector2.right);
+                    Pine(86,Vector2.up);Pine(36,turn:true);Pine(50,Vector2.right);Pine(36,turn:true);
+                    float dz=Motor.steps[0].bounds.center.z-Feet.z;
+                    Pine(Mathf.RoundToInt(Mathf.Abs(dz)/(Dt*Motor.speed)),dz<0?Vector2.right:Vector2.left);
+                    Pine(36,Vector2.up,true);Pine(36,Vector2.left,true);Pine(36,turn:true);
+                    Pine(36,Vector2.right,true);Pine(36,Vector2.right,true);
+                    Check(Motor.Support==3,"P3");
+                }
+                Climb();
+                bool checkRetry=fromEncounters && collectItems && !clouds;
+                if(checkRetry)
+                {
+                    var pine=e.pine;
+                    Vector2 marker=pine.view.WorldToViewportPoint(pine.stone.position);
+                    void Scan(int frames,Vector2 pos,bool toggle=false)
+                    {
+                        for(int i=0;i<frames;i++) pine.Tick(Dt,Vector2.zero,false,false,false,false,toggle && i==0,pos);
+                    }
+                    Scan(36,marker,true);
+                    Check(pine.SightActive && pine.ScanProgress>0 && !pine.StoneFound,"stone premature");
+                    Shot("qa-stone");
+                    Scan(2,new Vector2(.98f,.04f));
+                    Check(pine.ScanProgress==0,"stone interruption");
+                    Scan(70,marker);
+                    Check(!pine.StoneFound,"stone dwell too short");
+                    Scan(4,marker);
+                    Check(pine.StoneFound,"stone not discovered");
+                    Scan(1,marker,true);
+                    Check(pine.StoneFound && !pine.SightActive,"stone discovery lost on V");
+                    Shot("qa-stone-found");
+                }
+                Pine(20,hit:collectItems);
+                if(checkRetry)
+                {
+                    Check(e.pine.Collected && !route.Active,"not at summit");
+                    e.Retry();
+                    Check(e.pine.enabled && e.Learned && e.Inside.Reward && e.pine.StoneFound &&
+                          e.pine.Collected && !e.pine.stone.gameObject.activeSelf && !Motor.InDepth,"summit retry");
+                    Shot("qa-pine-retry");
+                    Climb();
+                    log("PASS summit V dwell, interruption, persistence and R retaining lesson, hair and basket reward");
+                }
+                Pine(80,turn:true);
+                Check(e.pine.Collected==collectItems && Motor.Grounded,"P3 descent");
                 for(int i=0;i<100 && !route.Active;i++) Pine(1,Vector2.up);
                 Check(route.Active,"no tail handoff");
                 Depth(false);
                 Go(33);
-                Check(e.Inside.Reward && e.pine.Collected && Motor.Grounded,"inventory at creek");
-                log("PASS continuous mountain, door, basket with item, vine, P0-P3, hair, X32 seam");
+                Check(e.Inside.Reward==collectItems && e.pine.Collected==collectItems && Motor.Grounded,"inventory at creek");
+                log($"PASS continuous mountain, door, basket, vine, P0-P3, X32 seam. basket={e.Inside.Reward} hair={e.pine.Collected}");
             }
 
             void Creek()
@@ -163,17 +221,38 @@ namespace WhiteTiger
                 if(!clouds) Shot("01-creek");
                 Vector2 pointer=route.Pine.view.WorldToViewportPoint(route.T("59").position+Vector3.up*.25f);
                 Check(pointer.x>0 && pointer.x<1 && pointer.y>0 && pointer.y<1,"switch outside camera");
+                if(!collectItems)
+                {
+                    var lens=route.Pine.view.GetComponent<MountainSight>();
+                    Frames(1,eye:true,use:true,turn:true,pointer:pointer);
+                    Check(lens.enabled && !Motor.Turning,"ineffective F or E interrupted scan");
+                    route.Tick(Dt,Vector2.zero,strike:true);
+                    Check(!lens.enabled,"attack did not close scan");
+                    Frames(1,eye:true);
+                    Check(lens.enabled,"V ignored after attack");
+                    Frames(18,jump:true,hold:true);
+                    Check(!lens.enabled && !Motor.Grounded,"takeoff did not close scan");
+                    Frames(1,eye:true,jump:true,turn:true);
+                    Check(lens.enabled && !Motor.Turning,"invalid aerial jump or E closed scan");
+                    Frames(1,eye:true,turn:true);
+                    Check(!lens.enabled && !Motor.Turning,"V exit and E accepted together");
+                    WaitFor(()=>Motor.Grounded,80,"scan jump did not land");
+                    log("PASS creek V interrupts on attack and takeoff, ignores idle F and aerial jump, blocks simultaneous E");
+                }
                 Frames(25,eye:true,pointer:pointer);
                 if(!clouds)
                 {
-                    Check(!route.Found,"premature discovery");
+                    Check(!route.Found && !route.T("57").gameObject.activeSelf &&
+                          !route.T("59").gameObject.activeSelf,"premature slot");
                     Frames(8,pointer:new Vector2(.94f,.08f));
                     Frames(55,pointer:pointer);
-                    Check(!route.Found,"broken dwell counted");
+                    Check(!route.Found && !route.T("57").gameObject.activeSelf,"broken dwell counted");
                     Shot("02-scan");
                 }
                 Frames(65,pointer:pointer);
-                Check(route.Found,"V did not reveal the socket");
+                Check(route.Found && route.T("57").gameObject.activeSelf && route.T("59").gameObject.activeSelf,
+                      "V did not reveal the socket");
+                if(!clouds) Shot("qa-creek-found");
                 Frames(2,eye:true,pointer:pointer);
                 Check(route.Found,"discovery lost on V exit");
                 stage="lift";
@@ -192,7 +271,9 @@ namespace WhiteTiger
                 Go(36.4f);
                 Go(1.65f,true);
                 if(!clouds) Shot("04-socket");
+                if(!collectItems) Frames(1,eye:true);
                 Frames(1,use:true);
+                if(!collectItems) Check(!route.Pine.view.GetComponent<MountainSight>().enabled,"switch did not close scan");
                 Frames(33);
                 if(!clouds) Shot("04b-turn");
                 WaitFor(()=>route.BridgeOpen,180,"F did not turn bridge");
@@ -292,7 +373,7 @@ namespace WhiteTiger
                 Go(91.4f);
                 if(route.opening) Shot("75-trust");
                 WaitFor(()=>route.Trust,180,"trust not granted");
-                Check(route.Reward==clouds && route.Key && Motor.Grounded,"invalid cliff approach");
+                Check(route.Reward==clouds && route.Key && Motor.Grounded && route.CardLit,"invalid cliff approach");
                 if(!clouds) Shot("10-cliff");
                 if(!clouds)
                 {
@@ -302,20 +383,56 @@ namespace WhiteTiger
                     Go(91.4f);
                     log("PASS early release falls, items retained on retry");
                 }
-                stage="long jump";
+                if(!collectItems)
+                {
+                    // Start almost at the lip and release one tick before full charge.
+                    // A free movement tick under the far lip used to snap the player up.
+                    foreach(int fps in new[]{30,60,120})
+                    foreach(bool depth in new[]{false,true})
+                    {
+                        stage=$"early release {fps}Hz {(depth?"3D":"2D")}";
+                        Go(92.34f);
+                        Depth(depth);
+                        Check(route.CardLit,"trust card off at cliff");
+                        float step=1f/fps;
+                        int frames=Mathf.CeilToInt(.85f*fps)-1;
+                        for(int i=0;i<frames;i++)
+                            route.Tick(step,Vector2.zero,jump:i==0,hold:true);
+                        for(int i=0;i<fps*2 && Feet.x>83;i++)
+                        {
+                            route.Tick(step,depth?Vector2.up:Vector2.right);
+                            Check(!route.Landed && Feet.x<100.4f,"early release reached far bank");
+                        }
+                        Check(Feet.x<83 && !route.CardLit && route.Trust && route.Key && Motor.Grounded &&
+                              !Motor.InDepth,"short jump did not return to cliff checkpoint");
+                        Go(91.4f);
+                    }
+                    log("PASS 30/60/120 Hz short charges with D (2D) and W (3D) fall and retry on the near bank");
+                }
+                int hz=!collectItems?30:clouds && route.opening?120:60;
+                stage=$"long jump {hz}Hz";
+                void Air(int n,bool hold=false,bool turn=false)
+                {
+                    for(int i=0;i<n;i++)
+                    {
+                        route.Tick(1f/hz,Vector2.zero,jump:hold && i==0,hold:hold,turn:turn && i==0);
+                        if(ticks++%3==0) sample?.Invoke();
+                    }
+                }
                 float z=Feet.z;
-                Frames(75,jump:true,hold:true);
+                Air(route.opening ? Mathf.CeilToInt(.85f*hz) : hz*5/4,hold:true);
                 Check(Feet.x<92.41f && Feet.y<.05f && !route.Landed,"moved before release");
-                Frames(31);
+                Air(hz/2+1);
                 Check(Feet.x>94 && Feet.x<99 && Feet.y>2.5f && !route.Landed,"not over gap");
                 if(!clouds)
                 {
                     Shot("11-leap");
-                    Frames(26,turn:true);
+                    Air(hz*26/60,turn:true);
                     Check(Motor.InDepth && !Motor.Turning && !route.Landed,"mid-leap E");
                     log("PASS mid-leap dimension change");
                 }
-                WaitFor(()=>route.Landed,80,"did not reach far bank");
+                for(int i=0;i<hz*2 && !route.Landed;i++) Air(1);
+                Check(route.Landed && Motor.Grounded && !route.CardLit,"did not reach far bank");
                 Check(Feet.x>=100.71f && Feet.x<104.4f && Mathf.Abs(Feet.z-z)<.05f,"unsafe landing");
                 Go(106.4f);
                 if(clouds) Shot("12-lair");
@@ -324,14 +441,17 @@ namespace WhiteTiger
                 route.Retry();
                 Frames(3);
                 if(clouds) Check(route.Pine.Collected && route.entry.Inside.Reward,"lost earlier rewards");
+                if(!collectItems) Check(!route.Pine.Collected && !route.entry.Inside.Reward && !route.Reward,
+                                        "unexpected optional pickup on no-item route");
                 Check(Mathf.Abs(Feet.x-101.9f)<.1f && route.Trust && route.Key &&
                       route.Reward==clouds,"checkpoint or inventory lost");
-                log($"PASS {(clouds?"cloud":"ground")} route, trust, charged jump and checkpoint ({ticks} frames)");
+                log($"PASS {(clouds?"cloud":"ground")} route, trust, {hz} Hz charged jump and checkpoint, items={collectItems}");
             }
 
-            public void Play(bool withClouds,Action capture=null,bool fromEncounters=false)
+            public void Play(bool withClouds,Action capture=null,bool fromEncounters=false,bool collect=true)
             {
                 clouds=withClouds;
+                collectItems=collect;
                 ticks=0;
                 if(!fromEncounters) route.Begin();
                 Physics.SyncTransforms();

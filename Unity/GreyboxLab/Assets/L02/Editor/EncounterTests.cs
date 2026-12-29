@@ -8,13 +8,24 @@ namespace WhiteTiger
     {
         public static void Run(ThreeEncounters r,Action<string> snap,Action<string> log,Action video)
         {
-            Play(r,_=>{},log,null,false);
+            foreach(var hz in new[]{30,60,120})
+            {
+                float progress=0,dt=1f/hz;
+                int ticks=Mathf.RoundToInt(MountainSight.Dwell*hz);
+                for(int i=0;i<ticks-1;i++) progress=MountainSight.Advance(progress,true,dt);
+                if(progress>=1 || MountainSight.Advance(progress,false,dt)!=0 ||
+                   MountainSight.Advance(progress,true,dt)!=1)
+                    throw new InvalidOperationException($"Scan boundary at {hz} Hz");
+            }
+            log("PASS sight threshold and interruption at 30/60/120 Hz");
+            Play(r,snap,log,null,false);
             Play(r,snap,log,video,true);
+            Play(r,_=>{},log,null,false,true);
         }
 
-        static void Play(ThreeEncounters r,Action<string> snap,Action<string> log,Action video,bool clouds)
+        static void Play(ThreeEncounters r,Action<string> snap,Action<string> log,Action video,bool clouds,bool withoutItems=false)
         {
-            log(clouds?"Route B / cloud steps":"Route A / ground");
+            log(withoutItems?"Route C / ground, no optional items":clouds?"Route B / cloud steps":"Route A / ground");
             int tick=0;
             bool recording=false;
             var guide=r.Guide;
@@ -162,10 +173,18 @@ namespace WhiteTiger
                 log($"PASS encounter {i+1} seen={r.Seen} fallen={r.Fallen} at {poses[i].position:F2}");
             }
             Check(r.State==ThreeEncounters.Phase.Return,"no direct return");
-            Run(47);
+            Run(withoutItems?30:47);
             Check(guide.Current==Step.Mountain && guide.Key=="V","missing skill transfer");
             Shot("70-return");
-            Run(45);
+            if(withoutItems)
+            {
+                Run(1,eye:true);
+                Check(r.State==ThreeEncounters.Phase.Exploration && e.SightActive,"first V ignored during handoff");
+                e.Tick(dt,Vector2.zero,eye:true);
+                Check(!e.SightActive,"second V did not close the lens");
+                log("PASS first visible V prompt opens the lens during the return and V closes it.");
+            }
+            else Run(45);
             Check(r.State==ThreeEncounters.Phase.Exploration && e.enabled && !e.Learned && !tail.Key &&
                 !tail.Trust && !e.MountainFound && r.Seen==7 && r.Fallen==7,"handoff state");
             Check(r.View.WorldToViewportPoint(basket.position).x>1 && r.View.WorldToViewportPoint(poses[0].position).x>1,"basket visible too early");
@@ -173,11 +192,13 @@ namespace WhiteTiger
             log("PASS D40/D76 direct handoff to right grip, unlearned, closed bridge, no card, basket offscreen.");
             Check(!guide.Visible,"tutorial after handoff");
             log("PASS full lesson -> objective -> independent attempt, adaptive help and mountain handoff");
-            TailRouteTests.RunFromEncounters(tail,snap,log,clouds);
+            if(withoutItems) TailRouteTests.RunWithoutItems(tail,snap,log);
+            else TailRouteTests.RunFromEncounters(tail,snap,log,clouds);
             Check(tail.Trust && tail.Landed && tail.Key && !r.Part("GHOST").gameObject.activeSelf,"late trust or release");
             foreach(var t in poses) Check(t.up.x>.98f,"disguise replayed after handoff");
             r.Begin();
-            Check(r.Index==0 && r.Seen==0 && r.Fallen==0 && !basket.gameObject.activeSelf,"restart after lair");
+            Check(r.Index==0 && r.Seen==0 && r.Fallen==0 && !basket.gameObject.activeSelf &&
+                  !e.Inside.Reward && !e.pine.Collected && !e.pine.StoneFound,"restart after lair");
             Locked();
             foreach(var t in poses) Check(t.up.y>.98f,"restart should restore the disguises");
             log("PASS continuous route, no skipped beats, F1 from lair");

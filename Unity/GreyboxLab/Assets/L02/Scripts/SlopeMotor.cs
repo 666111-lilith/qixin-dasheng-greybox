@@ -17,6 +17,7 @@ namespace WhiteTiger
         public float AngleBlend { get; private set; }
         public int Support { get; private set; } // -2 air, -1 ground, 0..3 steps
         public bool Grounded => Support != -2;
+        public bool WillJump(bool pressed) => (pressed || queuedJump > 0) && (Grounded || lateJump > 0);
         public bool InsideProjection(int i) => escaping[i];
 
         float turnTime, vertical, lateJump, queuedJump;

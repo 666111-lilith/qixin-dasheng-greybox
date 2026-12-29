@@ -485,7 +485,7 @@ namespace WhiteTiger
             {
                 bool InRoom()=>r.State==MountainBasket.Area.Room;
                 bool Visible()=>r.RoomDoor.gameObject.activeInHierarchy;
-                Check(InRoom() && !Visible() && !r.AtRoomDoor,"no door on arrival");
+                Check(InRoom() && !Visible() && !r.AtRoomDoor && !r.GuideTarget,"no door on arrival");
                 Frames(1,e:true);
                 Check(!r.Motor.InDepth && !Visible(),"premature teaching");
                 Frames(1,use:true);
@@ -501,7 +501,8 @@ namespace WhiteTiger
                 }
                 if(!right && !narrow) CheckSightLocksTurn(false);
                 Frames(28,e:true);
-                Check(r.Tried && r.Motor.InDepth && Visible() && !r.AtRoomDoor,"first E reveals distant door");
+                Check(r.Tried && r.Motor.InDepth && Visible() && !r.AtRoomDoor && r.GuideTarget==r.RoomDoor,
+                      "first E reveals distant door and guide");
                 if(!right && !narrow)
                 {
                     CheckSightLocksTurn(true);
@@ -540,7 +541,7 @@ namespace WhiteTiger
                 }
                 Check(InRoom() && Visible() && r.AtRoomDoor,"must approach before F");
                 Frames(28,e:true);
-                Check(!r.Motor.InDepth && !Visible() && !r.AtRoomDoor,"2D hides and disables door");
+                Check(!r.Motor.InDepth && !Visible() && !r.AtRoomDoor && !r.GuideTarget,"2D hides and disables door");
                 if(!right && !narrow) Snap(r,"04c-flat");
                 Frames(65,use:true);
                 Check(InRoom() && !Visible(),"F in 2D after learning cannot exit");

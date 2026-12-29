@@ -120,6 +120,41 @@ public static class PineSlopeChecks
             RunFor(36,right,true);
             Check(m.Support==3,"summit after re-climbing");
         }
+        void CheckSight()
+        {
+            const float dt=1f/60;
+            scene.Restart();
+            float start=m.transform.position.x;
+            scene.Tick(dt,right,false,false,false,false,true,Vector2.zero);
+            Check(scene.SightActive && Mathf.Abs(m.transform.position.x-start-m.speed*dt*.2f)<.001f,
+                "V slows motion");
+            RunFor(1,turn:true);
+            Check(scene.SightActive && !m.Turning && !m.InDepth,"E while scanning");
+            RunFor(1,right,jump:true);
+            Check(!scene.SightActive && !m.Grounded,"jump leaves sight");
+            ToFirst();
+            JumpToSecond();
+            RunFor(36,right,true);
+            Vector2 point=scene.view.WorldToViewportPoint(scene.stone.position);
+            void Scan(Vector2 p,bool toggle=false)
+                => scene.Tick(dt,Vector2.zero,false,false,false,false,toggle,p);
+            Scan(point,true);
+            Check(scene.ScanProgress>0 && !scene.StoneFound,"stone dwell");
+            Scan(Vector2.zero);
+            Check(scene.ScanProgress==0,"lost contact");
+            for(int i=0;i<Mathf.CeilToInt(MountainSight.Dwell/dt)+1;i++) Scan(point);
+            Scan(point,true);
+            Check(scene.StoneFound && !scene.SightActive && !scene.Collected,"discovery persists");
+            Scan(point,true);
+            RunFor(1,hit:true);
+            Check(scene.Collected && !scene.SightActive,"strike while scanning");
+            scene.Retry();
+            Check(scene.StoneFound && scene.Collected && !scene.stone.gameObject.activeSelf &&
+                  !m.InDepth && m.Grounded && !scene.Complete,"retry retains discovery and reward");
+            Check(scene.view.GetComponents<MountainSight>().Length==1,"single shared lens");
+            scene.Restart();
+            Check(!scene.StoneFound && !scene.Collected && scene.stone.gameObject.activeSelf,"new run resets discovery");
+        }
         try
         {
             scene.Restart();
@@ -200,7 +235,8 @@ public static class PineSlopeChecks
                 RunFor(100,forward);
                 Check(scene.Complete && scene.Collected==takeItem,"finish and optional stone");
             }
-            Debug.Log("L02-30 PASS | G02 curtain, D65 forms, hero height, V01/V02, P0 materialization, P1 both returns, rear takeoffs, P2 recovery, P3 both drops, with/without hair. Early bypass: "+bypass);
+            CheckSight();
+            Debug.Log("L02-30 PASS | G02 curtain, D65 forms, hero height, V01/V02, P0 materialization, P1 both returns, rear takeoffs, P2 recovery, P3 both drops, with/without hair, V, retry. Early bypass: "+bypass);
         }
         finally { scene.Restart(); }
     }

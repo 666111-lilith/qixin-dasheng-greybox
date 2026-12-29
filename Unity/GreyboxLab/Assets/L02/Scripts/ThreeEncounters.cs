@@ -187,9 +187,9 @@ namespace WhiteTiger
                 float span=2*View.orthographicSize;
                 var edge=new Vector2(Mathf.Max(0,Mathf.Abs(delta.x)*View.aspect-.24f/span),
                                      Mathf.Max(0,Mathf.Abs(delta.y)-.65f/span));
-                bool inside=mouse.x>=0 && mouse.x<=1 && mouse.y>=0 && mouse.y<=1 &&
+                bool inside=MountainSight.InView(mouse) &&
                             edge.sqrMagnitude<=MountainSight.Radius*MountainSight.Radius;
-                Progress=inside ? Mathf.Min(1,Progress+dt/MountainSight.Dwell) : 0;
+                Progress=MountainSight.Advance(Progress,inside,dt);
                 if(Progress>=1)
                 {
                     Seen|=1<<Index;
@@ -206,7 +206,15 @@ namespace WhiteTiger
             age+=dt;
             if(State==Phase.Return)
             {
-                if(age>=1.50f){Guide.Reset();State=Phase.Exploration;Road.enabled=true;}
+                // The V prompt is already on screen. Transfer this press exactly
+                // once, even when the player acts during the return caption.
+                if(eye || age>=1.50f)
+                {
+                    Guide.Reset();
+                    State=Phase.Exploration;
+                    Road.enabled=true;
+                    if(eye) Road.Tick(dt,Vector2.zero,eye:true,pointer:pointer);
+                }
                 return;
             }
             Frame();

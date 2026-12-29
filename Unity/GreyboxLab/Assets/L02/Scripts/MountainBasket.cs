@@ -64,6 +64,13 @@ namespace WhiteTiger
         Font font;
         GUIStyle label;
         int rim;
+        const float DropDuration=.60f;
+        float dropLeft,dropSize,dropRange;
+        bool dropInDepth;
+        Vector3 dropFrom,dropTo,dropFocus;
+        Quaternion dropRotation;
+        Transform upperDoor,upperSheet;
+        public bool Descending => dropLeft>0;
 
         string side;
         Vector3 npcScale,bowlScale;
@@ -119,7 +126,10 @@ namespace WhiteTiger
 
         public void Restart(bool keepDiscovery=false)
         {
-            sight.ResetScan(keepDiscovery);
+            if(keepDiscovery){Retry();return;}
+            EndDescent();
+            sight.ResetScan(false);
+            Inside.ResetProgress();
             attack=0;
             pine.enabled=false;
             SetArea(Area.Road);
@@ -137,6 +147,40 @@ namespace WhiteTiger
             rightWing.Encapsulate(T("CUR-R").GetComponent<BoxCollider>().bounds);
             T("BOWL").Find("Rice").gameObject.SetActive(true);
             T("BOWL").Find("Revealed").gameObject.SetActive(false);
+            Display();
+        }
+
+        // R belongs to the current playable region. Only a new run may reset
+        // the lesson, discoveries, collected items and the basket together.
+        public void Retry()
+        {
+            if(Motor.tail && Motor.tail.Active){Motor.tail.Retry();return;}
+            if(pine.enabled){pine.Retry();return;}
+            EndDescent();
+            sight.ResetScan(true);
+            holdingPanel=false;
+            talk=revealed=CrossingProgress=entering=leaving=attack=0;
+            Art.localRotation=artIdleRotation;
+            CloseMountain();
+            SetArea(State);
+            switch(State)
+            {
+                case Area.Room:
+                    At("LAND-"+side,T("RM").GetComponent<BoxCollider>());
+                    break;
+                case Area.Basket:
+                    Inside.RetryLayer();
+                    break;
+                case Area.Return:
+                    At("RETURN",joinedRoad);
+                    roadView.Advance(2);
+                    break;
+                default:
+                    bool afterOpening=Motor.tail && Motor.tail.opening;
+                    At(Learned ? "E-OUT" : afterOpening ? "IN-R" : "START",joinedRoad);
+                    if(Learned) roadView.Advance(2);
+                    break;
+            }
             Display();
         }
 
@@ -279,12 +323,13 @@ namespace WhiteTiger
         void Update()
         {
             if(Motor.tail && Motor.tail.Active) return;
-            if(Input.GetKeyDown(KeyCode.R)) { Restart(true); return; }
             if(pine.enabled)
             {
                 if(Hero.position.x>=roadView.Seam) return;
+                pine.CloseSight();
                 pine.enabled=false;
             }
+            if(Input.GetKeyDown(KeyCode.R)) { Retry(); return; }
             if(Input.GetKeyDown(KeyCode.H)) hud=!hud;
             var move=new Vector2((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),
                                  (Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
@@ -306,7 +351,19 @@ namespace WhiteTiger
             }
             if(State==Area.Basket)
             {
+                if(Descending)
+                {
+                    dropLeft=Mathf.Max(0,dropLeft-dt);
+                    float t=1-dropLeft/DropDuration;
+                    Hero.position=Vector3.Lerp(dropFrom,dropTo,Mathf.SmoothStep(0,1,t));
+                    if(!Descending) EndDescent();
+                    Display();
+                    return;
+                }
+                int previous=Inside.Layer;
+                Vector3 from=Hero.position;
                 Inside.Tick(dt,move,turn,jump,hold,strike);
+                if(Inside.Layer>previous) StartDescent(previous,from);
                 if(Inside.Done)
                 {
                     SetArea(Area.Return);
@@ -355,7 +412,7 @@ namespace WhiteTiger
                 attack=.26f;
             }
             attack=Mathf.Max(0,attack-dt);
-            if(jump && Motor.Grounded) sight.Close();
+            if(Motor.WillJump(jump)) sight.Close();
 
             // W+F always has priority, even when the gap is already wide enough.
             // Releasing just F leaves W down, so the same step leads inside.
@@ -450,13 +507,45 @@ namespace WhiteTiger
             if(SightActive) sight.Sweep(dt,pointer,State==Area.Road && !Learned && panelAngle==0);
         }
 
+        // Hold the new layer's physics until the camera and the feet have
+        // reached its spawn. Only the upper threshold stays as a visual cue.
+        void StartDescent(int previous,Vector3 from)
+        {
+            var v=pine.view;
+            dropLeft=DropDuration;
+            dropFrom=from;
+            dropTo=Hero.position;
+            Hero.position=from;
+            dropRotation=v.transform.rotation;
+            dropInDepth=!v.orthographic;
+            dropRange=dropInDepth ? 11 : 28;
+            dropSize=v.orthographic ? v.orthographicSize :
+                Mathf.Tan(.5f*v.fieldOfView*Mathf.Deg2Rad)*dropRange;
+            dropFocus=v.transform.position+v.transform.forward*dropRange;
+            upperDoor=T("DOOR"+previous);
+            upperSheet=T(previous==1 ? "P03-VIS" : "P07-VIS");
+            upperDoor.gameObject.SetActive(true);
+            upperSheet.gameObject.SetActive(true);
+        }
+
+        void EndDescent()
+        {
+            dropLeft=0;
+            if(upperDoor) upperDoor.gameObject.SetActive(false);
+            if(upperSheet) upperSheet.gameObject.SetActive(false);
+            upperDoor=upperSheet=null;
+            if(rim>1) T("RIM"+(rim-1)).gameObject.SetActive(false);
+        }
+
         public void Display()
         {
             bool basket=State==Area.Basket;
             var pos=Hero.position;
             var k=basket ? Inside.Blend : Motor.AngleBlend;
             var v=pine.view;
-            var form=Mathf.Lerp(pine.flatRatio,1,k);
+            float descent=Descending ? Mathf.SmoothStep(0,1,1-dropLeft/DropDuration) : 1;
+            float bodyBlend=Descending && dropInDepth ? 1-descent : k;
+            var form=Mathf.Lerp(pine.flatRatio,1,bodyBlend);
             // The doorway, its light, and the interaction volume disappear together.
             if(RoomDoor.gameObject.activeSelf!=DoorVisible)
                 RoomDoor.gameObject.SetActive(DoorVisible);
@@ -465,7 +554,7 @@ namespace WhiteTiger
             leftLeaf.localPosition=slide;
             rightLeaf.localPosition=-slide;
             Art.localScale=new Vector3(1,1,form);
-            Art.localPosition=artIdle+Vector3.back*(basket ? Mathf.Max(0,pos.z-61.55f+.18f)*(1-k) : 0);
+            Art.localPosition=artIdle+Vector3.back*(basket ? Mathf.Max(0,pos.z-61.55f+.18f)*(1-bodyBlend) : 0);
             float swing=basket ? Inside.Swing*Inside.Facing : Mathf.Sin(Mathf.PI*attack/.26f);
             pine.staff.localRotation=staffIdle*Quaternion.Euler(0,0,-105*swing);
             T("BOWL").localScale=Vector3.Scale(bowlScale,new Vector3(1,1,form));
@@ -476,10 +565,13 @@ namespace WhiteTiger
             float size=Mathf.Max(5.10f,6.5f/v.aspect);
             if(basket)
             {
+                bool showShadow=Inside.ShadowPoint(out var point);
+                Motor.shadow.gameObject.SetActive(showShadow);
+                if(showShadow) Motor.shadow.position=point;
                 if(rim!=Inside.Layer)
                 {
                     rim=Inside.Layer;
-                    for(int i=1;i<=3;i++) T("RIM"+i).gameObject.SetActive(i==rim);
+                    for(int i=1;i<=3;i++) T("RIM"+i).gameObject.SetActive(i==rim || (Descending && i==rim-1));
                 }
                 float half=11.5f-rim;
                 float edge=Mathf.Max(0,half+.35f-size*v.aspect);
@@ -505,6 +597,17 @@ namespace WhiteTiger
             v.orthographicSize=size;
             v.fieldOfView=2*Mathf.Rad2Deg*Mathf.Atan(Mathf.Lerp(size,4.65f,k)/dist);
             v.transform.SetPositionAndRotation(Vector3.Lerp(focus,lookAt,k)-rot*Vector3.forward*dist,rot);
+            if(Descending)
+            {
+                float u=descent;
+                var angle=Quaternion.Slerp(dropRotation,Quaternion.identity,u);
+                float distance=Mathf.Lerp(dropRange,28,u);
+                float half=Mathf.Lerp(dropSize,size,u);
+                v.orthographic=!dropInDepth;
+                v.orthographicSize=half;
+                v.fieldOfView=2*Mathf.Rad2Deg*Mathf.Atan(half/distance);
+                v.transform.SetPositionAndRotation(Vector3.Lerp(dropFocus,focus,u)-angle*Vector3.forward*distance,angle);
+            }
             v.farClipPlane=48;
             if(leaving>0)
             {
@@ -553,28 +656,35 @@ namespace WhiteTiger
 
         string Hint(float gapWidth)
         {
+            if(Descending) return $"沿篮壁下行    ·    第 {Inside.Layer} 层";
             if(State==Area.Basket) return Inside.Hint;
+            if(Motor.Turning) return DimensionFeedback.Turning(Motor.InDepth);
+            if(entering>0) return "进入饭篮";
+            if(leaving>0) return "走出教学房";
             if(SightActive)
             {
                 if(State==Area.Road && !Learned)
                 {
                     if(MountainFound) return AtPanel ? "按住 W + F 推山   ·   自动关眼" : "中峰两端可推动   ·   V 关眼后靠近握点";
-                    if(sight.Touching) return $"保持光圈覆盖   ·   探测中  {ScanProgress:P0}";
+                    if(sight.Touching) return MountainSight.Feedback(ScanProgress);
                 }
+                if(Learned) return "V 关眼后按 E 切维，观察原来被遮住的位置";
+                if(State==Area.Room) return "靠近紫衣师傅，按 F 交谈";
                 return "移动鼠标探查   ·   光圈停留显形   ·   V 关眼";
             }
             if(State==Area.Room)
             {
-                if(leaving>0) return "走出教学房";
                 if(!Learned) return Mathf.Abs(Hero.position.x-P("NPC").x)>1.6f ? "A / D 靠近紫衣师傅" : "F 交谈   ·   学习切维";
-                if(Motor.Turning) return "切换视角";
-                if(!Tried) return talk>0 ? "师傅：换个方向看这出戏。   E 展开房间" : "E   亲手展开房间";
-                if(!Motor.InDepth) return "E  再次展开房间";
+                if(!Tried) return talk>0 ? "师傅说，换个方向看这出戏。   E 展开房间" : "按 E 展开房间，找出隐藏的门";
+                if(!Motor.InDepth) return "门藏在另一个方向    ·    E 展开房间";
                 if(AtRoomDoor) return "F  开门出山";
-                return "W / S 前后走，A / D 横移   ·   走到朱红门前";
+                if(!Motor.Grounded) return "落地后走到朱红门前";
+                var toDoor=RoomDoor.TransformPoint(doorRange.center)-Hero.position;
+                if(Mathf.Abs(toDoor.z)>.68f) return (toDoor.z>0 ? "A 向左" : "D 向右")+"对准朱红门";
+                return (toDoor.x>0 ? "W 向前" : "S 后退")+"靠近朱红门";
             }
-            if(State==Area.Return) return revealed>0 ? "假饭现形   ·   石头和蛤蟆" : "向右前往松林坡   ·   切到 3D 后按 W 前进";
-            if(entering>0) return "进入饭篮";
+            if(State==Area.Return) return revealed>0 ? "假饭现形   ·   石头和蛤蟆" :
+                Motor.InDepth ? "W 前进    ·    前往松林坡" : "D 向右走，前往松林坡";
             if(Crossing) return "按住 W 走入幕后   ·   松开停步   ·   S 退回";
             if(!Learned)
             {
@@ -582,15 +692,62 @@ namespace WhiteTiger
                 if(!MountainFound && !AtPanel) return "A / D 移动   ·   V 开启火眼金睛，用鼠标检查山景";
                 if(!AtPanel) return fits ? "走到山缝前，按住 W 入幕" : "A / D 走到金色山片任一端";
                 string end=Gap=="L" ? "左" : "右";
+                if(!fits && !MountainFound) return $"V 探查山片    ·    也可直接按住 W + F 推动{end}端";
                 if(!fits) return $"按住 W + F  推动{end}端   ·   松手即停";
                 if(holdingPanel) return $"{end}缝已够宽   ·   松开 F，按住 W 走入";
                 return $"按住 W  走入{end}缝"+(FullyOpen ? "" : "   ·   W + F  继续推");
             }
-            if(!Motor.InDepth) return "E  切至三维，从侧面看篮口";
+            if(!Motor.InDepth) return "E 切至三维，从侧面看篮口";
             if(AtBasket) return "F  进入饭篮";
-            if(Mathf.Abs(Hero.position.x-P("BOWL").x)<1.2f)
-                return Hero.position.z>P("BOWL").z ? "D 向右对准篮口，再按 F" : "A 向左对准篮口，再按 F";
-            return "W / S 靠近饭篮，D 向右对准篮口";
+            if(!Motor.Grounded) return "落地后靠近篮口";
+            var toBasket=P("F-IN")-Hero.position;
+            if(Mathf.Abs(toBasket.z)>.75f) return (toBasket.z>0 ? "A 向左" : "D 向右")+"对准篮口";
+            return (toBasket.x>0 ? "W 向前" : "S 后退")+"靠近饭篮";
+        }
+
+        public string CurrentHint => Hint(AtPanel ? GapWidth(Gap,out _,out _) : 0);
+
+        // A flat doorway is nearly edge-on in the depth view. Pin only the
+        // currently accessible target, never the hidden exit or a sealed gate.
+        public Transform GuideTarget
+        {
+            get
+            {
+                if(Descending || entering>0 || leaving>0 || SightActive) return null;
+                if(State==Area.Basket) return Inside.GuideTarget;
+                if(DoorVisible) return RoomDoor;
+                if(State==Area.Road && Learned && Motor.InDepth && !Motor.Turning) return T("F-IN");
+                return null;
+            }
+        }
+
+        void DrawTarget(float width,float height)
+        {
+            var target=GuideTarget;
+            if(!target) return;
+            var world=target==RoomDoor ? target.TransformPoint(doorRange.center) : target.position;
+            var p=pine.view.WorldToViewportPoint(world);
+            if(p.z<=0 || !MountainSight.InView(p)) return;
+            var anchor=new Vector2(p.x*width,(1-p.y)*height);
+            if(anchor.y<104 || anchor.y>height-70) return;
+            var saved=GUI.matrix;
+            var color=GUI.color;
+            Vector2 pin=anchor-Vector2.up*32;
+            var ink=new Color(.05f,.18f,.20f,.94f);
+            var gold=new Color(1,.83f,.32f);
+            void Draw(float x,float y,float w,float h,Color c)
+            {
+                GUI.color=c;
+                GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);
+            }
+            Draw(pin.x-2,pin.y,4,32,ink);
+            Draw(pin.x-1,pin.y,2,31,gold);
+            GUIUtility.RotateAroundPivot(45,pin);
+            Draw(pin.x-8,pin.y-8,16,16,ink);
+            Draw(pin.x-6,pin.y-6,12,12,gold);
+            Draw(pin.x-2,pin.y-2,4,4,ink);
+            GUI.matrix=saved;
+            GUI.color=color;
         }
 
         void OnGUI()
@@ -611,19 +768,23 @@ namespace WhiteTiger
                 GUI.Label(r,t,label);
             }
             bool b=State==Area.Basket;
+            DrawTarget(w,h);
             string area=b?"篮内  "+Inside.Layer+" / 3":State==Area.Room?"幕后教学房":State==Area.Return?"出篮":"旋山入幕";
             if(!Crossing)
             {
-                Bar(18,18,280,"L02-20    "+area+"    "+((b?Inside.Depth:Motor.InDepth)?"3D":"2D"),19);
+                string mode=Descending ? "下行" : b ? DimensionFeedback.Status(Inside.Depth,Inside.Turning) :
+                    DimensionFeedback.Status(Motor.InDepth,Motor.Turning);
+                Bar(18,18,300,"L02-20    "+area+"    "+mode,18);
                 string vision=State==Area.Return ? "E 切维" :
                     SightActive ? (Learned ? "V 关眼后可切维" : "V 关眼") :
                     Learned ? "V 开眼    E 切维" : "V 火眼金睛";
-                Bar(w-467,18,449,b ? $"生命 {Inside.HP}     剩敌 {Inside.Remaining}     八戒 {(Inside.Reward?"已获":"未获")}     J 挥棒" :
-                    $"空格 跳跃    {vision}    F 交互    H 提示    R 重试",16);
+                if(!Descending && entering<=0 && leaving<=0 && !(b?Inside.Turning:Motor.Turning))
+                    Bar(w-467,18,449,b ? $"生命 {Inside.HP}   剩敌 {Inside.Remaining}   八戒 {(Inside.Reward?"已获":"未获")}   E 切维   J 挥棒   R 重试" :
+                        $"空格 跳跃    {vision}    F 交互    H 提示    R 重试",16);
             }
             float width=State==Area.Road && !Learned ? GapWidth(Gap,out _,out _) : 0;
             Bar(w/2-329,h-65,658,Hint(width),20);
-            if(AtPanel && width>0)
+            if(AtPanel && width>0 && !SightActive)
             {
                 float fill=Mathf.Clamp01(width/(2*Motor.radius));
                 GUI.color=fill>=1 ? new Color(.38f,.92f,.71f) : new Color(1f,.72f,.34f);

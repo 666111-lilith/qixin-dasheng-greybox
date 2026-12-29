@@ -13,6 +13,8 @@ namespace WhiteTiger
         public string[] ids;
         public Transform[] objects;
         public bool startAtCreek = true;
+        [NonSerialized] public ThreeEncounters opening;
+        public bool Meeting => meeting;
         public PineSlope Pine => entry.pine;
         public SlopeMotor Motor => Pine.player;
         Vector3 Feet => Motor.transform.position;
@@ -62,10 +64,17 @@ namespace WhiteTiger
         {
             if(Input.GetKeyDown(KeyCode.F1))
             {
-                ResetProgress();
-                entry.Restart();
+                if(opening) opening.Begin();
+                else StartAtMountain();
             }
-            if(Input.GetKeyDown(KeyCode.F2)) Begin();
+            // F2 belongs only to the standalone creek test scene.
+            if(!opening && Input.GetKeyDown(KeyCode.F2)) Begin();
+        }
+
+        public void StartAtMountain()
+        {
+            ResetProgress();
+            entry.Restart();
         }
 
         void ResetProgress()

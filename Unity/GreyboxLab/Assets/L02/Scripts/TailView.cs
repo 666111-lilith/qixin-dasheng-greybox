@@ -84,6 +84,7 @@ namespace WhiteTiger
 
         void Frame()
         {
+            if(opening) opening.UpdateFreeze();
             Pine.Frame();
             var p=Feet;
             float k=Motor.AngleBlend;
@@ -149,7 +150,18 @@ namespace WhiteTiger
             side=Vector3.Lerp(side,new Vector3(41.2f,1.65f,0),preview);
             yaw-=preview*44*k;
             var target=Vector3.Lerp(front,side,k);
-            var rot=Quaternion.Euler(pitch*k,yaw,0);
+            float tilt=pitch*k;
+            if(opening && meeting)
+            {
+                // Keep the frozen tableau and both actors in shot until the lift is legible.
+                // The normal cliff preview resumes as control returns to the player.
+                float focus=Mathf.SmoothStep(0,1,eventTime/.33f)*Mathf.SmoothStep(1,0,(eventTime-1.08f)/.37f);
+                target=Vector3.Lerp(target,T("79").position+new Vector3(-1.4f,1.85f,0),focus);
+                height=Mathf.Lerp(height,Mathf.Max(3.9f,6.65f/view.aspect),focus);
+                yaw=Mathf.Lerp(yaw,24*k,focus);
+                tilt=Mathf.Lerp(tilt,13*k,focus);
+            }
+            var rot=Quaternion.Euler(tilt,yaw,0);
             float length=Mathf.Lerp(28,dist+preview*5,k);
             view.orthographic=k==0;
             view.orthographicSize=height;
@@ -220,7 +232,7 @@ namespace WhiteTiger
                 GUI.Label(rect,t,label);
             }
             Bar(18,18,274,"L02    /    "+AreaName+"    ·    "+(Motor.InDepth?"3D":"2D"));
-            Bar(w-430,18,412,"E 切维    F 交互    R 重试    H 提示    F1 开头    F2 溪口",15);
+            Bar(w-430,18,412,opening ? "E 切维    F 交互    R 重试    H 提示    F1 三遇" : "E 切维    F 交互    R 重试    H 提示    F1 开头    F2 溪口",15);
             string inventory=(entry.Inside.Reward?"八戒  ":"")+(Pine.Collected?"毫毛  ":"")+(Key?"白骨钥匙  ":"")+(Reward?"筋斗云  ":"")+(Trust?"信任":"");
             if(inventory!="") Bar(18,64,274,inventory,16);
             Bar(w/2-337,h-62,674,Hint(),19);

@@ -1,0 +1,27 @@
+L02  |  2026/12/29 0:20:28
+Saved scene loaded. 8 nodes. Input simulation at 60 Hz.
+Route A / ground
+PASS interruption, jump, premature strike, forward boundary and F1
+PASS encounter 1 seen=1 fallen=1 at (-17.05, 0.40, 0.00)
+PASS encounter 2 seen=3 fallen=3 at (52.95, 0.40, 1.10)
+PASS encounter 3 seen=7 fallen=7 at (85.85, 0.40, 1.15)
+PASS D40/D76 direct handoff to right grip, unlearned, closed bridge, no card, basket offscreen.
+PASS continuous mountain, door, basket with item, vine, P0-P3, hair, X32 seam
+PASS closed creek blocks horizontal and depth bypass
+PASS creek, 2D bridge, automatic key on bank
+PASS early release falls, items retained on retry
+PASS mid-leap dimension change
+PASS ground route, trust, charged jump and checkpoint (2090 frames)
+PASS continuous route, no skipped beats, F1 from lair
+Route B / cloud steps
+PASS interruption, jump, premature strike, forward boundary and F1
+PASS encounter 1 seen=1 fallen=1 at (-17.05, 0.40, 0.00)
+PASS encounter 2 seen=3 fallen=3 at (52.95, 0.40, 1.10)
+PASS encounter 3 seen=7 fallen=7 at (85.85, 0.40, 1.15)
+PASS D40/D76 direct handoff to right grip, unlearned, closed bridge, no card, basket offscreen.
+PASS continuous mountain, door, basket with item, vine, P0-P3, hair, X32 seam
+PASS creek, 3D bridge, automatic key on bank
+PASS door, F grab/release, partial stop, latch, C1 -> C4 in 2D and 3D
+PASS cloud route, trust, charged jump and checkpoint (2201 frames)
+PASS continuous route, no skipped beats, F1 from lair
+PASS. Three encounters to lair.

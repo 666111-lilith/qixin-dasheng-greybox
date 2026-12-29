@@ -14,6 +14,11 @@ namespace WhiteTiger
             run.Play(true,capture);
         }
 
+        public static void RunFromEncounters(TailRoute r,Action<string> snap,Action<string> log,bool clouds)
+        {
+            new Walk(r,snap,log).Play(clouds,fromEncounters:true);
+        }
+
         sealed class Walk
         {
             const float Dt=1f/60;
@@ -90,21 +95,35 @@ namespace WhiteTiger
                 snap(name);
             }
 
-            void FromMountain()
+            void FromMountain(bool fromEncounters)
             {
                 stage="mountain";
                 var e=route.entry;
-                e.Restart();
+                if(fromEncounters)
+                {
+                    Check(e.isActiveAndEnabled && e.State==MountainBasket.Area.Road && !e.pine.enabled &&
+                          !e.Learned && !e.Tried && !Motor.InDepth && Motor.Grounded &&
+                          !route.Key && !route.Trust && !route.Reward && !route.BridgeOpen &&
+                          Mathf.Abs(Feet.x-e.Parts["IN-R"].position.x)<1.05f,"handoff before the right grip");
+                }
+                else e.Restart();
                 Physics.SyncTransforms();
                 void Road(int n,float x=0,float y=0,bool use=false,bool turn=false,bool push=false)
                 {
                     for(int i=0;i<n;i++) e.Tick(Dt,new Vector2(x,y),use && i==0,turn && i==0,useHeld:push);
                 }
-                Road(23,1);Road(78,y:1,use:true,push:true);Road(146,y:1);
+                if(!fromEncounters) Road(23,1);
+                Road(78,y:1,use:true,push:true);
+                if(fromEncounters) Check(e.FullyOpen && !e.Crossing,"hold W+F to push before walking in");
+                Road(146,y:1);
                 Check(e.State==MountainBasket.Area.Room,"room entrance");
-                Road(1,use:true);Road(28,turn:true);Road(28,x:1);Road(70,y:1);
+                if(fromEncounters)
+                    Check(!e.Learned && Vector3.Distance(Feet,e.Parts["LAND-R"].position)<.02f,"right gap");
+                Road(1,use:true);Road(28,turn:true);Road(28,x:1);Road(fromEncounters?39:70,y:1);
                 Check(e.AtRoomDoor,"teaching room door");
-                Road(65,use:true);Road(46,x:1);Road(27,turn:true);Road(15,x:1);Road(31,use:true);
+                Road(65,use:true);Road(46,x:1);
+                if(fromEncounters) Shot("71-basket");
+                Road(27,turn:true);Road(15,x:1);Road(31,use:true);
                 Check(e.State==MountainBasket.Area.Basket,"basket entrance");
                 BasketRouteTests.Run(e.Inside,Motor.transform,e.Parts,true);
                 Road(90);
@@ -188,6 +207,7 @@ namespace WhiteTiger
                 Go(50.4f);
                 Check(route.Key && Motor.Grounded,"no key at right bank");
                 Depth(false);
+                if(route.opening) Shot("72-bank");
                 Go(61);
                 log($"PASS creek, {(clouds?"3D":"2D")} bridge, automatic key on bank");
             }
@@ -258,7 +278,19 @@ namespace WhiteTiger
                 stage="trust";
                 Go(81.4f);
                 Check(route.Key && route.Reward==clouds && !route.Trust,"reward or premature trust");
+                if(route.opening)
+                {
+                    var still=route.opening.Part("GHOST").gameObject;
+                    Check(still.activeSelf && !route.Meeting,"spell not frozen on approach");
+                    Shot("73-waiting");
+                    for(int i=0;i<60 && !route.Meeting;i++) Frames(1,x:1);
+                    Check(route.Meeting && !route.Trust,"meeting skipped");
+                    Frames(44);
+                    Check(route.Meeting && !route.Trust && !still.activeSelf,"meeting or release timing");
+                    Shot("74-help");
+                }
                 Go(91.4f);
+                if(route.opening) Shot("75-trust");
                 WaitFor(()=>route.Trust,180,"trust not granted");
                 Check(route.Reward==clouds && route.Key && Motor.Grounded,"invalid cliff approach");
                 if(!clouds) Shot("10-cliff");
@@ -297,13 +329,13 @@ namespace WhiteTiger
                 log($"PASS {(clouds?"cloud":"ground")} route, trust, charged jump and checkpoint ({ticks} frames)");
             }
 
-            public void Play(bool withClouds,Action capture=null)
+            public void Play(bool withClouds,Action capture=null,bool fromEncounters=false)
             {
                 clouds=withClouds;
                 ticks=0;
-                route.Begin();
+                if(!fromEncounters) route.Begin();
                 Physics.SyncTransforms();
-                if(clouds) FromMountain();
+                if(clouds || fromEncounters) FromMountain(fromEncounters);
                 sample=capture;
                 if(!clouds)
                 {
